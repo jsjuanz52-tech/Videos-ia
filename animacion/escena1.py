@@ -189,7 +189,12 @@ def _capsula(ctx, pts, ancho, relleno, modo, sombra=None):
     ctx.paint()
 
 
-def _cabeza(ctx, c, mirada, modo):
+R_OJO = 12          # ojo legible en pantalla de celular
+CEJA = 9            # ceja: línea negra gruesa
+
+
+def _cabeza(ctx, c, mirada, modo, ceja=0.0):
+    """`ceja`: +1 triste (el extremo delantero sube), -1 decidido (baja)."""
     if modo == "mascara":
         ctx.set_operator(cairo.OPERATOR_CLEAR)
         ctx.arc(*c, R_CABEZA + CONTORNO, 0, 2 * math.pi)
@@ -219,8 +224,16 @@ def _cabeza(ctx, c, mirada, modo):
         ctx.set_operator(cairo.OPERATOR_CLEAR)
     else:
         ctx.set_source_rgb(*NEGRO)
-    ctx.arc(ox, oy, 7.5, 0, 2 * math.pi)
+    ctx.arc(ox, oy, R_OJO, 0, 2 * math.pi)
     ctx.fill()
+    # ceja sobre el ojo
+    a = 0.5 * ceja
+    cx, cy, m = ox - 2, oy - 30, 21
+    ctx.set_line_width(CEJA)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.move_to(cx - m * math.cos(a), cy + m * math.sin(a))
+    ctx.line_to(cx + m * math.cos(a), cy - m * math.sin(a))
+    ctx.stroke()
     ctx.set_operator(cairo.OPERATOR_OVER)
 
 
@@ -240,31 +253,38 @@ def personaje(ctx, pose, modo="color", extra=None):
     if extra and not detras:
         extra(ctx, modo)
     _capsula(ctx, pose["brazo_cerca"], A_BRAZO, HUESO, modo, (4, -4))
-    _cabeza(ctx, pose["cabeza"], pose["mirada"], modo)
+    _cabeza(ctx, pose["cabeza"], pose["mirada"], modo, pose.get("ceja", 0.0))
 
 
 # ---------------------------------------------------------------- texto a mano
-def texto(ctx, cadena, x, y, tam, visibles=None, centrado=False):
+def texto(ctx, cadena, x, y, tam, visibles=None, centrado=False, hervor=0):
     """Texto en Gochi Hand, MAYÚSCULAS, blanco hueso. `visibles` = letras
     ya escritas (efecto de escribir letra a letra)."""
     cadena = cadena.upper()
     ctx.save()
     ctx.select_font_face(FUENTE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
     ctx.set_font_size(tam)
-    ext = ctx.text_extents(cadena)
+    avances = [ctx.text_extents(ch).x_advance for ch in cadena]
     if centrado:
-        x = x - ext.width / 2 - ext.x_bearing
+        x = x - sum(avances) / 2
     n = len(cadena) if visibles is None else max(0, min(len(cadena), visibles))
     ctx.set_source_rgb(*HUESO)
-    ctx.move_to(x, y)
-    ctx.show_text(cadena[:n])
+    for i, ch in enumerate(cadena[:n]):
+        rnd = random.Random(hash((cadena, i, hervor)) & 0xFFFF)
+        ctx.save()
+        ctx.translate(x + avances[i] / 2, y + rnd.uniform(-2.5, 2.5))
+        ctx.rotate(math.radians(rnd.uniform(-3, 3)))
+        ctx.move_to(-avances[i] / 2, 0)
+        ctx.show_text(ch)
+        ctx.restore()
+        x += avances[i]
     ctx.restore()
 
 
 def contador(ctx, etiqueta, t_inicio, t):
     """Contador de días: arriba a la izquierda, 80 px de margen, 64 px."""
     n = 1 + dibujo(t) - dibujo(t_inicio)           # una letra por dibujo
-    texto(ctx, etiqueta, 80, 80 + 48, 64, visibles=n)
+    texto(ctx, etiqueta, 80, 80 + 48, 64, visibles=n, hervor=dibujo(t) % 3)
 
 
 # ---------------------------------------------------------------- brillo
@@ -313,14 +333,11 @@ def cama(ctx, semilla):
     alm = [(izq + 20, top), (izq + 28, top - 30), (izq + 90, top - 38),
            (izq + 160, top - 30), (izq + 168, top)]
     linea_mano(ctx, alm, semilla + 2)
-    # manta
-    linea_mano(ctx, [(izq + 210, top), (izq + 260, top + 64)], semilla + 3)
-    linea_mano(ctx, [(izq + 230, top), (izq + 300, top + 64)], semilla + 4, alfa=0.6)
     # patas
     linea_mano(ctx, [(izq + 18, top + 64), (izq + 18, PISO)], semilla + 5)
     linea_mano(ctx, [(der - 18, top + 64), (der - 18, PISO)], semilla + 6)
     # piso
-    linea_mano(ctx, [(300, PISO), (1560, PISO)], semilla + 7, alfa=0.85)
+    linea_mano(ctx, [(400, PISO), (1400, PISO)], semilla + 7, alfa=0.7)
 
 
 # ---------------------------------------------------------------- poses
@@ -357,6 +374,7 @@ def pose_sentado(t):
     rodilla_l, tobillo_l = (1068, 602), (1070, 838)
     return {
         "cadera": cadera, "cuello": cuello, "cabeza": cabeza, "mirada": mirada,
+        "ceja": lerp(1.0, -0.6, k_cabeza),
         "brazo_cerca": [hombro, codo_c, mano_cerca],
         "brazo_lejos": [hombro, codo_l, mano_lejos],
         "pierna_cerca": [cadera, rodilla_c, tobillo_c, (tobillo_c[0] + 40, tobillo_c[1] + 6)],
@@ -366,6 +384,8 @@ def pose_sentado(t):
 
 
 PASO = 4      # dibujos por paso (12 dibujos/s -> 3 pasos por segundo)
+ZANCADA = 180  # lo que recorre el pie apoyado en un paso (de +70 a -110)
+VEL_PIE = ZANCADA * DPS / PASO   # px/s: el piso se mueve igual, el pie no patina
 
 
 def pose_corriendo(t, t0=7.0):
@@ -393,12 +413,14 @@ def pose_corriendo(t, t0=7.0):
 
     def brazo(a):
         codo = (hombro[0] + 88 * math.sin(a), hombro[1] + 88 * math.cos(a))
-        b = a + 1.45
+        # el antebrazo se dobla más cuando el brazo va adelante y menos al ir atrás,
+        # para que la mano no cruce la barriga
+        b = a + lerp(0.5, 1.5, (a / giro + 1) / 2)
         return [hombro, codo, (codo[0] + 80 * math.sin(b), codo[1] + 80 * math.cos(b))]
 
     giro = math.radians(55)
     return {
-        "cadera": cadera, "cuello": cuello, "cabeza": cabeza, "mirada": (1.0, 0.05),
+        "cadera": cadera, "cuello": cuello, "cabeza": cabeza, "mirada": (1.0, 0.05), "ceja": -0.8,
         "pierna_cerca": pierna(fi), "pierna_lejos": pierna(fi + math.pi),
         "brazo_cerca": brazo(-giro * math.cos(fi)),
         "brazo_lejos": brazo(giro * math.cos(fi)),
@@ -474,18 +496,18 @@ def frame(t):
         contador(ctx, "DÍA 1", 0.0, t)
         if t >= 4.4:
             n = dibujo(t) - dibujo(4.4) + 1
-            texto(ctx, "Hoy no.", W / 2, 270, 120, visibles=n, centrado=True)
+            texto(ctx, "Hoy no.", W / 2, 270, 110, visibles=n, centrado=True, hervor=hervor)
     else:
         ctx.save()
         ctx.translate(*temblor(t))
         pose = pose_corriendo(td)
         rnd = random.Random(7000 + d)
         # piso y marcas que se desplazan
-        linea_mano(ctx, [(160, PISO), (1760, PISO)], 300 + hervor, alfa=0.85)
-        desp = ((td - 7.0) * 1100) % 180
-        for i in range(-1, 12):
-            x = 160 + i * 180 - desp
-            if 160 < x < 1720:
+        linea_mano(ctx, [(300, PISO), (1620, PISO)], 300 + hervor, alfa=0.7)
+        desp = ((td - 7.0) * VEL_PIE) % 300
+        for i in range(-1, 7):
+            x = 300 + i * 300 - desp
+            if 300 < x < 1580:
                 linea_mano(ctx, [(x, PISO + 16), (x + 46, PISO + 16)], 400 + i + hervor,
                            alfa=0.45)
         # líneas de velocidad detrás del cuerpo
