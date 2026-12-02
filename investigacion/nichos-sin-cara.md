@@ -140,7 +140,7 @@ Pasa el filtro solo si: **Demanda A o M**, **Competencia B o M** y **Prueba = S�
 
 ---
 
-## Los que pasan los 3 filtros (12)
+## Los que pasan los 3 filtros (13)
 
 Ordenados por cómo encajan con lo que ya tienes (animación 2D con fondo negro, un personaje y un color de acento):
 
