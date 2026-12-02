@@ -26,6 +26,22 @@ W, H = 1920, 1080
 FPS = 30            # cuadros de video por segundo
 DPS = 12            # dibujos por segundo (ESTILO.md: animación a 12)
 DURACION = 10.0
+
+# Inicio de cada parte de la escena (s). montaje.py los ajusta a la narración.
+TIEMPOS = {"b": 4.0, "c": 7.0, "fin": DURACION}
+
+
+def configurar(b, c, fin):
+    """Ajusta la escena: parte B empieza en b, parte C en c, termina en fin."""
+    TIEMPOS.update(b=b, c=c, fin=fin)
+
+
+def tb(x):
+    return TIEMPOS["b"] + x
+
+
+def tc(x):
+    return TIEMPOS["c"] + x
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -344,8 +360,8 @@ def cama(ctx, semilla):
 def pose_sentado(t):
     """Sentado en el borde de la cama mirando el celular; desde los 4 s deja
     el celular boca abajo y levanta un poco la cabeza."""
-    k_dejar = tramo(t, 4.0, 4.5)     # mano lleva el celular a la cama
-    k_cabeza = tramo(t, 4.6, 5.0)     # levanta la cabeza
+    k_dejar = tramo(t, tb(0.0), tb(0.5))     # mano lleva el celular a la cama
+    k_cabeza = tramo(t, tb(0.6), tb(1.0))     # levanta la cabeza
     resp = 2.5 * math.sin(2 * math.pi * t / 2.6)   # respiración (t ya cuantizado)
 
     cadera = (960, 598)
@@ -364,8 +380,8 @@ def pose_sentado(t):
         cel = (cel[0], cel[1] - 70 * math.sin(math.pi * k_dejar))
     mano_cerca = (cel[0] - 8, cel[1] + 10)
     # suelta el celular y apoya la mano en el muslo
-    mano_cerca = lerp_p(mano_cerca, (1072, 598), tramo(t, 4.55, 4.95))
-    mano_lejos = lerp_p((cel[0] - 2, cel[1] + 4), (1050, 598), tramo(t, 3.95, 4.3))
+    mano_cerca = lerp_p(mano_cerca, (1072, 598), tramo(t, tb(0.55), tb(0.95)))
+    mano_lejos = lerp_p((cel[0] - 2, cel[1] + 4), (1050, 598), tramo(t, tb(-0.05), tb(0.3)))
 
     codo_c = ik(hombro, mano_cerca, 92, 90, +1)
     codo_l = ik(hombro, mano_lejos, 92, 90, +1)
@@ -388,7 +404,8 @@ ZANCADA = 180  # lo que recorre el pie apoyado en un paso (de +70 a -110)
 VEL_PIE = ZANCADA * DPS / PASO   # px/s: el piso se mueve igual, el pie no patina
 
 
-def pose_corriendo(t, t0=7.0):
+def pose_corriendo(t, t0=None):
+    t0 = TIEMPOS["c"] if t0 is None else t0
     d = dibujo(t) - dibujo(t0)
     fi = 2 * math.pi * (d % (2 * PASO)) / (2 * PASO)
 
@@ -427,8 +444,9 @@ def pose_corriendo(t, t0=7.0):
     }
 
 
-def temblor(t, t0=7.0, dur=0.2, amp=9):
+def temblor(t, t0=None, dur=0.2, amp=9):
     """Temblor de cámara de 0,2 s en cada pisada (va a 30 fps, suave)."""
+    t0 = TIEMPOS["c"] if t0 is None else t0
     k = int((t - t0) * DPS / PASO)                  # última pisada
     tp = t0 + k * PASO / DPS
     dt = t - tp
@@ -451,7 +469,7 @@ def frame(t):
     td = d / DPS                 # tiempo del dibujo: todo el dibujo va a 12/s
     hervor = d % 3               # la línea a mano "hierve" un poco entre dibujos
 
-    if t < 7.0:
+    if t < TIEMPOS["c"]:
         pose = pose_sentado(td)
         cama(ctx, 100 + hervor * 50)
 
@@ -461,7 +479,7 @@ def frame(t):
         ang = lerp(math.radians(-32), 0.0, k)
         ancho_c, alto_c = lerp(36, 64, k), lerp(62, 12, k)
         # se apaga al quedar boca abajo; respira despacio (a 30 fps)
-        apagado = tramo(t, 4.4, 4.9)
+        apagado = tramo(t, tb(0.4), tb(0.9))
         intensidad = (1 - apagado) * (1 + 0.1 * math.sin(2 * math.pi * t / 2.2))
         if k >= 1:
             centro = (cel[0], 640 - alto_c / 2)
@@ -494,8 +512,8 @@ def frame(t):
         luz_en_personaje(ctx, pose, celular, centro, intensidad)
 
         contador(ctx, "DÍA 1", 0.0, t)
-        if t >= 4.4:
-            n = dibujo(t) - dibujo(4.4) + 1
+        if t >= tb(0.4):
+            n = dibujo(t) - dibujo(tb(0.4)) + 1
             texto(ctx, "Hoy no.", W / 2, 270, 110, visibles=n, centrado=True, hervor=hervor)
     else:
         ctx.save()
@@ -504,7 +522,7 @@ def frame(t):
         rnd = random.Random(7000 + d)
         # piso y marcas que se desplazan
         linea_mano(ctx, [(300, PISO), (1620, PISO)], 300 + hervor, alfa=0.7)
-        desp = ((td - 7.0) * VEL_PIE) % 300
+        desp = ((td - TIEMPOS["c"]) * VEL_PIE) % 300
         for i in range(-1, 7):
             x = 300 + i * 300 - desp
             if 300 < x < 1580:
@@ -519,7 +537,7 @@ def frame(t):
             linea_mano(ctx, [(x0, y), (x1, y)], 500 + d * 10 + i, alfa=rnd.uniform(0.6, 0.95))
         personaje(ctx, pose, "color")
         ctx.restore()
-        contador(ctx, "DÍA 47", 7.0, t)
+        contador(ctx, "DÍA 47", TIEMPOS["c"], t)
 
     return sup
 
@@ -532,11 +550,11 @@ def prueba(segundos):
         print(ruta)
 
 
-def video(salida=os.path.join(AQUI, "escena1.mp4")):
-    n = int(round(DURACION * FPS))
+def video(salida=os.path.join(AQUI, "escena1.mp4"), crf=16):
+    n = int(round(TIEMPOS["fin"] * FPS))
     cmd = ["ffmpeg", "-y", "-loglevel", "error",
            "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+           "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
            "-pix_fmt", "yuv420p", "-movflags", "+faststart", salida]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i in range(n):
