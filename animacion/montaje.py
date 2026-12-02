@@ -74,6 +74,19 @@ def transcribir(voz, modelo):
              "texto": " ".join(w["texto"] for w in f), "palabras": f} for f in frases]
 
 
+def cargar_frases(ruta):
+    """Frases con tiempos conocidos; las palabras se reparten dentro de la frase
+    para poder partir subtítulos largos."""
+    with open(ruta, encoding="utf-8") as fh:
+        frases = json.load(fh)
+    for f in frases:
+        ws = f["texto"].split()
+        paso = (f["fin"] - f["inicio"]) / len(ws)
+        f["palabras"] = [{"inicio": f["inicio"] + k * paso, "fin": f["inicio"] + (k + 1) * paso,
+                          "texto": w} for k, w in enumerate(ws)]
+    return frases
+
+
 def repartir(frases, partes):
     n = len(frases)
     if partes is None:
@@ -210,26 +223,36 @@ def main():
     ap.add_argument("musica")
     ap.add_argument("--partes", help="frases por parte A,B,C (ej. 2,1,3)")
     ap.add_argument("--modelo", default="small")
+    ap.add_argument("--frases", help="JSON de voz.py con los tiempos exactos de cada frase "
+                                     "(se salta Whisper y usa el texto del guion)")
     a = ap.parse_args()
     os.makedirs(SALIDA, exist_ok=True)
 
-    print("1/5 Transcribiendo con Whisper…")
-    frases = transcribir(a.voz, a.modelo)
+    if a.frases:
+        print("1/5 Tiempos de frase desde", a.frases)
+        frases = cargar_frases(a.frases)
+    else:
+        print("1/5 Transcribiendo con Whisper…")
+        frases = transcribir(a.voz, a.modelo)
     with open(os.path.join(SALIDA, "frases.json"), "w", encoding="utf-8") as fh:
         json.dump(frases, fh, ensure_ascii=False, indent=2)
     for i, f in enumerate(frases):
         print(f"   {i + 1:2}. {f['inicio']:6.2f}–{f['fin']:6.2f}  {f['texto']}")
 
     partes = [int(x) for x in a.partes.split(",")] if a.partes else None
+    if partes is None and all("parte" in f for f in frases):
+        partes = [sum(1 for f in frases if f["parte"] == p) for p in range(3)]
     A, B, C = repartir(frases, partes)
     b = max(1.0, B[0]["inicio"] - ANTICIPO_CORTE)
     c = max(b + 1.5, C[0]["inicio"] - ANTICIPO_CORTE)   # B necesita ~1,5 s de animación
     fin = frases[-1]["fin"] + COLA
-    escena1.configurar(b, c, fin)
+    # "HOY NO." se escribe cuando la voz lo dice: al final de la primera frase de B
+    texto = max(b + 0.4, B[0]["fin"] - 0.6)
+    escena1.configurar(b, c, fin, texto)
     print(f"2/5 Partes: A 0.00–{b:.2f}  B {b:.2f}–{c:.2f}  C {c:.2f}–{fin:.2f}")
 
-    # momentos fuertes: el celular boca abajo + "HOY NO." y el corte a DÍA 47
-    golpes = [escena1.tb(0.4), c]
+    # momentos fuertes: aparece "HOY NO." y el corte a DÍA 47
+    golpes = [texto, c]
     print("3/5 Mezclando voz, música y golpes…")
     datos = mezclar(a.voz, a.musica, fin, golpes,
                     os.path.join(SALIDA, "mezcla.wav"))

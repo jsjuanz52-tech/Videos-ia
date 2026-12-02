@@ -28,12 +28,17 @@ DPS = 12            # dibujos por segundo (ESTILO.md: animación a 12)
 DURACION = 10.0
 
 # Inicio de cada parte de la escena (s). montaje.py los ajusta a la narración.
-TIEMPOS = {"b": 4.0, "c": 7.0, "fin": DURACION}
+TIEMPOS = {"b": 4.0, "c": 7.0, "fin": DURACION, "texto": None}
 
 
-def configurar(b, c, fin):
-    """Ajusta la escena: parte B empieza en b, parte C en c, termina en fin."""
-    TIEMPOS.update(b=b, c=c, fin=fin)
+def configurar(b, c, fin, texto=None):
+    """Ajusta la escena: parte B empieza en b, parte C en c, termina en fin.
+    `texto`: cuándo se escribe "HOY NO." (por defecto, 0,4 s después de b)."""
+    TIEMPOS.update(b=b, c=c, fin=fin, texto=texto)
+
+
+def t_texto():
+    return TIEMPOS["texto"] if TIEMPOS["texto"] is not None else tb(0.4)
 
 
 def tb(x):
@@ -512,8 +517,8 @@ def frame(t):
         luz_en_personaje(ctx, pose, celular, centro, intensidad)
 
         contador(ctx, "DÍA 1", 0.0, t)
-        if t >= tb(0.4):
-            n = dibujo(t) - dibujo(tb(0.4)) + 1
+        if t >= t_texto():
+            n = dibujo(t) - dibujo(t_texto()) + 1
             texto(ctx, "Hoy no.", W / 2, 270, 110, visibles=n, centrado=True, hervor=hervor)
     else:
         ctx.save()

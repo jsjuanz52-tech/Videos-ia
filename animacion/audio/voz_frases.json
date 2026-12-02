@@ -1,0 +1,50 @@
+[
+  {
+    "inicio": 0.751,
+    "fin": 1.931,
+    "texto": "Es el día uno.",
+    "parte": 0
+  },
+  {
+    "inicio": 2.603,
+    "fin": 4.925,
+    "texto": "Otra noche con el celular en la mano.",
+    "parte": 0
+  },
+  {
+    "inicio": 5.586,
+    "fin": 8.47,
+    "texto": "Otra vez me digo que mañana empiezo.",
+    "parte": 0
+  },
+  {
+    "inicio": 9.654,
+    "fin": 11.615,
+    "texto": "Y esta vez digo: hoy no.",
+    "parte": 1
+  },
+  {
+    "inicio": 12.293,
+    "fin": 13.902,
+    "texto": "Hoy lo dejo boca abajo.",
+    "parte": 1
+  },
+  {
+    "inicio": 15.113,
+    "fin": 16.901,
+    "texto": "Día cuarenta y siete.",
+    "parte": 2
+  },
+  {
+    "inicio": 17.598,
+    "fin": 19.278,
+    "texto": "Ya no busco excusas.",
+    "parte": 2
+  },
+  {
+    "inicio": 19.997,
+    "fin": 21.947,
+    "texto": "Busco el siguiente paso.",
+    "parte": 2
+  }
+]
