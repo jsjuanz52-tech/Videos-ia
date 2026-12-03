@@ -1,0 +1,26 @@
+[
+  {
+    "inicio": 0.5,
+    "fin": 2.421,
+    "texto": "Se te cayó el celular al agua.",
+    "parte": 0
+  },
+  {
+    "inicio": 2.871,
+    "fin": 4.119,
+    "texto": "Lo metiste en arroz.",
+    "parte": 0
+  },
+  {
+    "inicio": 4.569,
+    "fin": 6.296,
+    "texto": "Y al día siguiente, prendió.",
+    "parte": 0
+  },
+  {
+    "inicio": 6.746,
+    "fin": 10.648,
+    "texto": "¿Por qué se salvó en el arroz, si el arroz casi no hizo nada?",
+    "parte": 0
+  }
+]
