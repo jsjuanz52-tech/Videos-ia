@@ -2,3 +2,4 @@ prueba_*.png
 *.mp4
 __pycache__/
 salida/
+audio/musicgen/*_trozo.wav
