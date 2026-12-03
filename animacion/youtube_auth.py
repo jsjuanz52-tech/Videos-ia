@@ -25,6 +25,7 @@ import argparse
 import json
 import os
 import sys
+import webbrowser
 
 from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
@@ -75,10 +76,17 @@ def _autorizar(sin_navegador=False):
     # dirección a la que le redirige Google (aunque la página no cargue).
     flow.redirect_uri = f"http://localhost:{PUERTO}/"
     url, _ = flow.authorization_url(prompt="consent", access_type="offline")
-    print("1. Abre este enlace y acepta los permisos:\n\n" + url + "\n")
-    print("2. Google te llevará a http://localhost:... (puede salir error de "
-          "conexión, es normal).\n   Copia la dirección completa de la barra "
-          "y pégala aquí:")
+    os.makedirs(SECRETOS, exist_ok=True)
+    enlace = os.path.join(SECRETOS, "enlace.txt")
+    with open(enlace, "w") as f:
+        f.write(url + "\n")
+    abierto = webbrowser.open(url)
+    print("1. " + ("Se ha abierto el navegador. " if abierto else "") +
+          "Si no se abre, copia el enlace de este archivo:\n   " + enlace)
+    print("   Elige tu cuenta y acepta los permisos.\n")
+    print("2. Saldrá «localhost ha rechazado la conexión» (es normal).\n"
+          "   Haz clic en la barra de direcciones, Ctrl+A, Ctrl+C,\n"
+          "   y pega aquí con clic derecho + Enter:")
     respuesta = input("> ").strip()
     os.environ.setdefault("OAUTHLIB_INSECURE_TRANSPORT", "1")  # localhost http
     flow.fetch_token(authorization_response=respuesta)
