@@ -2,3 +2,6 @@ prueba_*.png
 *.mp4
 __pycache__/
 salida/
+secretos/
+client_secret*.json
+token.json
