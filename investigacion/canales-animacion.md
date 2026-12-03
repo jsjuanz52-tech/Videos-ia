@@ -201,7 +201,7 @@ Comprobado con la API, 1 por 1, el 3 de diciembre de 2026. «Libre» significa q
 | 19 | **Casi Empiezo** | `@casiempiezo` | Ironía: el que siempre está a punto |
 | 20 | **Paso Pequeño** | `@pasopequeno` | El contador de días: progreso de a poco |
 
-Otros libres de reserva: `@ahorasi`, `@pequenoshoy`, `@luzdentro`.
+Otros libres de reserva: `@ahorasi`, `@pequenoshoy`, `@puntofinalanimado`.
 
 ### Mi top 3
 1. **Punto Final** (`@puntofinal`).
