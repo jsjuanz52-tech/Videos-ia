@@ -275,7 +275,7 @@ def lineas_velocidad(ctx, desde, hacia, s, n=4, largo=90):
                    alfa=0.75)
 
 
-def texto(ctx, cadena, x, y, tam, visibles=None, hervor=0):
+def texto(ctx, cadena, x, y, tam, visibles=None, hervor=0, color=None):
     """Gochi Hand en mayúsculas, centrado en x, color tinta (legible en la pared)."""
     cadena = cadena.upper()
     ctx.save()
@@ -285,7 +285,7 @@ def texto(ctx, cadena, x, y, tam, visibles=None, hervor=0):
     av = [ctx.text_extents(ch).x_advance for ch in cadena]
     x -= sum(av) / 2
     n = len(cadena) if visibles is None else max(0, min(len(cadena), visibles))
-    ctx.set_source_rgb(*TINTA)
+    ctx.set_source_rgb(*(color or TINTA))
     for i, ch in enumerate(cadena[:n]):
         rnd = random.Random(hash((cadena, i, hervor)) & 0xFFFF)
         ctx.save()
@@ -298,13 +298,13 @@ def texto(ctx, cadena, x, y, tam, visibles=None, hervor=0):
     ctx.restore()
 
 
-def escribir(ctx, cadena, x, y, tam, t, t0, dur=0.6, hervor=0):
+def escribir(ctx, cadena, x, y, tam, t, t0, dur=0.6, hervor=0, color=None):
     """La frase aparece letra a letra en `dur` segundos (0,4–0,8 s)."""
     if t < t0:
         return
     n = len(cadena)
     k = min(1.0, (dibujo(t) - dibujo(t0) + 1) / max(1, dur * DPS))
-    texto(ctx, cadena, x, y, tam, int(math.ceil(k * n)), hervor)
+    texto(ctx, cadena, x, y, tam, int(math.ceil(k * n)), hervor, color)
 
 
 def manana(ctx, k):
@@ -1140,7 +1140,57 @@ def escena6(ctx, t, td, hv):
         luz_acento(ctx, pose, cel, 0.8)
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5, 6: escena6}
+# ------------------------------------------------------------ escena 7
+HUESO = _hex("#F2EDE3")
+
+
+def celular_solo(ctx, td, hv, c, esc, enc):
+    """Celular solo sobre negro, en espacio de pantalla."""
+    ctx.save()
+    ctx.identity_matrix()
+    ctx.set_source_rgb(0, 0, 0)
+    ctx.paint()
+    respira = 1 + 0.08 * math.sin(2 * math.pi * td / 2.4)
+    brillo(ctx, c, enc * respira, 170 * esc)
+    ctx.translate(*c)
+    ctx.scale(esc, esc)
+    celular(ctx, (0, 0), 0, enc, 1500 + hv)
+    ctx.restore()
+
+
+def escena7(ctx, t, td, hv):
+    """Cierre: no tocarlo fue lo que lo salvó."""
+    f = [a for a, _, _ in frases_de(7)]
+
+    if t < f[2]:
+        # 7-a — lejos del celular, manos quietas sobre la mesa
+        pegar(ctx, capa("pared", hv))
+        manana(ctx, 1.0)
+        cel = (1250, 735)
+        pose = pose_mesa(td, mano_c=(930, 772), mano_l=(900, 768), mirada=(0.9, 0.3),
+                         ceja=lerp(0.1, -0.3, tramo(td, f[1], f[1] + 0.6)))
+
+        def entre(c):
+            ft.sombra(c, cel[0] + 4, cel[1] + 36, 34, 8)
+            celular(c, cel, 0, 1.0, 150)
+        personaje_mesa(ctx, pose, hv, entre=entre)
+        brillo(ctx, cel, 1 + 0.1 * math.sin(2 * math.pi * t / 2.4), 160)
+        luz_acento(ctx, pose, cel, 0.35)
+        return
+
+    if t < f[3]:
+        # 7-b — corte: el celular solo, brillando del todo
+        k = tramo(t, f[2], f[3])
+        celular_solo(ctx, td, hv, (W / 2, 600), lerp(4.0, 4.6, k), 1.0)
+        escribir(ctx, "ESPERAR.", W / 2, 190, 140, td, f[2] + 2.4, dur=0.6, hervor=hv, color=HUESO)
+        return
+
+    # 7-c — título final, sostenido hasta el corte
+    celular_solo(ctx, td, hv, (W / 2, 420), 2.6, 1.0)
+    escribir(ctx, "EL ARROZ.", W / 2, 820, 190, td, f[3] + 0.2, dur=0.7, hervor=hv, color=HUESO)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5, 6: escena6, 7: escena7}
 
 
 # ------------------------------------------------------------ render
