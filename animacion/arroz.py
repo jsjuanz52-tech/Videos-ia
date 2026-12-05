@@ -821,7 +821,129 @@ def escena4(ctx, t, td, hv):
         escribir(ctx, "ES PARA LA CENA.", 760, 210, 110, td, f[2] + 4.6, dur=0.7, hervor=hv)
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4}
+# ------------------------------------------------------------ escena 5
+CEL5 = (1040, 760)
+OXIDO = _hex("#8A7A2E")
+
+
+def cargador(ctx, s, punta, ang=0.0, cable_desde=(760, 1010)):
+    """Enchufe USB-C con su cable; `punta` = extremo metálico."""
+    d = (math.cos(ang), math.sin(ang))
+    cola = (punta[0] - d[0] * 70, punta[1] - d[1] * 70)
+    linea_mano(ctx, [cable_desde, ((cable_desde[0] + cola[0]) / 2, cola[1] + 40),
+                     (cola[0] - d[0] * 40, cola[1] - d[1] * 40 + 6), cola], s, ancho=7, color=ft.C["negro"])
+    ft.barra(ctx, cola, (punta[0] - d[0] * 18, punta[1] - d[1] * 18), 22, s + 1, _hex("#F0EEE8"))
+    ft.barra(ctx, (punta[0] - d[0] * 20, punta[1] - d[1] * 20), punta, 10, s + 2, ft.C["metal_claro"])
+
+
+def puerto_mojado(ctx, td, tl, hv, enchufe=0.0, oxido=0.0, enc=1.0):
+    """Primer plano cenital: el extremo del celular con su puerto mojado.
+    `enchufe` acerca el cargador (se para a un centímetro); `oxido` mancha el puerto."""
+    ctx.save()
+    ctx.identity_matrix()
+    ctx.set_source_rgb(*ft.C["tablon2"])
+    ctx.paint()
+    rnd = random.Random(3)
+    for i in range(7):
+        y0 = 120 + i * 140 + rnd.uniform(-20, 20)
+        linea_mano(ctx, [(-20 + k * 200, y0 + 18 * math.sin(k + i)) for k in range(12)], 900 + i,
+                   ancho=4, color=ft.C["veta"], alfa=0.6)
+    # celular visto desde arriba, con el extremo del puerto a la derecha
+    x1, y0, y1 = 1150, 300, 800
+    cuerpo_c = [(-60, y0), (x1 - 70, y0)] + \
+        [(x1 - 70 + 70 * math.cos(a), y0 + 70 + 70 * math.sin(a)) for a in [-math.pi / 2 + i * math.pi / 16 for i in range(9)]] + \
+        [(x1 - 70 + 70 * math.cos(a), y1 - 70 + 70 * math.sin(a)) for a in [i * math.pi / 16 for i in range(9)]] + [(-60, y1)]
+    ft.sombra(ctx, 560, y1 + 10, 700, 40)
+    ft.forma(ctx, cuerpo_c, 910 + hv, ft.C["negro"], ancho=6)
+    pant = rect_pts(-40, y0 + 28, x1 - 120, y1 - y0 - 56)
+    ctx.move_to(*pant[0])
+    for p in pant[1:]:
+        ctx.line_to(*p)
+    ctx.close_path()
+    ctx.set_source_rgba(*TURQUESA, 0.3 + 0.65 * enc)
+    ctx.fill()
+    brillo(ctx, (520, 550), 0.6 * enc, 520)
+    # puerto en el canto derecho
+    py = (y0 + y1) / 2
+    ft.forma(ctx, rect_pts(x1 - 10, py - 44, 18, 88), 920 + hv, _hex("#0E0F10"), ancho=3)
+    if oxido > 0:
+        for i in range(12):
+            x, y = x1 + rnd.uniform(-22, 10), py + rnd.uniform(-60, 60)
+            ctx.arc(x, y, rnd.uniform(6, 14) * oxido, 0, 2 * math.pi)
+            ctx.set_source_rgba(*OXIDO, 0.95)
+            ctx.fill()
+    # gotas junto al puerto
+    for i, (x, y, r) in enumerate([(x1 + 26, py - 80, 26), (x1 + 40, py + 30, 32), (x1 - 46, py + 110, 20),
+                                   (x1 + 10, py - 12, 18)]):
+        b = 1 + 0.08 * math.sin(td * 6 + i)
+        ft.forma(ctx, ft.elipse(x, y, r * b, r * 0.85 * b, n=14), 940 + i + hv, AGUA, ancho=2.4)
+    # el cargador llega por la derecha, alineado con el puerto, y se para a un centímetro
+    if enchufe > 0:
+        x = lerp(2050, x1 + 70, enchufe)
+        ft.barra(ctx, (x + 90, py), (x + 1200, py), 120, 950 + hv, _hex("#F0EEE8"))
+        ft.barra(ctx, (x, py), (x + 92, py), 56, 951 + hv, ft.C["metal_claro"])
+    ctx.restore()
+
+
+def temblor_camara(ctx, t, t0, dur=0.2, amp=9):
+    """Temblor de 0,2 s en un golpe (ESTILO.md), a 24 fps."""
+    if t0 <= t < t0 + dur:
+        k = 1 - (t - t0) / dur
+        rnd = random.Random(int(t * FPS))
+        ctx.translate(rnd.uniform(-amp, amp) * k, rnd.uniform(-amp, amp) * k)
+
+
+def escena5(ctx, t, td, hv):
+    """El error de verdad: enchufarlo mojado. NO LO CARGUES. Golpe en «no tiene vuelta»."""
+    f = [a for a, _, _ in frases_de(5)]
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.4)
+    golpe = f[3] + 0.9
+
+    if f[2] <= t < f[3]:
+        tl = td - f[2]
+        puerto_mojado(ctx, td, tl, hv, enchufe=tramo(tl, 0.2, 1.0), oxido=tramo(tl, 2.2, 3.6),
+                      enc=1 - 0.4 * tramo(tl, 2.2, 3.6))
+        return
+
+    temblor_camara(ctx, t, golpe)
+    pegar(ctx, capa("pared", hv))
+    manana(ctx, 1.0)
+    if t < f[1]:
+        # 5a — mira a cámara: el peor error no es el arroz
+        pose = pose_mesa(td, mirada=lerp_p((0.8, 0.5), (0.2, 0.05), tramo(td, f[0], f[0] + 0.4)), ceja=-0.2,
+                         mano_c=(835, 746))
+        punta, enc, cerca = (905, 752), 1.0, 0.0
+    elif t < f[2]:
+        # 5b — acerca el cargador al puerto y se detiene a un centímetro
+        tl = td - f[1]
+        cerca = tramo(tl, 0.2, 1.2)
+        punta = lerp_p((915, 752), (CEL5[0] - 74, CEL5[1] + 2), cerca)
+        parpadeo = 0.5 if 1.2 <= tl < 1.3 else 1.0          # parpadea una vez
+        enc = parpadeo * (1 - 0.45 * tramo(tl, 1.3, 1.8))
+        pose = pose_mesa(td, mirada=(0.85, 0.6), ceja=lerp(0.2, 0.8, cerca),
+                         mano_c=(punta[0] - 70, punta[1] - 6))
+    else:
+        # 5d — retira el cargador; el daño ya está hecho
+        tl = td - f[3]
+        cerca = 1 - tramo(tl, 0.0, 0.5)
+        punta = lerp_p((915, 752), (CEL5[0] - 74, CEL5[1] + 2), cerca)
+        enc = 0.45 * (1 - 0.3 * tramo(td, golpe, golpe + 0.4))
+        pose = pose_mesa(td, mirada=(0.7, 0.55), ceja=1.0, mano_c=(punta[0] - 70, punta[1] - 6),
+                         cabeza_d=(0, 6 * tramo(tl, 0.6, 1.2)))
+
+    def entre(c):
+        celular_tumbado(c, CEL5, enc)
+
+    def en_mano(c):
+        cargador(c, 990 + hv, punta)
+    personaje_mesa(ctx, pose, hv, entre=entre, en_mano=en_mano)
+    brillo(ctx, CEL5, enc * respira, 150)
+    luz_acento(ctx, pose, CEL5, enc * 0.8)
+    if f[1] <= t < f[2]:
+        escribir(ctx, "NO LO CARGUES.", 760, 210, 110, td, f[1] + 1.0, dur=0.6, hervor=hv)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5}
 
 
 # ------------------------------------------------------------ render
