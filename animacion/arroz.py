@@ -1,0 +1,462 @@
+"""EL ARROZ. — animación por escenas (Zarp Tecno), siguiendo ESTILO.md.
+
+Fondo de taller a color, el personaje sentado detrás de la mesa y el celular
+como único objeto de acento (turquesa). Los cortes de plano caen al empezar
+cada frase de la narración (cortos/el-arroz/audio/voz_frases.json).
+
+Uso:
+    python3 arroz.py prueba 1 [seg ...]   # PNG de prueba de la escena 1 (seg locales)
+    python3 arroz.py video 1              # escena 1 en MP4 con su trozo de voz
+    python3 arroz.py video todo           # el corto entero (escenas hechas)
+"""
+
+import json
+import math
+import os
+import random
+import subprocess
+import sys
+
+import cairo
+
+import fondo_taller as ft
+from escena1 import (CONTORNO, FUENTE, GRIS, HUESO, NEGRO, A_BRAZO, A_TORSO, H, W, _capsula,
+                     _cabeza, _hex, ik, lerp, lerp_p, linea_mano, rect_pts, tramo)
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+CORTO = os.path.join(AQUI, "..", "cortos", "el-arroz")
+FPS = 24          # ESTILO.md: proyecto a 24 fps
+DPS = 12          # dibujos por segundo
+TURQUESA = _hex("#2EE6C5")
+TINTA = ft.C["linea"]          # texto y líneas de velocidad: legibles sobre la pared clara
+AGUA = _hex("#A9C7D6")
+LOZA = _hex("#E9E2D2")
+ARROZ = _hex("#F6F1E4")
+
+FRASES = json.load(open(os.path.join(CORTO, "audio", "voz_frases.json"), encoding="utf-8"))
+
+
+def escenas_tiempos():
+    """Inicio y fin (s) de cada escena: empieza 0,3 s antes de su primera frase."""
+    partes = sorted({f["parte"] for f in FRASES})
+    ini = {p: min(f["inicio"] for f in FRASES if f["parte"] == p) for p in partes}
+    out = {}
+    for i, p in enumerate(partes):
+        a = 0.0 if i == 0 else ini[p] - 0.3
+        b = ini[partes[i + 1]] - 0.3 if i + 1 < len(partes) else FRASES[-1]["fin"] + 3.5
+        out[p + 1] = (a, b)
+    return out
+
+
+def frases_de(n):
+    a, _ = escenas_tiempos()[n]
+    return [(f["inicio"] - a, f["fin"] - a, f["texto"]) for f in FRASES if f["parte"] == n - 1]
+
+
+def dibujo(t):
+    return int(math.floor(t * DPS + 1e-6))
+
+
+# ------------------------------------------------------------ capas de fondo
+_cache = {}
+
+
+def capa(nombre, hervor):
+    """Pared y mesa se dibujan una vez por variante de 'hervor' (3) y se reusan."""
+    clave = (nombre, hervor)
+    if clave not in _cache:
+        sup = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+        c = cairo.Context(sup)
+        s = 7 + hervor * 31
+        if nombre == "pared":
+            ft.pared(c, s)
+        else:
+            ft.madera(c, s)
+            ft.soldador(c, s + 1000)
+            ft.estano(c, s + 1100)
+            ft.alicate(c, s + 1200)
+            ft.multimetro(c, s + 1300)
+            ft.destornillador(c, s + 1400)
+            ft.placa(c, s + 1500)
+            ft.tornillos(c, s + 1600)
+        _cache[clave] = sup
+    return _cache[clave]
+
+
+def pegar(ctx, sup):
+    ctx.set_source_surface(sup, 0, 0)
+    ctx.paint()
+
+
+# ------------------------------------------------------------ personaje en la mesa
+def pose_mesa(t, mano_c=(985, 760), mano_l=(950, 750), cabeza_d=(0, 0), mirada=(0.7, 0.2),
+              ceja=0.35, inclinar=0.0):
+    """Sentado detrás de la mesa, mirando a la derecha. La cadera queda oculta
+    por la mesa; `inclinar` > 0 echa el torso hacia delante (px)."""
+    resp = 2.5 * math.sin(2 * math.pi * t / 2.8)
+    cadera = (830, 740)
+    cuello = (862 + inclinar, 598 + resp + inclinar * 0.3)
+    cabeza = (cuello[0] + 40 + cabeza_d[0], cuello[1] - 34 + cabeza_d[1])
+    hombro = (cuello[0] - 6, cuello[1] + 22)
+    codo_c = ik(hombro, mano_c, 98, 96, +1)
+    codo_l = ik(hombro, mano_l, 98, 96, +1)
+    return {"cadera": cadera, "cuello": cuello, "cabeza": cabeza, "mirada": mirada,
+            "ceja": ceja, "brazo_cerca": [hombro, codo_c, mano_c],
+            "brazo_lejos": [hombro, codo_l, mano_l]}
+
+
+def cuerpo(ctx, pose, modo="color"):
+    """Torso y cabeza (detrás de la mesa)."""
+    _capsula(ctx, [pose["cadera"], pose["cuello"]], A_TORSO, HUESO, modo, (18, -4))
+    _cabeza(ctx, pose["cabeza"], pose["mirada"], modo, pose.get("ceja", 0.0))
+
+
+def brazo_lejos(ctx, pose, modo="color"):
+    _capsula(ctx, pose["brazo_lejos"], A_BRAZO, GRIS, modo)
+
+
+def brazo_cerca(ctx, pose, modo="color"):
+    _capsula(ctx, pose["brazo_cerca"], A_BRAZO, HUESO, modo, (4, -4))
+
+
+def personaje_mesa(ctx, pose, hervor, entre=None, en_mano=None):
+    """Orden de capas: brazo lejano, cuerpo, mesa, brazo lejano sobre la mesa,
+    objetos de la mesa (`entre`), objeto en la mano y brazo cercano."""
+    brazo_lejos(ctx, pose)
+    cuerpo(ctx, pose)
+    pegar(ctx, capa("mesa", hervor))
+    ctx.save()
+    ctx.rectangle(0, ft.FONDO_MESA, W, H)
+    ctx.clip()
+    brazo_lejos(ctx, pose)
+    ctx.restore()
+    if entre:
+        entre(ctx)
+    if en_mano:
+        en_mano(ctx)
+    brazo_cerca(ctx, pose)
+
+
+def luz_acento(ctx, pose, centro, intensidad, radio=320):
+    """15–25 % de luz turquesa sobre el relleno del personaje, del lado del objeto."""
+    if intensidad <= 0:
+        return
+    mascara = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    mc = cairo.Context(mascara)
+    mc.set_matrix(ctx.get_matrix())
+    brazo_lejos(mc, pose, "mascara")
+    cuerpo(mc, pose, "mascara")
+    brazo_cerca(mc, pose, "mascara")
+    g = cairo.RadialGradient(*centro, 0, *centro, radio)
+    g.add_color_stop_rgba(0.0, *TURQUESA, 0.25 * intensidad)
+    g.add_color_stop_rgba(0.5, *TURQUESA, 0.12 * intensidad)
+    g.add_color_stop_rgba(1.0, *TURQUESA, 0.0)
+    ctx.save()
+    ctx.set_source(g)                 # el degradado se fija en coordenadas de escena
+    ctx.identity_matrix()
+    ctx.mask_surface(mascara, 0, 0)
+    ctx.restore()
+
+
+# ------------------------------------------------------------ objetos
+def brillo(ctx, centro, intensidad, radio=150):
+    if intensidad <= 0:
+        return
+    g = cairo.RadialGradient(*centro, 0, *centro, radio)
+    g.add_color_stop_rgba(0.0, *TURQUESA, 0.6 * intensidad)
+    g.add_color_stop_rgba(0.35, *TURQUESA, 0.3 * intensidad)
+    g.add_color_stop_rgba(1.0, *TURQUESA, 0.0)
+    ctx.save()
+    ctx.set_operator(cairo.OPERATOR_SCREEN)
+    ctx.set_source(g)
+    ctx.arc(*centro, radio, 0, 2 * math.pi)
+    ctx.fill()
+    ctx.restore()
+
+
+def celular(ctx, centro, ang=0.0, encendido=1.0, s=0, w=38, h=68):
+    """Celular de pie en la mano: cuerpo oscuro y pantalla turquesa."""
+    ft.forma(ctx, rect_pts(centro[0] - w / 2, centro[1] - h / 2, w, h, ang), s, ft.C["negro"])
+    if encendido > 0:
+        pts = rect_pts(centro[0] - w / 2 + 5, centro[1] - h / 2 + 6, w - 10, h - 14, ang, *centro)
+        ctx.save()
+        ctx.move_to(*pts[0])
+        for p in pts[1:]:
+            ctx.line_to(*p)
+        ctx.close_path()
+        ctx.set_source_rgba(*TURQUESA, 0.25 + 0.75 * encendido)
+        ctx.fill()
+        ctx.restore()
+
+
+def vaso(ctx, s, base=(1110, 840), con_celular=None):
+    """Vaso de agua; `con_celular` = (encendido) si el celular está dentro."""
+    x, y = base
+    w, h = 84, 128
+    cuerpo_v = [(x - w / 2, y - h), (x + w / 2, y - h), (x + w / 2 - 8, y), (x - w / 2 + 8, y)]
+    agua = [(x - w / 2 + 3, y - h + 34), (x + w / 2 - 3, y - h + 34), (x + w / 2 - 9, y - 3),
+            (x - w / 2 + 9, y - 3)]
+    ft.sombra(ctx, x + 6, y + 4, 60, 12)
+    if con_celular is not None:
+        celular(ctx, (x + 2, y - 46), math.radians(16), con_celular, s + 9)
+    ft.forma(ctx, agua, s + 1, None, linea=False)
+    ctx.save()
+    ctx.move_to(*agua[0])
+    for p in agua[1:]:
+        ctx.line_to(*p)
+    ctx.close_path()
+    ctx.set_source_rgba(*AGUA, 0.55)
+    ctx.fill()
+    ctx.restore()
+    linea_mano(ctx, [agua[0], agua[1]], s + 2, ancho=2.2, color=TINTA, alfa=0.6)
+    linea_mano(ctx, cuerpo_v, s + 3, ancho=3, color=TINTA, cerrada=False)
+    linea_mano(ctx, ft.elipse(x, y - h, w / 2, 9), s + 4, ancho=2.4, color=TINTA)
+
+
+def salpicadura(ctx, centro, k, s):
+    """Gotas que saltan del vaso (k de 0 a 1)."""
+    if k <= 0 or k >= 1:
+        return
+    rnd = random.Random(s)
+    for i in range(9):
+        a = math.radians(rnd.uniform(-160, -20))
+        v = rnd.uniform(90, 170)
+        x = centro[0] + math.cos(a) * v * k
+        y = centro[1] + math.sin(a) * v * k + 260 * k * k
+        r = rnd.uniform(5, 10) * (1 - 0.5 * k)
+        ft.forma(ctx, ft.elipse(x, y, r, r * 1.3, n=12), s + i, AGUA, ancho=2)
+
+
+def cuenco(ctx, s, base=(1110, 850), celular_dentro=None, hundido=1.0):
+    """Cuenco con arroz. `celular_dentro` = (centro, encendido): el celular se
+    dibuja detrás del montón de arroz; `hundido` 0 = fuera, 1 = enterrado."""
+    x, y = base
+    rx, ry = 118, 26
+    ft.sombra(ctx, x + 6, y + 50, 120, 18)
+    # cuerpo del cuenco (detrás)
+    cuerpo_c = ft.elipse(x, y, rx, ry, 0, math.pi, n=24) + ft.elipse(x, y + 4, rx * 0.86, 60, math.pi, 0, n=24)[::-1]
+    borde = ft.elipse(x, y, rx, ry)
+    ft.forma(ctx, ft.elipse(x, y + 4, rx, 62, 0, math.pi, n=30) + [(x - rx, y)], s + 1, LOZA)
+    if celular_dentro is not None:
+        c, enc = celular_dentro
+        cy = lerp(c[1], y - 6, hundido)
+        celular(ctx, (c[0], cy), math.radians(8), enc, s + 9)
+    # montón de arroz con bultitos
+    monton = []
+    rnd = random.Random(s)
+    for i in range(25):
+        a = math.pi + math.pi * i / 24
+        bump = 6 * math.sin(i * 2.1) + rnd.uniform(-2, 2)
+        monton.append((x + (rx - 6) * math.cos(a), y + (34 + bump) * math.sin(a)))
+    monton += ft.elipse(x, y, rx - 6, ry - 4, 0, math.pi, n=12)
+    ft.forma(ctx, monton, s + 2, ARROZ, ancho=2.6)
+    for i in range(16):
+        gx = x + rnd.uniform(-rx + 30, rx - 30)
+        gy = y - rnd.uniform(0, 26)
+        a = rnd.uniform(0, math.pi)
+        linea_mano(ctx, [(gx, gy), (gx + 9 * math.cos(a), gy + 4 * math.sin(a))], s + 20 + i,
+                   ancho=2, color=TINTA, alfa=0.45, temblor=0.3)
+    linea_mano(ctx, borde, s + 3, ancho=3, color=TINTA)
+
+
+def lineas_velocidad(ctx, desde, hacia, s, n=4, largo=90):
+    """3–6 líneas finas detrás de un movimiento rápido."""
+    dx, dy = hacia[0] - desde[0], hacia[1] - desde[1]
+    d = math.hypot(dx, dy) or 1
+    ux, uy = dx / d, dy / d
+    rnd = random.Random(s)
+    for i in range(n):
+        o = (i - (n - 1) / 2) * 16
+        px, py = desde[0] - uy * o, desde[1] + ux * o
+        l = largo * rnd.uniform(0.6, 1.1)
+        linea_mano(ctx, [(px - ux * l, py - uy * l), (px, py)], s + i, ancho=2.4, color=TINTA,
+                   alfa=0.75)
+
+
+def texto(ctx, cadena, x, y, tam, visibles=None, hervor=0):
+    """Gochi Hand en mayúsculas, centrado en x, color tinta (legible en la pared)."""
+    cadena = cadena.upper()
+    ctx.save()
+    ctx.identity_matrix()             # el texto no se escala con la cámara
+    ctx.select_font_face(FUENTE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    ctx.set_font_size(tam)
+    av = [ctx.text_extents(ch).x_advance for ch in cadena]
+    x -= sum(av) / 2
+    n = len(cadena) if visibles is None else max(0, min(len(cadena), visibles))
+    ctx.set_source_rgb(*TINTA)
+    for i, ch in enumerate(cadena[:n]):
+        rnd = random.Random(hash((cadena, i, hervor)) & 0xFFFF)
+        ctx.save()
+        ctx.translate(x + av[i] / 2, y + rnd.uniform(-2.5, 2.5))
+        ctx.rotate(math.radians(rnd.uniform(-3, 3)))
+        ctx.move_to(-av[i] / 2, 0)
+        ctx.show_text(ch)
+        ctx.restore()
+        x += av[i]
+    ctx.restore()
+
+
+def escribir(ctx, cadena, x, y, tam, t, t0, dur=0.6, hervor=0):
+    """La frase aparece letra a letra en `dur` segundos (0,4–0,8 s)."""
+    if t < t0:
+        return
+    n = len(cadena)
+    k = min(1.0, (dibujo(t) - dibujo(t0) + 1) / max(1, dur * DPS))
+    texto(ctx, cadena, x, y, tam, int(math.ceil(k * n)), hervor)
+
+
+def manana(ctx, k):
+    """Luz de mañana: la pared se aclara y entra un rectángulo de sol."""
+    if k <= 0:
+        return
+    ctx.save()
+    ctx.set_source_rgba(1, 0.97, 0.88, 0.22 * k)
+    ctx.rectangle(0, 0, W, ft.FONDO_MESA)
+    ctx.fill()
+    # luz de una ventana fuera de cuadro: cuatro paños inclinados
+    for i, (dx, dy) in enumerate(((0, 0), (190, -14), (0, 200), (190, 186))):
+        x0, y0 = 120 + dx, 150 + dy
+        ctx.move_to(x0, y0)
+        ctx.line_to(x0 + 170, y0 - 12)
+        ctx.line_to(x0 + 196, y0 + 168)
+        ctx.line_to(x0 + 24, y0 + 180)
+        ctx.close_path()
+    ctx.set_source_rgba(1, 0.92, 0.66, 0.38 * k)
+    ctx.fill()
+    ctx.restore()
+
+
+# ------------------------------------------------------------ escena 1
+def escena1(ctx, t, td, hv):
+    """Gancho. Se cae al agua · lo mete en arroz · a la mañana prende · ¿FUE EL ARROZ?"""
+    f = [a for a, _, _ in frases_de(1)]          # inicios de frase (cortes)
+    pegar(ctx, capa("pared", hv))
+
+    if t < f[1]:
+        # 1a — el celular cae al vaso y salpica
+        k_caida = tramo(td, 0.55, 0.95)
+        dentro = td >= 0.95
+        sorpresa = tramo(td, 0.95, 1.15)
+        pose = pose_mesa(td, mano_c=lerp_p((985, 760), (1000, 690), sorpresa),
+                         mirada=lerp_p((0.75, 0.1), (0.85, 0.45), sorpresa),
+                         ceja=lerp(0.35, 1.0, sorpresa), cabeza_d=(0, -6 * sorpresa))
+
+        def entre(c):
+            if dentro:
+                vaso(c, 300 + hv, con_celular=0.6)
+                salpicadura(c, (1110, 712), (td - 0.95) / 0.5, 50)
+            else:
+                vaso(c, 300 + hv)
+                p = (1112, lerp(-80, 760, k_caida))
+                if 0 < k_caida < 1:
+                    lineas_velocidad(c, (p[0], p[1] - 40), (p[0], p[1] + 10), 60 + dibujo(td), n=4)
+                    celular(c, p, math.radians(16), 1.0, 70)
+        brillo_c = (1112, 794) if dentro else (1112, lerp(-80, 760, k_caida))
+        personaje_mesa(ctx, pose, hv, entre=entre)
+        brillo(ctx, brillo_c, 0.45 if dentro else 1.0, 130)
+        luz_acento(ctx, pose, brillo_c, 0.5 if dentro else 0.8)
+
+    elif t < f[2]:
+        # 1b — lo entierra en el arroz
+        tl = td - f[1]
+        k = tramo(tl, 0.15, 0.6)                      # baja hacia el cuenco
+        vuelta = tramo(tl, 0.75, 1.1)                 # la mano vuelve a la mesa
+        cel_c = lerp_p((1110, 700), (1110, 822), k)
+        mano = lerp_p((cel_c[0] - 14, cel_c[1] + 6), (985, 760), vuelta)
+        pose = pose_mesa(td, mano_c=mano, mirada=(0.9, 0.55), ceja=0.3, inclinar=8 * k)
+        enc = 1.0 - 0.7 * k
+
+        def entre(c):
+            if 0.1 < k < 0.9:
+                lineas_velocidad(c, (cel_c[0], cel_c[1] - 50), cel_c, 90 + dibujo(td), n=3, largo=70)
+            cuenco(c, 400 + hv, celular_dentro=((1110, 790), enc), hundido=k)
+        personaje_mesa(ctx, pose, hv, entre=entre)
+        brillo(ctx, (1110, lerp(700, 830, k)), enc * 0.9, 140)
+        luz_acento(ctx, pose, (1110, lerp(700, 830, k)), enc * 0.7)
+
+    else:
+        # 1c y 1d — a la mañana siguiente la luz sale entre los granos
+        tl = td - f[2]
+        manana(ctx, 1.0)
+        enciende = tramo(tl, 0.7, 1.4)
+        respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.4)      # el brillo respira a 24 fps
+        mira_camara = tramo(td, f[3] + 0.1, f[3] + 0.5)
+        pose = pose_mesa(td, mano_c=(985, 760), mano_l=(950, 752),
+                         mirada=lerp_p((0.9, 0.5), (0.25, 0.05), mira_camara),
+                         ceja=lerp(lerp(0.2, 1.0, enciende), -0.3, mira_camara),
+                         inclinar=lerp(14 * enciende, 4, mira_camara),
+                         cabeza_d=(0, lerp(0, 4, mira_camara)))
+
+        def entre(c):
+            cuenco(c, 400 + hv, celular_dentro=((1110, 790), 0.3), hundido=1.0)
+        personaje_mesa(ctx, pose, hv, entre=entre)
+        # rayos de luz entre los granos
+        if enciende > 0:
+            rnd = random.Random(7)
+            for i in range(5):
+                a = math.radians(-150 + i * 30 + rnd.uniform(-6, 6))
+                l = 60 + 50 * enciende
+                p0 = (1110 + 40 * math.cos(a), 820 + 12 * math.sin(a))
+                linea_mano(ctx, [p0, (p0[0] + l * math.cos(a), p0[1] + l * math.sin(a))],
+                           500 + i + hv * 10, ancho=4, color=TURQUESA, alfa=0.85 * enciende)
+        brillo(ctx, (1110, 818), enciende * respira, 170)
+        luz_acento(ctx, pose, (1110, 818), enciende * 0.9)
+        escribir(ctx, "¿FUE EL ARROZ?", 760, 210, 110, td, f[3], dur=0.6, hervor=hv)
+
+
+ESCENAS = {1: escena1}
+
+
+# ------------------------------------------------------------ render
+ZOOM = 1.3                     # plano medio: el personaje se lee mejor en el celular
+CENTRO_CAM = (1000, 690)
+
+
+def frame(n, t_local):
+    sup = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(sup)
+    ctx.translate(W / 2, H / 2 + 60)
+    ctx.scale(ZOOM, ZOOM)
+    ctx.translate(-CENTRO_CAM[0], -CENTRO_CAM[1])
+    d = dibujo(t_local)
+    ESCENAS[n](ctx, t_local, d / DPS, d % 3)
+    return sup
+
+
+def prueba(n, segundos):
+    for s in segundos:
+        ruta = os.path.join(AQUI, f"prueba_arroz_e{n}_{s:04.1f}s.png")
+        frame(n, s).write_to_png(ruta)
+        print(ruta)
+
+
+def video(lista):
+    tiempos = escenas_tiempos()
+    os.makedirs(os.path.join(CORTO, "render"), exist_ok=True)
+    nombre = "escena%d" % lista[0] if len(lista) == 1 else "el-arroz"
+    salida = os.path.join(CORTO, "render", nombre + ".mp4")
+    a, b = tiempos[lista[0]][0], tiempos[lista[-1]][1]
+    voz = os.path.join(CORTO, "audio", "voz.mp3")
+    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgra",
+           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+           "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", voz,
+           "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", salida]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for n in lista:
+        ini, fin = tiempos[n]
+        for i in range(int(round((fin - ini) * FPS))):
+            proc.stdin.write(bytes(frame(n, i / FPS).get_data()))
+    proc.stdin.close()
+    proc.wait()
+    print(salida)
+
+
+if __name__ == "__main__":
+    modo = sys.argv[1] if len(sys.argv) > 1 else "prueba"
+    if modo == "prueba":
+        n = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+        prueba(n, [float(x) for x in sys.argv[3:]] or [0.3, 0.9, 1.4, 3.2, 5.5, 8.0])
+    else:
+        arg = sys.argv[2] if len(sys.argv) > 2 else "todo"
+        video(sorted(ESCENAS) if arg == "todo" else [int(arg)])
