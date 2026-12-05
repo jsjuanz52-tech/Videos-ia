@@ -1226,8 +1226,8 @@ def video(lista):
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgra",
            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
            "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", voz,
-           "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
-           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", salida]
+           "-map", "0:v", "-map", "1:a", "-af", "apad", "-t", f"{b - a:.3f}", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", salida]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for n in lista:
         ini, fin = tiempos[n]
