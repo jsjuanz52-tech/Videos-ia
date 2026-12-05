@@ -669,7 +669,159 @@ def escena3(ctx, t, td, hv):
         escribir(ctx, "GANÓ EL AIRE.", 760, 210, 110, td, f[7] + 2.2, dur=0.6, hervor=hv)
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3}
+# ------------------------------------------------------------ escena 4
+CEL_MESA = (1110, 812)
+
+
+def celular_tumbado(ctx, cel=CEL_MESA, enc=1.0, s=150):
+    ft.sombra(ctx, cel[0] + 6, cel[1] + 14, 60, 12)
+    ft.forma(ctx, rect_pts(cel[0] - 60, cel[1] - 18, 120, 36, math.radians(-4)), s, ft.C["negro"])
+    pts = rect_pts(cel[0] - 51, cel[1] - 11, 102, 22, math.radians(-4), *cel)
+    ctx.save()
+    ctx.move_to(*pts[0])
+    for p in pts[1:]:
+        ctx.line_to(*p)
+    ctx.close_path()
+    ctx.set_source_rgba(*TURQUESA, 0.3 + 0.7 * enc)
+    ctx.fill()
+    ctx.restore()
+
+
+def bolsa_arroz(ctx, s, c, ang=0.0):
+    """Bolsa de papel con arroz, sostenida por arriba."""
+    ctx.save()
+    ctx.translate(*c)
+    ctx.rotate(ang)
+    ft.forma(ctx, [(-50, -70), (50, -70), (58, 80), (-58, 80)], s, _hex("#E6D6B0"))
+    ft.forma(ctx, [(-50, -70), (50, -70), (46, -92), (-46, -92)], s + 1, _hex("#D4C192"))
+    rnd = random.Random(4)
+    for i in range(6):                        # dibujo de granos en la etiqueta
+        x, y = rnd.uniform(-26, 26), rnd.uniform(0, 40)
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(rnd.uniform(0, math.pi))
+        ft.forma(ctx, ft.elipse(0, 0, 8, 3.5, n=10), s + 5 + i, ARROZ, ancho=1.6)
+        ctx.restore()
+    ctx.restore()
+
+
+def plato_arroz(ctx, s, c=(960, 850), k=1.0):
+    if k <= 0:
+        return
+    x, y = c[0], c[1] + (1 - k) * 20
+    ft.sombra(ctx, x + 6, y + 18, 130, 22)
+    ft.forma(ctx, ft.elipse(x, y, 120, 30), s, LOZA)
+    linea_mano(ctx, ft.elipse(x, y, 80, 19), s + 1, ancho=2, color=TINTA, alfa=0.5)
+    monton = [(x + 70 * math.cos(a), y - 4 + 34 * math.sin(a) - 3 * math.sin(6 * a))
+              for a in [math.pi + math.pi * i / 18 for i in range(19)]]
+    monton += ft.elipse(x, y - 4, 70, 14, 0, math.pi, n=10)
+    ft.forma(ctx, monton, s + 2, ARROZ, ancho=2.4)
+    rnd = random.Random(s)
+    for i in range(10):
+        gx, gy = x + rnd.uniform(-50, 50), y - rnd.uniform(4, 30)
+        linea_mano(ctx, [(gx, gy), (gx + 8, gy + 2)], s + 10 + i, ancho=2, color=TINTA, alfa=0.4, temblor=0.2)
+    ft.barra(ctx, (x + 30, y - 20), (x + 140, y - 60), 9, s + 30, ft.C["metal"])     # cuchara
+    ft.forma(ctx, ft.elipse(x + 24, y - 16, 22, 12, rot=-0.35), s + 31, ft.C["metal_claro"])
+
+
+def primer_plano_puerto(ctx, t, td, tl, hv):
+    """Canto inferior del celular, enorme: el puerto y los pedacitos que entran."""
+    ctx.save()
+    ctx.identity_matrix()
+    ctx.set_source_rgb(*ft.C["tablon2"])
+    ctx.paint()
+    rnd = random.Random(3)
+    for i in range(7):                                   # vetas grandes de fondo
+        y0 = 120 + i * 140 + rnd.uniform(-20, 20)
+        linea_mano(ctx, [(-20 + k * 200, y0 + 18 * math.sin(k + i)) for k in range(12)], 900 + i,
+                   ancho=4, color=ft.C["veta"], alfa=0.6)
+    # canto del celular
+    cuerpo_c = rect_pts(220, 470, 1480, 220)
+    ft.sombra(ctx, 960, 720, 780, 40)
+    ft.forma(ctx, cuerpo_c, 910 + hv, ft.C["negro"], ancho=6)
+    # filo de la pantalla encendida (acento)
+    ctx.set_source_rgba(*TURQUESA, 0.95)
+    ctx.rectangle(232, 470, 1456, 16)
+    ctx.fill()
+    brillo(ctx, (960, 478), 0.7, 420)
+    # puerto USB-C y rejillas
+    ft.forma(ctx, [(820 + 26 * math.cos(a), 580 + 26 * math.sin(a)) for a in
+                   [math.pi / 2 + math.pi * i / 10 for i in range(11)]] +
+             [(1100 + 26 * math.cos(a), 580 + 26 * math.sin(a)) for a in
+              [-math.pi / 2 + math.pi * i / 10 for i in range(11)]], 920 + hv, _hex("#0E0F10"), ancho=4)
+    for i in range(6):
+        for lado in (520, 1300):
+            ctx.arc(lado + i * 36, 580, 7, 0, 2 * math.pi)
+            ctx.set_source_rgb(0.05, 0.05, 0.06)
+            ctx.fill()
+    # pedacitos de arroz y polvo que van hacia el puerto
+    for i in range(14):
+        a0 = rnd.uniform(0, 2 * math.pi)
+        d0 = rnd.uniform(220, 520)
+        v = rnd.uniform(0.18, 0.32)
+        k = min(1.0, max(0.0, tl * v + rnd.uniform(-0.2, 0.15)))
+        d = d0 * (1 - k)
+        x, y = 960 + d * math.cos(a0) * 1.3, 580 + d * math.sin(a0) * 0.7
+        r = rnd.uniform(5, 13) * (1 - 0.5 * k)
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(a0)
+        ft.forma(ctx, ft.elipse(0, 0, r * 1.8, r * 0.8, n=10), 930 + i + hv, ARROZ, ancho=2)
+        ctx.restore()
+    ctx.restore()
+
+
+def escena4(ctx, t, td, hv):
+    """Apple: nada de bolsa de arroz · los pedacitos dañan el puerto · iFixit: es para la cena."""
+    f = [a for a, _, _ in frases_de(4)]
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.4)
+
+    if t < f[1]:
+        # 4a — la bolsa sobre el celular, duda y la aparta
+        pegar(ctx, capa("pared", hv))
+        manana(ctx, 1.0)
+        sube = tramo(td, f[0] - 0.2, f[0] + 0.5)
+        aparta = tramo(td, f[0] + 4.0, f[0] + 4.7)
+        duda = 6 * math.sin(td * 2 * math.pi * 1.5) * (1 - aparta) * sube
+        # la sostiene por el lado (el brazo pasa por debajo de la cara) y la deja a la derecha
+        bolsa = lerp_p(lerp_p((1000, 840), (1100, 700), sube), (985, 735), aparta)
+        bolsa = (bolsa[0] + duda, bolsa[1])
+        mano = lerp_p((bolsa[0] - 56, bolsa[1] - 20), (1010, 790), tramo(td, f[0] + 4.8, f[0] + 5.2))
+        pose = pose_mesa(td, mano_c=mano, mirada=lerp_p((0.9, 0.55), (0.5, 0.3), aparta),
+                         ceja=lerp(0.6, -0.2, aparta))
+
+        def en_mano(c):
+            bolsa_arroz(c, 960 + hv, bolsa, math.radians(duda * 0.8))
+            if 0.05 < aparta < 0.9:
+                lineas_velocidad(c, (bolsa[0] + 70, bolsa[1] - 10), bolsa, 970 + dibujo(td), n=4)
+        personaje_mesa(ctx, pose, hv, entre=lambda c: celular_tumbado(c), en_mano=en_mano)
+        brillo(ctx, CEL_MESA, 0.9 * respira, 150)
+        luz_acento(ctx, pose, CEL_MESA, 0.7)
+        escribir(ctx, "NO EN ARROZ.", 760, 210, 110, td, f[0] + 3.2, dur=0.6, hervor=hv)
+
+    elif t < f[2]:
+        # 4b — primer plano del puerto: los pedacitos entran
+        primer_plano_puerto(ctx, t, td, td - f[1], hv)
+
+    else:
+        # 4c — el arroz, al plato
+        pegar(ctx, capa("pared", hv))
+        manana(ctx, 1.0)
+        k_plato = tramo(td, f[2] + 3.6, f[2] + 4.0)
+        contento = tramo(td, f[2] + 4.2, f[2] + 4.8)
+        pose = pose_mesa(td, mirada=lerp_p((0.3, 0.1), (0.85, 0.55), k_plato),
+                         ceja=lerp(0.3, -0.3, contento), mano_c=(985, 772))
+
+        def entre(c):
+            celular_tumbado(c, (1330, 800), 0.9)
+            plato_arroz(c, 980 + hv, (1080, 870), k_plato)
+        personaje_mesa(ctx, pose, hv, entre=entre)
+        brillo(ctx, (1330, 800), 0.9 * respira, 150)
+        luz_acento(ctx, pose, (1330, 800), 0.4)
+        escribir(ctx, "ES PARA LA CENA.", 760, 210, 110, td, f[2] + 4.6, dur=0.7, hervor=hv)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4}
 
 
 # ------------------------------------------------------------ render
