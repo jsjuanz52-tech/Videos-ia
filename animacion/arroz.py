@@ -70,6 +70,8 @@ def capa(nombre, hervor):
         s = 7 + hervor * 31
         if nombre == "pared":
             ft.pared(c, s)
+        elif nombre == "madera":          # mesa sola, sin herramientas (primeros planos)
+            ft.madera(c, s)
         else:
             ft.madera(c, s)
             ft.soldador(c, s + 1000)
@@ -534,7 +536,140 @@ def escena2(ctx, t, td, hv):
         luz_acento(ctx, pose, cel, enc * 0.8)
 
 
-ESCENAS = {1: escena1, 2: escena2}
+# ------------------------------------------------------------ escena 3
+SECANTES = [  # etiqueta, color del contenido, color del grano
+    ("SÍLICE", _hex("#E4E8EA"), _hex("#B7C0C6")),
+    ("ARENA", _hex("#BDB3A3"), _hex("#8D8273")),
+    ("CUSCÚS", _hex("#E8C97A"), _hex("#C9A24E")),
+    ("AVENA", _hex("#D9C29A"), _hex("#A88E62")),
+    ("INSTANTÁNEO", _hex("#F1EAD8"), _hex("#CBBE9F")),
+    ("ARROZ", ARROZ, _hex("#BFB59E")),
+]
+FILA_X = [620, 770, 920, 1070, 1220, 1370]
+FILA_Y = 945
+
+
+def cuenco_mini(ctx, s, x, y, relleno, grano, esc=1.0):
+    rx, ry = 54 * esc, 13 * esc
+    ft.sombra(ctx, x + 4, y + 26 * esc, 60 * esc, 9 * esc)
+    ft.forma(ctx, ft.elipse(x, y, rx, 34 * esc, 0, math.pi, n=20) + [(x - rx, y)], s, LOZA, ancho=2.6)
+    monton = [(x + (rx - 4) * math.cos(a), y + 15 * esc * math.sin(a) - 2 * esc * math.sin(5 * a))
+              for a in [math.pi + math.pi * i / 16 for i in range(17)]]
+    monton += ft.elipse(x, y, rx - 4, ry - 3, 0, math.pi, n=8)
+    ft.forma(ctx, monton, s + 1, relleno, ancho=2)
+    rnd = random.Random(s)
+    for i in range(int(9 * esc)):
+        gx, gy = x + rnd.uniform(-rx + 14, rx - 14), y - rnd.uniform(0, 12 * esc)
+        ctx.arc(gx, gy, 2.2 * esc, 0, 2 * math.pi)
+        ctx.set_source_rgb(*grano)
+        ctx.fill()
+    linea_mano(ctx, ft.elipse(x, y, rx, ry), s + 2, ancho=2.6, color=TINTA)
+
+
+def gota(ctx, s, x, y, nivel, esc=1.0):
+    """Gota de agua (punta arriba); `nivel` 1 = entera, 0 = absorbida."""
+    if nivel <= 0.02:
+        return
+    r = 15 * esc * (0.35 + 0.65 * nivel)
+    pts = [(x, y - 2.3 * r)]
+    for i in range(21):
+        a = -0.95 + (math.pi + 1.9) * i / 20          # de arriba a la derecha, por abajo, a la izquierda
+        pts.append((x + r * math.cos(a), y + r * math.sin(a)))
+    ft.forma(ctx, pts, s, AGUA, ancho=2.2)
+    linea_mano(ctx, [(x - r * 0.35, y - r * 0.2), (x - r * 0.45, y + r * 0.25)], s + 1, ancho=2.4,
+               color=_hex("#FFFFFF"), alfa=0.8, temblor=0.2)
+
+
+def etiqueta(ctx, s, x, y, palabra, k, hv):
+    """Tarjetita de papel con el nombre escrito a mano (aparece con k)."""
+    if k <= 0:
+        return
+    w = 26 + 13 * len(palabra)
+    ft.forma(ctx, rect_pts(x - w / 2, y - 22, w, 40, math.radians(random.Random(s).uniform(-4, 4))),
+             s, _hex("#F3E9C9"), ancho=2)
+    dx, dy = ctx.user_to_device(x, y + 11)
+    texto(ctx, palabra, dx, dy, 30, int(math.ceil(min(1, k) * len(palabra))), hv)
+
+
+def escena3(ctx, t, td, hv):
+    """La prueba de Gazelle: seis secantes compiten; el arroz es el que menos saca; gana el aire."""
+    f = [a for a, _, _ in frases_de(3)]
+    pegar(ctx, capa("pared", hv))
+    manana(ctx, 1.0)
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.4)
+    # cuándo se nombra cada secante (arroz: cuando "puso el arroz a competir")
+    nombrado = [f[1], f[2], f[3], f[4], f[5], f[0] + 3.6]
+
+    if t < f[6]:
+        # 3a y 3b — la fila de cuencos; al nombrar cada uno, su gota se absorbe
+        aparece = [tramo(td, f[0] + 0.4 + i * 0.12, f[0] + 0.7 + i * 0.12) for i in range(6)]
+        mira = 0
+        for i in range(6):
+            if td >= nombrado[i]:
+                mira = i
+        pose = pose_mesa(td, mirada=(0.6 + 0.07 * mira, 0.75), ceja=0.4, mano_c=(985, 772))
+
+        def entre(c):
+            for i, (nombre, rel, gr) in enumerate(SECANTES):
+                if aparece[i] <= 0:
+                    continue
+                x = FILA_X[i]
+                y = FILA_Y + (1 - aparece[i]) * 30
+                cuenco_mini(c, 700 + i * 20 + hv, x, y, rel, gr)
+                # cuánto bebe: todos casi todo; el arroz blanco, muy poco
+                if i < 5:
+                    nivel = 1 - 0.85 * tramo(td, nombrado[i] + 0.3, nombrado[i] + 1.2)
+                else:
+                    nivel = 1 - 0.2 * tramo(td, f[5] + 0.5, f[6] - 0.2)
+                gota(c, 760 + i + hv, x, y - 62, nivel * aparece[i])
+                etiqueta(c, 780 + i * 7 + hv, x, y + 40 + 34 * (i % 2), nombre,
+                         (dibujo(td) - dibujo(nombrado[i]) + 1) / 6 if td >= nombrado[i] else 0, hv)
+        personaje_mesa(ctx, pose, hv, entre=entre)
+        if t < f[1]:
+            escribir(ctx, "PRUEBA DE 2014.", 760, 210, 100, td, f[0] + 0.2, dur=0.6, hervor=hv)
+
+    elif t < f[7]:
+        # 3c — primer plano del arroz: su gota casi entera
+        bx = FILA_X[5]
+        ctx.save()
+        ctx.identity_matrix()
+        ctx.translate(W / 2, 760)
+        ctx.scale(2.0, 2.0)
+        ctx.translate(-bx, -FILA_Y + 10)
+        pegar(ctx, capa("pared", hv))
+        manana(ctx, 1.0)
+        pegar(ctx, capa("madera", hv))
+        cuenco_mini(ctx, 705 + hv, bx, FILA_Y, ARROZ, SECANTES[5][2], esc=1.8)
+        gota(ctx, 765 + hv, bx, FILA_Y - 110, 0.8 + 0.03 * math.sin(2 * math.pi * t / 1.6), esc=1.8)
+        ctx.restore()
+        escribir(ctx, "EL QUE MENOS SACÓ.", 960, 200, 104, td, f[6] + 0.2, dur=0.7, hervor=hv)
+
+    else:
+        # 3d — el celular solo en la mesa, con aire alrededor: gana el aire
+        tl = td - f[7]
+        cel = (1110, 812)
+        pose = pose_mesa(td, mirada=(0.85, 0.5), ceja=lerp(0.4, -0.2, tramo(tl, 1.0, 1.6)))
+
+        def entre(c):
+            ft.sombra(c, cel[0] + 6, cel[1] + 14, 60, 12)
+            ft.forma(c, rect_pts(cel[0] - 60, cel[1] - 18, 120, 36, math.radians(-4)), 150, ft.C["negro"])
+            ft.forma(c, rect_pts(cel[0] - 51, cel[1] - 11, 102, 22, math.radians(-4), *cel), 151,
+                     TURQUESA, ancho=2)
+            # líneas de aire que pasan por encima, a 12 dibujos/s
+            for i in range(4):
+                fase = (dibujo(td) / DPS * 0.55 + i * 0.27) % 1.0
+                x0 = lerp(930, 1330, fase)
+                y0 = 760 + i * 22 - 30 * math.sin(fase * math.pi)
+                pts = [(x0 + k * 22, y0 + 8 * math.sin(k * 0.9 + i)) for k in range(6)]
+                linea_mano(c, pts, 800 + i + dibujo(td) % 3, ancho=2.6, color=_hex("#FFFFFF"),
+                           alfa=0.8 * math.sin(fase * math.pi))
+        personaje_mesa(ctx, pose, hv, entre=entre)
+        brillo(ctx, cel, 0.9 * respira, 150)
+        luz_acento(ctx, pose, cel, 0.8)
+        escribir(ctx, "GANÓ EL AIRE.", 760, 210, 110, td, f[7] + 2.2, dur=0.6, hervor=hv)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3}
 
 
 # ------------------------------------------------------------ render
