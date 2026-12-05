@@ -943,7 +943,204 @@ def escena5(ctx, t, td, hv):
         escribir(ctx, "NO LO CARGUES.", 760, 210, 110, td, f[1] + 1.0, dur=0.6, hervor=hv)
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5}
+# ------------------------------------------------------------ escena 6
+def secador(ctx, s, c, esc=1.0):
+    x, y = c
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(esc, esc)
+    ft.forma(ctx, [(-20, 10), (20, 10), (34, 110), (6, 110)], s, ft.C["negro"])            # mango
+    ft.forma(ctx, ft.elipse(-10, -20, 62, 50, n=30), s + 1, _hex("#6C7A89"))               # cuerpo
+    ft.forma(ctx, rect_pts(40, -46, 90, 52), s + 2, _hex("#6C7A89"))                       # boquilla
+    ft.forma(ctx, ft.elipse(-10, -20, 26, 26, n=20), s + 3, _hex("#3E4954"), ancho=2)
+    ctx.restore()
+
+
+def lata_aire(ctx, s, c, esc=1.0):
+    x, y = c
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(esc, esc)
+    ft.forma(ctx, rect_pts(-36, -70, 72, 160), s, _hex("#3C7DC4"))
+    ft.forma(ctx, rect_pts(-36, -20, 72, 50), s + 1, _hex("#EDEDED"), ancho=2)
+    ft.forma(ctx, rect_pts(-14, -100, 28, 30), s + 2, ft.C["negro"])
+    ft.barra(ctx, (8, -92), (90, -112), 6, s + 3, ft.C["rojo"])
+    ctx.restore()
+
+
+def hisopo_papel(ctx, s, c, esc=1.0):
+    x, y = c
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(esc, esc)
+    ft.forma(ctx, [(-70, -40), (40, -60), (70, 70), (-50, 90)], s, _hex("#FFFFFF"))          # papel
+    linea_mano(ctx, [(-40, 10), (40, -4)], s + 4, ancho=2, color=TINTA, alfa=0.3)
+    ft.barra(ctx, (-60, 40), (80, -60), 8, s + 1, _hex("#F4F4F4"))                           # palito
+    ft.forma(ctx, ft.elipse(-66, 44, 16, 11, rot=-0.62, n=16), s + 2, _hex("#FFFFFF"))
+    ft.forma(ctx, ft.elipse(86, -64, 16, 11, rot=-0.62, n=16), s + 3, _hex("#FFFFFF"))
+    ctx.restore()
+
+
+def tachar(ctx, s, c, k, r=110):
+    """Cruz roja a mano que se dibuja con k (0–1)."""
+    if k <= 0:
+        return
+    x, y = c
+    a = [(x - r, y - r), (x + r, y + r)]
+    b = [(x + r, y - r), (x - r, y + r)]
+    k1, k2 = min(1, k * 2), max(0, k * 2 - 1)
+    linea_mano(ctx, [a[0], lerp_p(a[0], a[1], k1)], s, ancho=12, color=ft.C["rojo"])
+    if k2 > 0:
+        linea_mano(ctx, [b[0], lerp_p(b[0], b[1], k2)], s + 1, ancho=12, color=ft.C["rojo"])
+
+
+def reloj(ctx, s, c, minutos):
+    """Reloj de pared; `minutos` mueve las agujas."""
+    x, y = c
+    ft.forma(ctx, ft.elipse(x, y, 70, 70, n=36), s, _hex("#F7F2E6"), ancho=4)
+    for i in range(12):
+        a = i * math.pi / 6
+        linea_mano(ctx, [(x + 56 * math.cos(a), y + 56 * math.sin(a)), (x + 64 * math.cos(a), y + 64 * math.sin(a))],
+                   s + 1 + i, ancho=3, color=TINTA)
+    am = -math.pi / 2 + minutos / 60 * 2 * math.pi
+    ah = -math.pi / 2 + (3 + minutos / 60) / 12 * 2 * math.pi
+    linea_mano(ctx, [(x, y), (x + 52 * math.cos(am), y + 52 * math.sin(am))], s + 20, ancho=4, color=TINTA, temblor=0.3)
+    linea_mano(ctx, [(x, y), (x + 34 * math.cos(ah), y + 34 * math.sin(ah))], s + 21, ancho=6, color=TINTA, temblor=0.3)
+    ctx.arc(x, y, 6, 0, 2 * math.pi)
+    ctx.set_source_rgb(*TINTA)
+    ctx.fill()
+
+
+def aire(c, td, centro, ancho=400, n=4, s=800):
+    for i in range(n):
+        fase = (dibujo(td) / DPS * 0.55 + i * 0.27) % 1.0
+        x0 = centro[0] - ancho / 2 + ancho * fase
+        y0 = centro[1] - 40 + i * 24 - 26 * math.sin(fase * math.pi)
+        pts = [(x0 + k * 22, y0 + 8 * math.sin(k * 0.9 + i)) for k in range(6)]
+        linea_mano(c, pts, s + i + dibujo(td) % 3, ancho=2.8, color=_hex("#FFFFFF"),
+                   alfa=0.85 * math.sin(fase * math.pi))
+
+
+def escena6(ctx, t, td, hv):
+    """Lo que sí haces: los cuatro pasos de la guía de Apple."""
+    f = [a for a, _, _ in frases_de(6)]
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.4)
+
+    if f[3] <= t < f[4]:
+        # 6-tres — primer plano: secador, aire comprimido y algodón, tachados
+        ctx.save()
+        ctx.identity_matrix()
+        ctx.translate(W / 2, 760)
+        ctx.scale(2.0, 2.0)
+        ctx.translate(-1000, -935)
+        pegar(ctx, capa("pared", hv))
+        manana(ctx, 1.0)
+        pegar(ctx, capa("madera", hv))
+        ctx.restore()
+        ctx.save()
+        ctx.identity_matrix()
+        items = [(secador, (430, 700), f[3] + 0.4), (lata_aire, (960, 700), f[3] + 2.0),
+                 (hisopo_papel, (1490, 720), f[3] + 3.6)]
+        for i, (fn, c, t0) in enumerate(items):
+            ft.sombra(ctx, c[0] + 10, c[1] + 120, 140, 18)
+            fn(ctx, 1100 + i * 40 + hv, c, 1.5)
+            tachar(ctx, 1190 + i * 3 + hv, c, tramo(td, t0 + 0.5, t0 + 0.9), 150)
+        ctx.restore()
+        escribir(ctx, "NADA DENTRO.", 960, 200, 110, td, f[3] + 4.2, dur=0.6, hervor=hv)
+        return
+
+    pegar(ctx, capa("pared", hv))
+    manana(ctx, 1.0)
+    if t < f[1]:
+        # 6-cero — se endereza, decidido, con el celular en la mano
+        k = tramo(td, f[0], f[0] + 0.5)
+        cel = lerp_p((1040, 760), (1010, 640), k)
+        pose = pose_mesa(td, mano_c=(cel[0] - 10, cel[1] + 22), mirada=lerp_p((0.8, 0.5), (0.3, 0.05), k),
+                         ceja=lerp(0.6, -0.4, k))
+
+        def en_mano(c):
+            celular(c, cel, 0, 0.6 + 0.4 * k, 130)
+        personaje_mesa(ctx, pose, hv, en_mano=en_mano)
+        brillo(ctx, cel, (0.6 + 0.4 * k) * respira, 140)
+        luz_acento(ctx, pose, cel, 0.6)
+
+    elif t < f[2]:
+        # 6-uno — golpecitos suaves contra la palma, puerto abajo: caen gotas
+        tl = td - f[1]
+        ciclo = (tl * 2.0) % 1.0                                # dos golpecitos por segundo
+        alto = 26 * math.sin(math.pi * ciclo) if tl > 0.4 else 26
+        palma = (1000, 712)
+        cel = (1004, palma[1] - 44 - alto)
+        pose = pose_mesa(td, mano_c=(cel[0] - 6, cel[1] - 8), mano_l=(palma[0] - 14, palma[1] + 4),
+                         mirada=(0.85, 0.45), ceja=0.2)
+
+        def entre(c):
+            # gotas que salen por el puerto en cada golpe
+            for j in range(int(tl * 2.0) + 1):
+                tt = tl - j / 2.0 - 0.45
+                if 0 < tt < 0.6 and tl > 0.4:
+                    y = palma[1] + 10 + 300 * tt * tt
+                    ft.forma(c, ft.elipse(palma[0] + 20 + 8 * j % 3, y, 7, 9, n=12), 1210 + j, AGUA, ancho=2)
+
+        def en_mano(c):
+            celular(c, cel, math.radians(180), 1.0, 130)          # puerto hacia abajo
+            linea_mano(c, [(cel[0] - 8, cel[1] + 30), (cel[0] + 8, cel[1] + 30)], 131, ancho=3, color=_hex("#0E0F10"))
+        personaje_mesa(ctx, pose, hv, entre=entre, en_mano=en_mano)
+        brillo(ctx, cel, respira, 140)
+        luz_acento(ctx, pose, cel, 0.7)
+        escribir(ctx, "PUERTO ABAJO.", 760, 210, 110, td, f[1] + 1.2, dur=0.6, hervor=hv)
+
+    elif t < f[3]:
+        # 6-dos — de pie en la mesa, donde corre el aire
+        cel = (1170, 728)
+        pose = pose_mesa(td, mirada=(0.85, 0.35), ceja=0.0)
+
+        def entre(c):
+            ft.sombra(c, cel[0] + 4, cel[1] + 36, 34, 8)
+            celular(c, cel, 0, 0.9, 150)
+            aire(c, td, (cel[0], cel[1] - 10), 380)
+        personaje_mesa(ctx, pose, hv, entre=entre)
+        brillo(ctx, cel, 0.9 * respira, 140)
+        luz_acento(ctx, pose, cel, 0.4)
+        escribir(ctx, "AIRE, NO CALOR.", 760, 210, 110, td, f[2] + 1.6, dur=0.7, hervor=hv)
+
+    elif t < f[5]:
+        # 6-cuatro — reloj en la pared; quieto, sin tocarlo. El brillo vuelve poco a poco
+        tl = td - f[4]
+        cel = (1170, 728)
+        minutos = 30 * tramo(t, f[4] + 0.2, f[5] - 0.3)           # las agujas giran suave (24 fps)
+        enc = lerp(0.5, 1.0, tramo(t, f[4], f[5]))
+        pose = pose_mesa(td, mirada=(0.25, -0.45), ceja=0.1, mano_c=(960, 768), mano_l=(930, 766))
+
+        def entre(c):
+            ft.sombra(c, cel[0] + 4, cel[1] + 36, 34, 8)
+            celular(c, cel, 0, enc, 150)
+        reloj(ctx, 1300 + hv, (640, 420), minutos)
+        personaje_mesa(ctx, pose, hv, entre=entre)
+        brillo(ctx, cel, enc * respira, 140)
+        luz_acento(ctx, pose, cel, 0.4 * enc)
+        escribir(ctx, "ESPERA 30 MINUTOS.", 1080, 210, 100, td, f[4] + 2.6, dur=0.8, hervor=hv)
+
+    else:
+        # 6-fin — la guía es de Apple; si es otra marca, busca la suya
+        tl = td - f[5]
+        cel = (1010, 640)
+        mira = tramo(td, f[6], f[6] + 0.4)
+        pose = pose_mesa(td, mano_c=(cel[0] - 10, cel[1] + 22), mirada=lerp_p((0.3, 0.05), (0.85, 0.3), mira),
+                         ceja=lerp(-0.2, 0.3, mira))
+
+        def en_mano(c):
+            celular(c, cel, 0, 1.0, 130)
+            if mira > 0:                                         # buscando en el celular: renglones
+                for i in range(3):
+                    linea_mano(c, [(cel[0] - 10, cel[1] - 16 + i * 12), (cel[0] + 10, cel[1] - 16 + i * 12)],
+                               140 + i + hv, ancho=2, color=_hex("#0E5F55"), alfa=0.8)
+        personaje_mesa(ctx, pose, hv, en_mano=en_mano)
+        brillo(ctx, cel, respira, 150)
+        luz_acento(ctx, pose, cel, 0.8)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5, 6: escena6}
 
 
 # ------------------------------------------------------------ render
