@@ -1,10 +1,10 @@
-# Pequeñas Batallas — canal de cortos animados 2D
+# Zarp Tecno — canal de cortos animados 2D
 
-- **Nombre del canal:** Pequeñas Batallas
-- **Identificador:** `@pequenasbatallas` (youtube.com/@pequenasbatallas)
-- **Promesa:** las batallas que la gente vive y no cuenta.
+- **Nombre del canal:** Zarp Tecno
+- **Identificador:** `@zarptecno` (youtube.com/@zarptecno)
+- **Promesa:** la tecnología de todos los días, explicada sin humo.
 
-Cortos de superación personal para YouTube: fondo negro, un personaje simple y un solo color de acento.
+Cortos de tecnología cotidiana para YouTube: fondo negro, un personaje simple y un solo color de acento.
 
 ## Regla obligatoria
 

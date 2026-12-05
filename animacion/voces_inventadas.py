@@ -41,7 +41,7 @@ REFERENCIA = ("A veces las batallas más grandes son las que nadie ve. "
 
 MUESTRA = ["Se te cayó el celular al agua.", "Lo metiste en arroz.",
            "¿Por qué se salvó, si el arroz casi no hizo nada?",
-           "Esto es Pequeñas Batallas."]
+           "Esto es Zarp Tecno."]
 
 
 def referencia(nombre, base, hablante, semitonos, velocidad):

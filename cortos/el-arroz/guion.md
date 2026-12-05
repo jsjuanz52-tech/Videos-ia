@@ -1,6 +1,6 @@
 # EL ARROZ.
 
-Serie: tecnología cotidiana · Pequeñas Batallas
+Serie: tecnología cotidiana · Zarp Tecno
 Acento: **turquesa** `#2EE6C5`. Va en **el celular** (su pantalla y su contorno). Calma y claridad: el video enseña a esperar.
 Sin contador de días: este corto cuenta minutos, y el minuto va solo en la voz.
 

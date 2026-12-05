@@ -1,4 +1,4 @@
-# Guía visual de Pequeñas Batallas
+# Guía visual de Zarp Tecno
 
 Cortos animados 2D de superación personal: fondo negro, un personaje simple y un solo color de acento.
 Esta guía se aplica a **todos** los videos del canal. Si algo no está aquí, se resuelve con la opción más simple.
