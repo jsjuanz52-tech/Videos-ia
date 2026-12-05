@@ -15,6 +15,10 @@ En cada guion por escenas, indica siempre:
 - el texto a mano en pantalla (en mayúsculas, máximo 6 palabras),
 - qué va en el color de acento y cuál de las tres opciones de `ESTILO.md` se usa (ámbar, rojo coral o turquesa).
 
+## Voz del narrador
+
+La voz en off del canal es **George** de ElevenLabs (voice_id `JBFqnCBsd6RMkjVDRZzb`, modelo `eleven_multilingual_v2`). Se genera con `animacion/voz_elevenlabs.py` a partir de las líneas **V.O.:** del guion.
+
 Usa el nombre del canal en descripciones, cierres y miniaturas cuando haga falta firmar el video.
 
 Los guiones van en español, con frases cortas y sin fórmulas como «en este video».

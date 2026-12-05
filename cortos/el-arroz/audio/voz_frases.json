@@ -1,0 +1,200 @@
+[
+  {
+    "inicio": 0.5,
+    "fin": 2.236,
+    "texto": "Se te cayó el celular al agua.",
+    "parte": 0
+  },
+  {
+    "inicio": 2.686,
+    "fin": 3.832,
+    "texto": "Lo metiste en arroz.",
+    "parte": 0
+  },
+  {
+    "inicio": 4.282,
+    "fin": 5.951,
+    "texto": "Y al día siguiente, prendió.",
+    "parte": 0
+  },
+  {
+    "inicio": 6.401,
+    "fin": 9.665,
+    "texto": "¿Por qué se salvó en el arroz, si el arroz casi no hizo nada?",
+    "parte": 0
+  },
+  {
+    "inicio": 10.565,
+    "fin": 12.85,
+    "texto": "Lo que salvó a tu celular fue el tiempo.",
+    "parte": 1
+  },
+  {
+    "inicio": 13.3,
+    "fin": 15.339,
+    "texto": "Y lo que pudo matarlo fue el arroz.",
+    "parte": 1
+  },
+  {
+    "inicio": 15.789,
+    "fin": 19.383,
+    "texto": "Esto es lo que dicen quienes los fabrican y quienes los arreglan.",
+    "parte": 1
+  },
+  {
+    "inicio": 20.283,
+    "fin": 25.661,
+    "texto": "En 2014, Gazelle, una tienda de celulares usados, puso el arroz a competir.",
+    "parte": 2
+  },
+  {
+    "inicio": 26.111,
+    "fin": 27.503,
+    "texto": "Contra gel de sílice.",
+    "parte": 2
+  },
+  {
+    "inicio": 27.953,
+    "fin": 29.045,
+    "texto": "Arena para gatos.",
+    "parte": 2
+  },
+  {
+    "inicio": 29.495,
+    "fin": 30.155,
+    "texto": "Cuscús.",
+    "parte": 2
+  },
+  {
+    "inicio": 30.605,
+    "fin": 31.2,
+    "texto": "Avena.",
+    "parte": 2
+  },
+  {
+    "inicio": 31.65,
+    "fin": 32.96,
+    "texto": "Arroz instantáneo.",
+    "parte": 2
+  },
+  {
+    "inicio": 33.41,
+    "fin": 36.517,
+    "texto": "El arroz blanco crudo fue el que menos agua sacó.",
+    "parte": 2
+  },
+  {
+    "inicio": 36.967,
+    "fin": 40.792,
+    "texto": "Y lo que mejor funcionó fue lo más simple: dejarlo al aire.",
+    "parte": 2
+  },
+  {
+    "inicio": 41.692,
+    "fin": 47.211,
+    "texto": "Apple lo pone en su propia página de ayuda: no metas el iPhone en una bolsa de arroz.",
+    "parte": 3
+  },
+  {
+    "inicio": 47.661,
+    "fin": 49.821,
+    "texto": "Los pedacitos de arroz pueden dañarlo.",
+    "parte": 3
+  },
+  {
+    "inicio": 50.271,
+    "fin": 56.768,
+    "texto": "Y en iFixit, que enseña a reparar celulares, lo resumen mejor: el arroz es para la cena.",
+    "parte": 3
+  },
+  {
+    "inicio": 57.668,
+    "fin": 59.426,
+    "texto": "Pero el peor error no es el arroz.",
+    "parte": 4
+  },
+  {
+    "inicio": 59.876,
+    "fin": 62.033,
+    "texto": "Es enchufarlo para ver si sigue vivo.",
+    "parte": 4
+  },
+  {
+    "inicio": 62.483,
+    "fin": 66.25,
+    "texto": "Si el puerto está mojado, cargarlo puede corroer los contactos.",
+    "parte": 4
+  },
+  {
+    "inicio": 66.7,
+    "fin": 68.327,
+    "texto": "Y ese daño no tiene vuelta.",
+    "parte": 4
+  },
+  {
+    "inicio": 69.227,
+    "fin": 70.751,
+    "texto": "Esto es lo que sí haces.",
+    "parte": 5
+  },
+  {
+    "inicio": 71.201,
+    "fin": 76.112,
+    "texto": "Uno: golpéalo suave contra la mano, con el puerto hacia abajo.",
+    "parte": 5
+  },
+  {
+    "inicio": 76.562,
+    "fin": 80.383,
+    "texto": "Dos: déjalo en un lugar seco, donde corra el aire.",
+    "parte": 5
+  },
+  {
+    "inicio": 80.833,
+    "fin": 87.691,
+    "texto": "Tres: nada de secador, nada de aire comprimido, nada de algodón ni papel dentro del puerto.",
+    "parte": 5
+  },
+  {
+    "inicio": 88.141,
+    "fin": 91.74,
+    "texto": "Cuatro: espera al menos treinta minutos antes de cargarlo.",
+    "parte": 5
+  },
+  {
+    "inicio": 92.19,
+    "fin": 94.126,
+    "texto": "Es la guía de Apple para el iPhone.",
+    "parte": 5
+  },
+  {
+    "inicio": 94.576,
+    "fin": 97.606,
+    "texto": "Si tu celular es de otra marca, busca la suya.",
+    "parte": 5
+  },
+  {
+    "inicio": 98.506,
+    "fin": 99.973,
+    "texto": "El arroz no hizo nada.",
+    "parte": 6
+  },
+  {
+    "inicio": 100.423,
+    "fin": 102.274,
+    "texto": "Lo que te salvó fue no tocarlo.",
+    "parte": 6
+  },
+  {
+    "inicio": 102.724,
+    "fin": 106.141,
+    "texto": "A veces, la parte más difícil es esperar.",
+    "parte": 6
+  },
+  {
+    "inicio": 106.591,
+    "fin": 109.304,
+    "texto": "Mándaselo a quien todavía guarda arroz para esto.",
+    "parte": 6
+  }
+]
