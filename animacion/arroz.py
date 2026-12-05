@@ -137,7 +137,7 @@ def personaje_mesa(ctx, pose, hervor, entre=None, en_mano=None):
     brazo_cerca(ctx, pose)
 
 
-def luz_acento(ctx, pose, centro, intensidad, radio=320):
+def luz_acento(ctx, pose, centro, intensidad, radio=240):
     """15–25 % de luz turquesa sobre el relleno del personaje, del lado del objeto."""
     if intensidad <= 0:
         return
@@ -148,8 +148,8 @@ def luz_acento(ctx, pose, centro, intensidad, radio=320):
     cuerpo(mc, pose, "mascara")
     brazo_cerca(mc, pose, "mascara")
     g = cairo.RadialGradient(*centro, 0, *centro, radio)
-    g.add_color_stop_rgba(0.0, *TURQUESA, 0.25 * intensidad)
-    g.add_color_stop_rgba(0.5, *TURQUESA, 0.12 * intensidad)
+    g.add_color_stop_rgba(0.0, *TURQUESA, 0.2 * intensidad)
+    g.add_color_stop_rgba(0.5, *TURQUESA, 0.08 * intensidad)
     g.add_color_stop_rgba(1.0, *TURQUESA, 0.0)
     ctx.save()
     ctx.set_source(g)                 # el degradado se fija en coordenadas de escena
@@ -404,7 +404,137 @@ def escena1(ctx, t, td, hv):
         escribir(ctx, "¿FUE EL ARROZ?", 760, 210, 110, td, f[3], dur=0.6, hervor=hv)
 
 
-ESCENAS = {1: escena1}
+# ------------------------------------------------------------ escena 2
+def granos_cayendo(ctx, origen, k, s, n=7):
+    """Granos de arroz que se sueltan del celular (k en segundos desde que caen)."""
+    rnd = random.Random(s)
+    for i in range(n):
+        t0 = rnd.uniform(0, 0.8)
+        tt = k - t0
+        if tt <= 0:
+            continue
+        x = origen[0] + rnd.uniform(-14, 14) + rnd.uniform(-20, 20) * tt
+        y = origen[1] + 420 * tt * tt
+        if y > 770:
+            y = 770 + rnd.uniform(-4, 6)          # ya en la mesa
+        a = rnd.uniform(0, math.pi)
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(a)
+        ft.forma(ctx, ft.elipse(0, 0, 7, 3.2, n=12), s + i, ARROZ, ancho=1.6)
+        ctx.restore()
+
+
+def nota(ctx, s, x, y, dibujo_fn, k=1.0):
+    """Papelito pegado en la pared con un dibujo a mano (aparece con k)."""
+    if k <= 0:
+        return
+    ctx.save()
+    ctx.translate(x + 80, y + 70)
+    ctx.rotate(math.radians(random.Random(s).uniform(-5, 5)))
+    ctx.scale(lerp(0.85, 1, k), lerp(0.85, 1, k))
+    ctx.push_group()
+    ft.forma(ctx, rect_pts(-80, -70, 160, 140), s, _hex("#F3E9C9"))
+    ft.forma(ctx, ft.elipse(0, -64, 9, 9, n=12), s + 1, ft.C["rojo"], ancho=2)
+    dibujo_fn(ctx, s + 10)
+    ctx.pop_group_to_source()
+    ctx.paint_with_alpha(k)
+    ctx.restore()
+
+
+def dib_fabrica(ctx, s):
+    pts = [(-55, 45), (-55, -5), (-25, -25), (-25, -5), (5, -25), (5, -5), (35, -25), (35, -45),
+           (50, -45), (50, 45)]
+    ft.forma(ctx, pts, s, _hex("#B9C3CC"), ancho=2.4)
+    for i in range(3):
+        ft.forma(ctx, rect_pts(-45 + i * 30, 12, 16, 16), s + 3 + i, _hex("#F2D27A"), ancho=1.8)
+
+
+def dib_llave(ctx, s):
+    ft.barra(ctx, (-45, 40), (25, -30), 16, s, ft.C["metal"])
+    ft.forma(ctx, ft.elipse(34, -40, 22, 22, 0.9, 2 * math.pi + 0.3, n=20) + [(30, -30)], s + 1,
+             ft.C["metal"], ancho=2.4)
+    ft.barra(ctx, (-50, -30), (35, 40), 12, s + 2, ft.C["naranja"])
+
+
+def escena2(ctx, t, td, hv):
+    """La vuelta. FUE EL TIEMPO. · lo que pudo matarlo fue el arroz · fabrican y arreglan."""
+    f = [a for a, _, _ in frases_de(2)]
+    pegar(ctx, capa("pared", hv))
+    manana(ctx, 1.0)
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.4)
+    en_cara = (1062, 628)                            # celular delante de la cara
+
+    if t < f[1]:
+        # 2a — saca el celular del arroz y lo mira: brilla más limpio
+        k = tramo(td, f[0] - 0.2, f[0] + 0.5)
+        cel = lerp_p((1110, 812), en_cara, k)
+        pose = pose_mesa(td, mano_c=(cel[0] - 12, cel[1] + 20), mirada=lerp_p((0.9, 0.5), (0.9, 0.15), k),
+                         ceja=lerp(0.3, 0.6, k), inclinar=lerp(10, 0, k))
+        enc = lerp(0.4, 1.0, k)
+
+        def entre(c):
+            cuenco(c, 400 + hv)
+            if 0.15 < k < 0.85:
+                lineas_velocidad(c, (cel[0], cel[1] + 50), cel, 120 + dibujo(td), n=3, largo=70)
+
+        def en_mano(c):
+            celular(c, cel, math.radians(-8), enc, 130)
+        personaje_mesa(ctx, pose, hv, entre=entre, en_mano=en_mano)
+        brillo(ctx, cel, enc * 1.1 * respira, 150)
+        luz_acento(ctx, pose, cel, enc)
+        escribir(ctx, "FUE EL TIEMPO.", 760, 210, 110, td, f[0] + 0.3, dur=0.6, hervor=hv)
+
+    elif t < f[2]:
+        # 2b — al girarlo se le caen granos: el arroz pudo matarlo
+        tl = td - f[1]
+        giro = tramo(tl, 0.1, 0.5)
+        cel = (en_cara[0] + 8 * giro, en_cara[1] + 10 * giro)
+        preocupado = tramo(tl, 0.4, 0.9)
+        pose = pose_mesa(td, mano_c=(cel[0] - 12, cel[1] + 20), mirada=(0.9, lerp(0.15, 0.55, giro)),
+                         ceja=lerp(0.6, 1.0, preocupado))
+        enc = 1.0 - 0.35 * preocupado
+
+        def entre(c):
+            cuenco(c, 400 + hv)
+            granos_cayendo(c, (cel[0], cel[1] + 34), tl - 0.35, 140)
+
+        def en_mano(c):
+            celular(c, cel, math.radians(lerp(-8, 150, giro)), enc, 130)
+        personaje_mesa(ctx, pose, hv, entre=entre, en_mano=en_mano)
+        brillo(ctx, cel, enc * respira, 150)
+        luz_acento(ctx, pose, cel, enc * 0.9)
+
+    else:
+        # 2c — lo deja en la mesa; en la pared, quien los fabrica y quien los arregla
+        tl = td - f[2]
+        baja = tramo(tl, 0.0, 0.4)
+        cel = lerp_p(en_cara, (1290, 800), baja)
+        mano = lerp_p((cel[0] - 12, cel[1] + 20), (985, 760), tramo(tl, 0.45, 0.8))
+        mira_notas = tramo(tl, 0.8, 1.2)
+        pose = pose_mesa(td, mano_c=mano, mirada=lerp_p((0.9, 0.4), (-0.1, -0.85), mira_notas),
+                         ceja=0.3, cabeza_d=(0, -6 * mira_notas))
+        enc = 0.75
+
+        def entre(c):
+            cuenco(c, 400 + hv)
+            if baja >= 1:
+                ft.sombra(c, cel[0] + 6, cel[1] + 14, 50, 10)
+                ft.forma(c, rect_pts(cel[0] - 50, cel[1] - 16, 100, 32, math.radians(-4)), 150, ft.C["negro"])
+                ft.forma(c, rect_pts(cel[0] - 42, cel[1] - 10, 84, 20, math.radians(-4), *cel), 151,
+                         TURQUESA, ancho=2)
+
+        def en_mano(c):
+            if baja < 1:
+                celular(c, cel, math.radians(-8), enc, 130)
+        personaje_mesa(ctx, pose, hv, entre=entre, en_mano=en_mano)
+        nota(ctx, 600 + hv, 380, 270, dib_fabrica, tramo(td, f[2] + 1.0, f[2] + 1.4))
+        nota(ctx, 620 + hv, 590, 250, dib_llave, tramo(td, f[2] + 2.0, f[2] + 2.4))
+        brillo(ctx, cel, enc * respira, 140)
+        luz_acento(ctx, pose, cel, enc * 0.8)
+
+
+ESCENAS = {1: escena1, 2: escena2}
 
 
 # ------------------------------------------------------------ render
