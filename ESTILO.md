@@ -1,6 +1,6 @@
 # Guía visual de Zarp Tecno
 
-Cortos animados 2D de superación personal: fondo negro, un personaje simple y un solo color de acento.
+Cortos animados 2D de tecnología cotidiana: escenarios a color dibujados a mano, un personaje simple y un objeto de acento que brilla.
 Esta guía se aplica a **todos** los videos del canal. Si algo no está aquí, se resuelve con la opción más simple.
 
 ---
@@ -9,14 +9,19 @@ Esta guía se aplica a **todos** los videos del canal. Si algo no está aquí, s
 
 | Uso | Nombre | Hex |
 |---|---|---|
-| Fondo | Negro | `#0B0B0B` |
+| Fondo | Escenario a color (ver «Escenarios») | — |
 | Personaje y textos | Blanco hueso | `#EDE6D6` |
 | Sombras | Gris cálido | `#7A756B` |
 | Acento | *(uno solo por video, ver abajo)* | — |
 
-- El fondo es siempre negro liso. Sin degradados, texturas ni escenarios completos: los lugares se sugieren con dos o tres objetos dibujados en línea.
 - Las sombras del personaje van en gris, en bloques planos y sin degradado.
-- No se usa ningún otro color. Si hace falta separar elementos, se usa el blanco hueso con menos opacidad (40–70 %).
+
+### Escenarios
+- El fondo es un escenario completo a **colores normales**, con relleno plano y contorno marrón oscuro (`#2B1D14`) a mano, de unos 3 px a 1080p.
+- Escenario base: el **taller** (`animacion/fondo_taller.py`): pared crema, tablero perforado, mesa de madera y herramientas de electrónica (cautín, estaño, alicate, multímetro, destornillador, placa).
+- Se permiten degradados suaves solo para luz y sombra (lámpara, sombra bajo los objetos).
+- El centro del cuadro queda libre para el personaje y el objeto de acento.
+- El color de acento no se usa en nada del escenario: así el objeto de acento sigue destacando.
 
 ### Color de acento: 3 opciones
 
@@ -40,9 +45,8 @@ Regla: el acento se usa **solo** en el objeto que lleva el significado del corto
 - Rasgos de la cara mínimos: ojos y, si hace falta, cejas y boca en línea negra del mismo grosor.
 
 **Objetos y escenario**
-- Línea blanco hueso fina: unos **3 px a 1080p**.
-- Ligeramente irregular, como hecha a mano: pequeñas variaciones de grosor, extremos que no siempre cierran del todo y algún trazo que se pasa un poco.
-- Los objetos van solo con contorno, sin relleno, salvo el objeto de acento.
+- Contorno marrón oscuro (`#2B1D14`) fino: unos **3 px a 1080p**, con relleno plano de su color real.
+- Ligeramente irregular, como hecho a mano: pequeñas variaciones de grosor, extremos que no siempre cierran del todo y algún trazo que se pasa un poco.
 
 **Objeto de acento**
 - Relleno o línea en el color de acento, con el mismo trazo irregular a mano que el resto de los objetos.
@@ -98,13 +102,13 @@ Regla: el acento se usa **solo** en el objeto que lleva el significado del corto
 
 - 1920 × 1080, proyecto a 24 fps (dibujos a 12).
 - Duración: 2 a 3 minutos.
-- Cierre: fondo negro, el objeto de acento solo y el título escrito a mano, mantenido al menos 3 segundos.
+- Cierre: el objeto de acento solo (puede ir sobre negro para destacar) y el título escrito a mano, mantenido al menos 3 segundos.
 
 ---
 
 ## Lista rápida antes de exportar
 
-- [ ] Fondo `#0B0B0B` liso en todos los planos.
+- [ ] Escenario a color con contorno a mano; el centro, libre para el personaje.
 - [ ] Solo un color de acento, en un solo objeto, y es lo único que brilla.
 - [ ] El acento deja luz en el lado del personaje que mira al objeto.
 - [ ] Personaje con contorno grueso y parejo; objetos con línea fina e irregular.

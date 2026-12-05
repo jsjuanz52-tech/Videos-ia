@@ -4,7 +4,7 @@
 - **Identificador:** `@zarptecno` (youtube.com/@zarptecno)
 - **Promesa:** la tecnología de todos los días, explicada sin humo.
 
-Cortos de tecnología cotidiana para YouTube: fondo negro, un personaje simple y un solo color de acento.
+Cortos de tecnología cotidiana para YouTube: escenarios a color dibujados a mano, un personaje simple y un solo color de acento.
 
 ## Regla obligatoria
 
