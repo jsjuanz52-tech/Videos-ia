@@ -118,18 +118,23 @@ def logo_3():
     return sup
 
 
+def lupa(c, s=60, centro=AMBAR):
+    """La lupa del logo, sin fondo, en coordenadas de 800×800."""
+    ft.barra(c, (520, 520), (680, 680), 70, s, NEGRO)
+    circulo(c, 360, 360, 230, s + 1, HUESO, ancho=14)
+    circulo(c, 360, 360, 190, s + 2, None, ancho=10)
+    ft.forma(c, ft.elipse(360, 360, 188, 188, n=64), s + 3, _hex("#FFF4E0"), linea=False)
+    zeta_rayo(c, 360, 360, 105, s + 4, centro)
+    ft.trazo(c, [(240, 260), (275, 215)], s + 5, color=_hex("#FFFFFF"), ancho=10)
+
+
 # 4 ─ La lupa: la tecnología vista de cerca, sin humo
 def logo_4():
     sup, c = lienzo(MADERA)
     for i, y in enumerate((150, 330, 510, 690)):          # vetas de la mesa
         ft.trazo(c, [(60, y), (300, y + 18), (560, y - 10), (760, y + 12)], 50 + i,
                  color=_hex("#86522A"), ancho=5)
-    ft.barra(c, (520, 520), (680, 680), 70, 60, NEGRO)
-    circulo(c, 360, 360, 230, 61, HUESO, ancho=14)
-    circulo(c, 360, 360, 190, 62, None, ancho=10)
-    ft.forma(c, ft.elipse(360, 360, 188, 188, n=64), 63, _hex("#FFF4E0"), linea=False)
-    zeta_rayo(c, 360, 360, 105, 64, AMBAR)
-    ft.trazo(c, [(240, 260), (275, 215)], 65, color=_hex("#FFFFFF"), ancho=10)
+    lupa(c)
     return sup
 
 
