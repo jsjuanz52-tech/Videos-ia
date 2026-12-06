@@ -8,6 +8,8 @@
 
 ## Descripción
 
+Sin símbolos que YouTube rechaza: nada de < >, ni comillas « ». Las rutas van con comas.
+
 ```
 ¿Cierras todas las apps antes de dormir para ahorrar batería? Apple y Google dicen que no hace falta.
 Por qué cerrar las apps no ahorra batería, cuándo sí cerrar una y cómo ver qué app gasta de verdad en iPhone y Android.
@@ -20,8 +22,8 @@ Por qué cerrar las apps no ahorra batería, cuándo sí cerrar una y cómo ver 
 1:19 Déjalas
 
 Dónde ver qué gasta:
-- iPhone: Ajustes → Batería.
-- Pixel: Ajustes → Batería → Uso de batería.
+- iPhone: Ajustes, Batería.
+- Pixel: Ajustes, Batería, Uso de batería.
 
 Si una app gasta de más:
 1. Limita su uso en segundo plano.
@@ -33,14 +35,14 @@ Cierra una app solo si no responde.
 Si tu celular es Samsung, Motorola, Xiaomi u otra marca, busca la guía de tu fabricante.
 
 Fuentes:
-- Apple, «Cerrar una app en el iPhone»: https://support.apple.com/109359
-- Google, Ayuda de Pixel, guía para la batería que se descarga rápido: https://support.google.com/pixelphone/answer/6090599
+- Apple, Cerrar una app en el iPhone: https://support.apple.com/109359
+- Google, Ayuda de Pixel, batería que se descarga rápido: https://support.google.com/pixelphone/answer/6090599
 
 Zarp Tecno: la tecnología de todos los días, explicada sin humo.
 Mándaselo a quien cierra las apps antes de dormir.
 
 Voz: ElevenLabs.
-Música: sakuracloud – miffy cafe.
+Música: sakuracloud, miffy cafe.
 
 #bateria #celular #zarptecno
 ```
