@@ -254,11 +254,8 @@ def nota_musical(ctx, x, y, s, alfa):
     ctx.fill()
 
 
-def escena3(ctx, t, td, hv):
-    """Primer plano: las apps salen del celular y se duermen; solo música y mapa se mueven."""
-    f = [a for a, _, _ in frases_de(3)]
-    ctx.save()
-    ctx.identity_matrix()
+def mesa_cerca(ctx, focos):
+    """Fondo de primer plano: la mesa de cerca, de noche (en espacio de pantalla)."""
     ctx.set_source_rgb(*ft.C["tablon2"])
     ctx.paint()
     rnd = random.Random(5)
@@ -266,7 +263,15 @@ def escena3(ctx, t, td, hv):
         y0 = 90 + i * 150 + rnd.uniform(-20, 20)
         linea_mano(ctx, [(-20 + k * 200, y0 + 18 * math.sin(k + i)) for k in range(12)], 900 + i,
                    ancho=4, color=ft.C["veta"], alfa=0.6)
-    noche(ctx, [(960, 640, 760, 0.9), CEL3 + (300, 0.9)], oscuro=0.82)
+    noche(ctx, focos, oscuro=0.82)
+
+
+def escena3(ctx, t, td, hv):
+    """Primer plano: las apps salen del celular y se duermen; solo música y mapa se mueven."""
+    f = [a for a, _, _ in frases_de(3)]
+    ctx.save()
+    ctx.identity_matrix()
+    mesa_cerca(ctx, [(960, 640, 760, 0.9), CEL3 + (300, 0.9)])
 
     respira = 1 + 0.08 * math.sin(2 * math.pi * t / 2.4)
     activo_m = tramo(td, f[3], f[3] + 0.3)               # «como la música que suena»
@@ -313,7 +318,115 @@ def escena3(ctx, t, td, hv):
     ctx.restore()
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3}
+# ------------------------------------------------------------ escena 4
+CEL4 = (960, 640)
+CEL4_W, CEL4_H = 340, 600
+
+
+def dedo(ctx, punta, base=(1620, 1250)):
+    """Dedo/brazo del personaje que entra desde abajo a la derecha (como sus brazos)."""
+    import escena1 as e1
+    e1._capsula(ctx, [base, punta], 70, e1.HUESO, "color", (6, -6))
+
+
+def cargando(ctx, c, td, r=46, alfa=1.0):
+    """Círculo de carga que gira y no termina."""
+    a0 = td * 2 * math.pi * 1.1
+    ctx.save()
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.set_line_width(10)
+    ctx.set_source_rgba(*TINTA, 0.25 * alfa)
+    ctx.arc(*c, r, 0, 2 * math.pi)
+    ctx.stroke()
+    ctx.set_source_rgba(*TINTA, alfa)
+    ctx.arc(*c, r, a0, a0 + 1.6)
+    ctx.stroke()
+    ctx.restore()
+
+
+def escena4(ctx, t, td, hv):
+    """Una app congelada: carga y no termina; la cierra una vez, la reabre y vuelve a moverse."""
+    f = [a for a, _, _ in frases_de(4)]
+    ctx.save()
+    ctx.identity_matrix()
+    mesa_cerca(ctx, [(960, 600, 760, 0.9), CEL4 + (380, 0.9)])
+
+    acerca = tramo(td, f[1] + 0.5, f[1] + 1.0)          # el dedo llega a la tarjeta
+    barre = tramo(td, f[1] + 1.1, f[1] + 1.5)           # la desliza hacia arriba
+    toca = tramo(td, f[1] + 2.0, f[1] + 2.3)            # toca para abrirla otra vez
+    vuelve = tramo(td, f[1] + 2.3, f[1] + 2.65)
+    viva = td >= f[1] + 2.3
+    flash = max(0.0, 1 - (td - (f[1] + 2.3)) / 0.35) if viva else 0.0
+
+    respira = 1 + 0.08 * math.sin(2 * math.pi * t / 2.4)
+    az.brillo(ctx, CEL4, respira * (1 + 0.8 * flash), 650)
+    ft.sombra(ctx, CEL4[0] + 14, CEL4[1] + CEL4_H / 2 + 10, 190, 24)
+    x, y = CEL4
+    ft.forma(ctx, rect_pts(x - CEL4_W / 2, y - CEL4_H / 2, CEL4_W, CEL4_H), 1500 + hv, ft.C["negro"], ancho=4)
+    pantalla = rect_pts(x - CEL4_W / 2 + 18, y - CEL4_H / 2 + 40, CEL4_W - 36, CEL4_H - 70)
+    ft.forma(ctx, pantalla, 1501 + hv, TURQUESA, ancho=2.4)
+    linea_mano(ctx, [(x - 36, y - CEL4_H / 2 + 20), (x + 36, y - CEL4_H / 2 + 20)], 1502 + hv, ancho=6,
+               color=_hex("#3A3D40"))
+    if flash > 0:                                        # la pantalla parpadea una vez
+        ctx.save()
+        ctx.move_to(*pantalla[0])
+        for q in pantalla[1:]:
+            ctx.line_to(*q)
+        ctx.close_path()
+        ctx.set_source_rgba(1, 1, 1, 0.75 * flash)
+        ctx.fill()
+        ctx.restore()
+
+    carta_c = (x, y - 40)
+    if not viva:
+        # congelada: tiesa, sin parpadear; cuando el dedo la empuja, sale volando
+        p = (carta_c[0], carta_c[1] - 620 * barre * barre)
+        if barre < 1:
+            carta(ctx, p, -0.15 * barre, 1700 + hv, 4, 5.0, 1.0, 2.4, 1 - 0.6 * barre)
+            if 0.1 < barre < 0.9:
+                az.lineas_velocidad(ctx, (p[0], p[1] + 160), (p[0], p[1] + 20), 1750 + dibujo(td), n=4, largo=110)
+        if barre == 0:
+            cargando(ctx, (x, y + 200), td)
+    else:
+        # viva otra vez: aparece, se mece y parpadea
+        esc = 5.0 * (0.4 + 0.6 * vuelve) * (1 + 0.08 * math.sin(vuelve * math.pi))
+        tl = td - (f[1] + 2.3)
+        mece = 0.08 * math.sin(tl * 2 * math.pi * 1.2)
+        brinca = 14 * abs(math.sin(tl * 2 * math.pi * 1.2))
+        ojos = 0.0 if (tl % 1.6) > 1.45 else 1.0
+        carta(ctx, (carta_c[0], carta_c[1] - brinca), mece, 1700 + hv, 4, esc, ojos, 3.0)
+
+    # el dedo
+    if acerca > 0 and toca <= 0:
+        reposo = (1640, 1180)
+        en_carta = (x + 20, y + 120)
+        arriba = (x + 30, y - 160)
+        sale = tramo(td, f[1] + 1.55, f[1] + 1.9)
+        punta = lerp_p(reposo, en_carta, acerca)
+        punta = lerp_p(punta, arriba, barre)
+        punta = lerp_p(punta, reposo, sale)
+        if sale < 1:
+            dedo(ctx, punta)
+    elif toca > 0:
+        sale = tramo(td, f[1] + 2.4, f[1] + 2.8)
+        k = math.sin(toca * math.pi / 2)
+        punta = lerp_p(lerp_p((1640, 1180), (x + 10, y + 60), k), (1640, 1180), sale)
+        if sale < 1:
+            dedo(ctx, punta)
+        if 0 < toca and sale < 1 and td > f[1] + 2.25:  # ondita del toque
+            r = 30 + 90 * tramo(td, f[1] + 2.25, f[1] + 2.6)
+            ctx.arc(x + 10, y + 60, r, 0, 2 * math.pi)
+            ctx.set_source_rgba(*HUESO_T, 0.8 * (1 - tramo(td, f[1] + 2.25, f[1] + 2.6)))
+            ctx.set_line_width(5)
+            ctx.stroke()
+
+    escribir(ctx, "SOLO SI NO RESPONDE.", 960, 150, 100, td, f[0] + 2.4, dur=0.8, hervor=hv, color=HUESO_T)
+    if td > f[0] + 0.3:
+        az.nota(ctx, 1010 + hv, 1640, 260, dib_ayuda("APPLE"), tramo(td, f[0] + 0.3, f[0] + 0.7))
+    ctx.restore()
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4}
 
 # ------------------------------------------------------------ render
 def frame(n, t_local):
