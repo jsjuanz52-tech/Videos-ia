@@ -564,7 +564,137 @@ def escena5(ctx, t, td, hv):
     ctx.restore()
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5}
+# ------------------------------------------------------------ escena 6
+def celular5(ctx, t, hv, extra=0.0):
+    """El celular grande de la escena 5 (mismo encuadre)."""
+    respira = 1 + 0.08 * math.sin(2 * math.pi * t / 2.4)
+    az.brillo(ctx, CEL5, respira * (1 + extra), 700)
+    x, y = CEL5
+    ft.sombra(ctx, x + 16, y + CEL5_H / 2 + 8, 280, 26)
+    ft.forma(ctx, rect_pts(x - CEL5_W / 2, y - CEL5_H / 2, CEL5_W, CEL5_H), 1500 + hv, ft.C["negro"], ancho=4)
+    ft.forma(ctx, rect_pts(x - CEL5_W / 2 + 22, y - CEL5_H / 2 + 50, CEL5_W - 44, CEL5_H - 86), 1501 + hv,
+             TURQUESA, ancho=2.6)
+    linea_mano(ctx, [(x - 46, y - CEL5_H / 2 + 26), (x + 46, y - CEL5_H / 2 + 26)], 1502 + hv, ancho=7,
+               color=_hex("#3A3D40"))
+
+
+def interruptor(ctx, c, w, k, s):
+    """Interruptor a mano: k = 0 apagado (hueso, perilla a la izquierda), 1 encendido (tinta, a la derecha)."""
+    x, y = c
+    h = w * 0.48
+    r = h / 2
+    pts = ft.elipse(x - w / 2 + r, y, r, r, math.pi / 2, 1.5 * math.pi, n=12) + \
+        ft.elipse(x + w / 2 - r, y, r, r, -math.pi / 2, math.pi / 2, n=12)
+    fondo = tuple(lerp(a, b, k) for a, b in zip(TARJETA, TINTA))
+    ft.forma(ctx, pts, s, fondo, ancho=3)
+    px = lerp(x - w / 2 + r, x + w / 2 - r, k)
+    ft.forma(ctx, ft.elipse(px, y, r * 0.78, r * 0.78, n=16), s + 1, TARJETA, ancho=2.6)
+
+
+def icono_parar(ctx, c, r, s):
+    ft.forma(ctx, ft.elipse(c[0], c[1], r, r, n=20), s, TARJETA, ancho=3)
+    ft.forma(ctx, rect_pts(c[0] - r * 0.38, c[1] - r * 0.38, r * 0.76, r * 0.76), s + 1, TINTA, ancho=2)
+
+
+def icono_basura(ctx, c, r, s):
+    x, y = c
+    ft.forma(ctx, [(x - r * 0.7, y - r * 0.5), (x + r * 0.7, y - r * 0.5), (x + r * 0.55, y + r),
+                   (x - r * 0.55, y + r)], s, TARJETA, ancho=3)
+    linea_mano(ctx, [(x - r * 0.9, y - r * 0.72), (x + r * 0.9, y - r * 0.72)], s + 1, ancho=4, color=TINTA)
+    linea_mano(ctx, [(x - r * 0.25, y - r * 0.95), (x + r * 0.25, y - r * 0.95)], s + 2, ancho=4, color=TINTA)
+    for i in (-1, 0, 1):
+        linea_mano(ctx, [(x + i * r * 0.3, y - r * 0.2), (x + i * r * 0.26, y + r * 0.75)], s + 4 + i, ancho=2.4,
+                   color=TINTA)
+
+
+def escena6(ctx, t, td, hv):
+    """Una, no todas: limita esa app (la barra se encoge), detener/desinstalar, sale solo ella;
+    la batería adaptable queda encendida; para otras marcas, su guía."""
+    f = [a for a, _, _ in frases_de(6)]
+    ctx.save()
+    ctx.identity_matrix()
+    mesa_cerca(ctx, [(960, 600, 800, 0.9), CEL5 + (460, 0.9)])
+    x, y = CEL5
+
+    t_det, t_una, t_ada = f[1] - 0.2, f[3] - 0.2, f[4] - 0.1
+    toca = f[1] + 1.4                                        # toca el interruptor
+    apaga = tramo(td, toca, toca + 0.25)
+    celular5(ctx, t, hv, 0.35 * apaga)
+
+    tipos = [3, 1, 4, 0, 2]
+    largos = [0.3, 0.22, 1.0, 0.38, 0.16]
+
+    def lista(sale_k, corto):
+        def fn():
+            ctx.save()
+            ctx.rectangle(x - CEL5_W / 2 + 24, y - CEL5_H / 2 + 52, CEL5_W - 48, CEL5_H - 90)
+            ctx.clip()
+            for i, (L, tp) in enumerate(zip(largos, tipos)):
+                fy = y - 190 + i * 110
+                dx = 0.0
+                if i == 2:
+                    L = corto
+                    dx = 520 * sale_k * sale_k
+                    if 0.05 < sale_k < 0.95:                 # el trazo con que se va
+                        linea_mano(ctx, [(x - 200, fy), (x - 200 + dx, fy)], 1690 + hv, ancho=5, color=TINTA,
+                                   alfa=0.7)
+                glifo(ctx, tp, x - 195 + dx, fy, 1660 + i + hv, 2.6)
+                relleno = TINTA if i == 2 else TARJETA
+                ft.forma(ctx, rect_pts(x - 150 + dx, fy - 22, 345 * L, 44), 1670 + i + hv, relleno, ancho=2.6)
+            ctx.restore()
+        return fn
+
+    # 6a — la lista de la escena 5 (y la ayuda de Google en la mesa)
+    capa_alfa(ctx, 1 - tramo(td, t_det - 0.3, t_det), lista(0.0, 1.0))
+
+    # 6b — la app que gasta, de cerca: interruptor de segundo plano, detener, desinstalar
+    def detalle():
+        ctx.save()
+        ctx.translate(0, 60)
+        carta(ctx, (x - 140, y - 190), 0.0, 1700 + hv, 4, 2.6, 1.0)
+        ancho_b = lerp(230, 70, tramo(td, toca + 0.2, toca + 0.9))
+        ft.forma(ctx, rect_pts(x - 60, y - 212, ancho_b, 44), 1710 + hv, TINTA, ancho=2.6)
+        interruptor(ctx, (x + 20, y - 20), 170, 1 - apaga, 1720 + hv)
+        luna = ft.elipse(x - 130, y - 20, 34, 34, n=18)
+        ft.forma(ctx, luna, 1725 + hv, TARJETA, ancho=2.6)            # «segundo plano»: lunita
+        ft.forma(ctx, ft.elipse(x - 116, y - 32, 26, 26, n=16), 1726 + hv, TURQUESA, linea=False)
+        k1 = tramo(td, f[2] + 1.0, f[2] + 1.3)
+        k2 = tramo(td, f[2] + 2.0, f[2] + 2.3)
+        if k1 > 0:
+            icono_parar(ctx, (x - 85, y + 180), 46 * (0.6 + 0.4 * k1), 1730 + hv)
+        if k2 > 0:
+            icono_basura(ctx, (x + 85, y + 180), 46 * (0.6 + 0.4 * k2), 1740 + hv)
+        ctx.restore()
+
+    capa_alfa(ctx, tramo(td, t_det - 0.3, t_det) * (1 - tramo(td, t_una - 0.3, t_una)), detalle)
+
+    # 6c — una sola app se va; las demás se quedan
+    capa_alfa(ctx, tramo(td, t_una - 0.3, t_una) * (1 - tramo(td, t_ada - 0.3, t_ada)),
+              lista(tramo(td, f[3] + 0.3, f[3] + 1.0), 0.2))
+
+    # 6d — batería adaptable, encendida
+    def adaptable():
+        pila_icono(ctx, (x, y - 150), 200, 3, 1750 + hv)
+        interruptor(ctx, (x, y + 60), 220, tramo(td, f[4] + 1.0, f[4] + 1.3), 1760 + hv)
+        rotulo(ctx, "ADAPTABLE", x, y + 190, 50, hv)
+    capa_alfa(ctx, tramo(td, t_ada - 0.3, t_ada), adaptable)
+
+    # dedo: toca el interruptor
+    if toca - 0.5 < td < toca + 0.7:
+        k = tramo(td, toca - 0.5, toca) * (1 - tramo(td, toca + 0.3, toca + 0.7))
+        dedo(ctx, lerp_p((1700, 1200), (x + 50, y + 64), 1 - (1 - k) ** 2), base=(1720, 1300))
+    if f[4] + 0.5 < td < f[4] + 1.8:
+        k = tramo(td, f[4] + 0.5, f[4] + 1.0) * (1 - tramo(td, f[4] + 1.4, f[4] + 1.8))
+        dedo(ctx, lerp_p((1700, 1200), (x + 50, y + 84), 1 - (1 - k) ** 2), base=(1720, 1300))
+
+    # notas en la mesa: la ayuda de Google; al final, «tu marca»
+    az.nota(ctx, 1100 + hv, 1560, 140, dib_ayuda("GOOGLE"), tramo(td, f[0], f[0] + 0.4))
+    az.nota(ctx, 1110 + hv, 200, 640, dib_ayuda("TU MARCA"), tramo(td, f[5] + 0.6, f[5] + 1.0))
+    escribir(ctx, "UNA, NO TODAS.", 960, 130, 100, td, f[3] + 0.3, dur=0.6, hervor=hv, color=HUESO_T)
+    ctx.restore()
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5, 6: escena6}
 
 # ------------------------------------------------------------ render
 def frame(n, t_local):
