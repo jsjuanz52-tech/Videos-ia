@@ -31,7 +31,7 @@ TURQUESA, TINTA = az.TURQUESA, az.TINTA
 HUESO_T = _hex("#EDE6D6")            # texto a mano sobre fondo oscuro
 TARJETA = _hex("#F4EEDF")
 dibujo, frases_de, escenas_tiempos = az.dibujo, az.frases_de, az.escenas_tiempos
-pegar, capa, escribir = az.pegar, az.capa, az.escribir
+pegar, capa, escribir, texto = az.pegar, az.capa, az.escribir, az.texto
 
 
 # ------------------------------------------------------------ piezas nuevas
@@ -208,7 +208,112 @@ def escena2(ctx, t, td, hv):
     escribir(ctx, "NO AHORRA BATERÍA.", 515, 230, 100, td, f[0] + 0.5, dur=0.7, hervor=hv, color=HUESO_T)
 
 
-ESCENAS = {1: escena1, 2: escena2}
+# ------------------------------------------------------------ escena 3
+FILA3 = [(3, 400), (1, 680), (0, 960), (2, 1240), (4, 1520)]   # (app, x) — música y mapa activas
+FILA3_Y = 400
+CEL3 = (960, 830)
+
+
+def carta(ctx, c, ang, s, tipo, esc, ojos, ancho=2.4, alfa=1.0):
+    """Tarjeta de app grande con cara: ojos 0 = cerrados (en pausa), 1 = abiertos."""
+    ctx.save()
+    ctx.translate(*c)
+    ctx.rotate(ang)
+    ctx.push_group()
+    w, h = 34 * esc, 50 * esc
+    ft.forma(ctx, rect_pts(-w / 2, -h / 2, w, h), s, TARJETA, ancho=ancho)
+    glifo(ctx, tipo, 0, -h * 0.17, s + 5, esc * 0.9)
+    for lado in (-1, 1):
+        x, y = lado * w * 0.2, h * 0.22
+        if ojos > 0.5:
+            ctx.arc(x, y, 1.6 * esc, 0, 2 * math.pi)
+            ctx.set_source_rgb(*TINTA)
+            ctx.fill()
+        else:                                          # ojito cerrado: arco hacia abajo
+            linea_mano(ctx, [(x - 2.6 * esc + 0.87 * esc * i, y + 0.9 * esc * math.sin(i / 6 * math.pi)) for i in range(7)],
+                       s + 9 + lado, ancho=2.6, color=TINTA, temblor=0.3)
+    ctx.pop_group_to_source()
+    ctx.paint_with_alpha(alfa)
+    ctx.restore()
+
+
+def celular_grande(ctx, c, s):
+    """Celular de cerca: cuerpo negro con marco, pantalla turquesa y la rayita de arriba."""
+    x, y = c
+    w, h = 270, 470
+    ft.forma(ctx, rect_pts(x - w / 2, y - h / 2, w, h), s, ft.C["negro"], ancho=4)
+    ft.forma(ctx, rect_pts(x - w / 2 + 16, y - h / 2 + 34, w - 32, h - 60), s + 1, TURQUESA, ancho=2.4)
+    linea_mano(ctx, [(x - 30, y - h / 2 + 18), (x + 30, y - h / 2 + 18)], s + 2, ancho=5,
+               color=_hex("#3A3D40"))
+
+
+def nota_musical(ctx, x, y, s, alfa):
+    linea_mano(ctx, [(x + 10, y - 34), (x + 10, y), (x + 24, y - 10)], s, ancho=4, color=HUESO_T, alfa=alfa)
+    ctx.arc(x + 2, y + 2, 10, 0, 2 * math.pi)
+    ctx.set_source_rgba(*HUESO_T, alfa)
+    ctx.fill()
+
+
+def escena3(ctx, t, td, hv):
+    """Primer plano: las apps salen del celular y se duermen; solo música y mapa se mueven."""
+    f = [a for a, _, _ in frases_de(3)]
+    ctx.save()
+    ctx.identity_matrix()
+    ctx.set_source_rgb(*ft.C["tablon2"])
+    ctx.paint()
+    rnd = random.Random(5)
+    for i in range(7):                                   # vetas grandes de la mesa
+        y0 = 90 + i * 150 + rnd.uniform(-20, 20)
+        linea_mano(ctx, [(-20 + k * 200, y0 + 18 * math.sin(k + i)) for k in range(12)], 900 + i,
+                   ancho=4, color=ft.C["veta"], alfa=0.6)
+    noche(ctx, [(960, 640, 760, 0.9), CEL3 + (300, 0.9)], oscuro=0.82)
+
+    respira = 1 + 0.08 * math.sin(2 * math.pi * t / 2.4)
+    activo_m = tramo(td, f[3], f[3] + 0.3)               # «como la música que suena»
+    activo_k = tramo(td, f[4], f[4] + 0.3)               # «o el mapa que te guía»
+    ft.sombra(ctx, CEL3[0] + 14, CEL3[1] + 220, 150, 22)
+    luz = respira * (1 + 0.2 * max(activo_m, activo_k))
+    az.brillo(ctx, CEL3, luz, 600)
+    celular_grande(ctx, CEL3, 1500 + hv)
+
+    for i, (tipo, x) in enumerate(FILA3):
+        sale = f[0] + 0.25 + i * 0.4                     # cada app sale del celular y se acomoda
+        k = tramo(td, sale, sale + 0.55)
+        if k <= 0:
+            continue
+        kk = 1 - (1 - k) ** 3
+        p = lerp_p((CEL3[0], CEL3[1] - 60), (x, FILA3_Y), kk)
+        p = (p[0], p[1] - 70 * math.sin(k * math.pi))    # pequeño arco
+        ojos = 1.0 if td < sale + 0.9 else 0.0           # al llegar, cierra los ojos
+        ang, ancho = 0.04 * (i - 2), 2.4
+        if tipo == 1 and activo_m > 0:                   # música: se mece al ritmo
+            ojos, ancho = 1.0, 4.6
+            ang += 0.12 * math.sin(td * 2 * math.pi * 1.6) * activo_m
+            p = (p[0], p[1] - 10 * abs(math.sin(td * 2 * math.pi * 1.6)) * activo_m)
+            for j in range(3):
+                fase = (td * 0.45 + j / 3) % 1
+                nota_musical(ctx, x + 85 + 150 * fase, FILA3_Y - 95 - 70 * fase - 15 * math.sin(fase * 9), 1600 + j + hv,
+                             activo_m * math.sin(fase * math.pi))
+        if tipo == 2 and activo_k > 0:                   # mapa: avanza a pasitos con su rastro
+            ojos, ancho = 1.0, 4.6
+            pasos = (td - f[4]) * 1.4
+            dx = 22 * (int(pasos) + tramo(pasos % 1, 0, 0.4))
+            dx = min(dx, 170)
+            for j in range(int(dx // 22)):
+                ctx.arc(x - 50 + j * 22, FILA3_Y + 135, 5, 0, 2 * math.pi)
+                ctx.set_source_rgba(*HUESO_T, 0.9)
+                ctx.fill()
+            p = (p[0] + dx, p[1])
+        carta(ctx, p, ang, 1700 + i * 11 + hv, tipo, 4.2, ojos, ancho)
+        if ojos < 0.5 and dibujo(td) % 24 < 12 and td > f[1]:   # «z» de pausa
+            texto(ctx, "z", p[0] + 80, p[1] - 112 - 6 * (i % 2), 46, hervor=hv, color=HUESO_T)
+    escribir(ctx, "EN PAUSA.", 960, 150, 110, td, f[1] + 0.5, dur=0.6, hervor=hv, color=HUESO_T)
+    if td > f[2]:                                         # cita de Apple, en el rincón
+        az.nota(ctx, 1000 + hv, 1640, 70, dib_ayuda("APPLE"), tramo(td, f[2], f[2] + 0.4))
+    ctx.restore()
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3}
 
 # ------------------------------------------------------------ render
 def frame(n, t_local):
