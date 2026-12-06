@@ -20,8 +20,8 @@ Por qué cerrar las apps no ahorra batería, cuándo sí cerrar una y cómo ver 
 1:19 Déjalas
 
 Dónde ver qué gasta:
-- iPhone: Ajustes > Batería.
-- Pixel: Ajustes > Batería > Uso de batería.
+- iPhone: Ajustes → Batería.
+- Pixel: Ajustes → Batería → Uso de batería.
 
 Si una app gasta de más:
 1. Limita su uso en segundo plano.
