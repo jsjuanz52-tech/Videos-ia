@@ -34,7 +34,7 @@ Si tu celular es Samsung, Motorola, Xiaomi u otra marca, busca la guía de tu fa
 
 Fuentes:
 - Apple, «Cerrar una app en el iPhone»: https://support.apple.com/109359
-- Google, Ayuda de Pixel, «Soluciona problemas de consumo de batería»: https://support.google.com/pixelphone/answer/6090599
+- Google, Ayuda de Pixel, guía para la batería que se descarga rápido: https://support.google.com/pixelphone/answer/6090599
 
 Zarp Tecno: la tecnología de todos los días, explicada sin humo.
 Mándaselo a quien cierra las apps antes de dormir.
