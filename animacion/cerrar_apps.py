@@ -1,0 +1,190 @@
+"""CERRAR APPS. — corto de Zarp Tecno, escena por escena.
+
+Usa las piezas de arroz.py (taller, personaje, celular, texto a mano, cámara)
+con la voz y los tiempos de cortos/cerrar-apps.
+
+Uso:
+    python3 cerrar_apps.py prueba N s1 s2 …   ->  prueba_apps_eN_<s>s.png
+    python3 cerrar_apps.py video N|todo       ->  cortos/cerrar-apps/render/escenaN.mp4 | cerrar-apps.mp4
+"""
+
+import json
+import math
+import os
+import random
+import subprocess
+import sys
+
+import cairo
+
+import arroz as az
+import fondo_taller as ft
+from escena1 import H, W, _hex, lerp, lerp_p, linea_mano, rect_pts, tramo
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+CORTO = os.path.join(AQUI, "..", "cortos", "cerrar-apps")
+az.CORTO = CORTO
+az.FRASES = json.load(open(os.path.join(CORTO, "audio", "voz_frases.json"), encoding="utf-8"))
+
+FPS, DPS = az.FPS, az.DPS
+TURQUESA, TINTA = az.TURQUESA, az.TINTA
+HUESO_T = _hex("#EDE6D6")            # texto a mano sobre fondo oscuro
+TARJETA = _hex("#F4EEDF")
+dibujo, frases_de, escenas_tiempos = az.dibujo, az.frases_de, az.escenas_tiempos
+pegar, capa, escribir = az.pegar, az.capa, az.escribir
+
+
+# ------------------------------------------------------------ piezas nuevas
+def noche(ctx, focos, oscuro=0.62):
+    """Oscurece la escena salvo los charcos de luz (x, y, radio, fuerza)."""
+    ctx.save()
+    ctx.push_group()
+    ctx.set_source_rgba(0.05, 0.05, 0.12, oscuro)
+    ctx.paint()
+    ctx.set_operator(cairo.OPERATOR_DEST_OUT)
+    for x, y, r, k in focos:
+        g = cairo.RadialGradient(x, y, 0, x, y, r)
+        g.add_color_stop_rgba(0, 0, 0, 0, k)
+        g.add_color_stop_rgba(0.55, 0, 0, 0, k * 0.6)
+        g.add_color_stop_rgba(1, 0, 0, 0, 0)
+        ctx.set_source(g)
+        ctx.paint()
+    ctx.pop_group_to_source()
+    ctx.paint()
+    ctx.restore()
+
+
+def glifo(ctx, tipo, x, y, s, esc=1.0):
+    """Dibujito de la app, en tinta."""
+    r = 9 * esc
+    if tipo == 0:                                     # cámara: círculo
+        ft.forma(ctx, ft.elipse(x, y, r, r, n=14), s, None, ancho=2)
+    elif tipo == 1:                                   # música: nota
+        linea_mano(ctx, [(x + 4 * esc, y - r), (x + 4 * esc, y + r * 0.6)], s, ancho=2.2, color=TINTA)
+        ctx.arc(x, y + r * 0.6, 4 * esc, 0, 2 * math.pi)
+        ctx.set_source_rgb(*TINTA)
+        ctx.fill()
+    elif tipo == 2:                                   # mapa: flecha
+        ft.forma(ctx, [(x, y - r), (x + r * 0.8, y + r), (x, y + r * 0.45), (x - r * 0.8, y + r)], s, None,
+                 ancho=2)
+    elif tipo == 3:                                   # mensajes: globo
+        ft.forma(ctx, ft.elipse(x, y - 2 * esc, r * 1.1, r * 0.8, n=14), s, None, ancho=2)
+        linea_mano(ctx, [(x - 4 * esc, y + r * 0.5), (x - 8 * esc, y + r * 1.1)], s + 1, ancho=2, color=TINTA)
+    else:                                             # juego: cuadros
+        for i in range(2):
+            ft.forma(ctx, rect_pts(x - r + i * r, y - r * 0.5, r * 0.9, r * 0.9), s + i, None, ancho=1.8)
+
+
+def tarjeta(ctx, c, ang, s, tipo, esc=1.0, alfa=1.0):
+    """Tarjetita de app como en el selector de apps: rectángulo redondo con su dibujo."""
+    ctx.save()
+    ctx.translate(*c)
+    ctx.rotate(ang)
+    ctx.push_group()
+    w, h = 34 * esc, 50 * esc
+    ft.forma(ctx, rect_pts(-w / 2, -h / 2, w, h), s, TARJETA, ancho=2.4)
+    glifo(ctx, tipo, 0, -2 * esc, s + 5, esc)
+    ctx.pop_group_to_source()
+    ctx.paint_with_alpha(alfa)
+    ctx.restore()
+
+
+def dib_bateria(nivel):
+    """Pila dibujada a mano para una nota de la pared (nivel 0–4 rayitas)."""
+    def fn(ctx, s):
+        ft.forma(ctx, rect_pts(-50, -28, 92, 56), s, _hex("#FBF6E6"), ancho=3)
+        ft.forma(ctx, rect_pts(42, -11, 12, 22), s + 1, _hex("#FBF6E6"), ancho=2.4)
+        for i in range(nivel):
+            ft.forma(ctx, rect_pts(-40 + i * 21, -18, 15, 36), s + 2 + i, _hex("#8FA37A"), ancho=1.8)
+    return fn
+
+
+# ------------------------------------------------------------ escena 1
+def escena1(ctx, t, td, hv):
+    """Gancho: de noche, cierra las apps una por una; la pila de la pared no se mueve."""
+    f = [a for a, _, _ in frases_de(1)]
+    pegar(ctx, capa("pared", hv))
+    az.nota(ctx, 900 + hv, 1060, 330, dib_bateria(3), 1.0)
+
+    cel = (1005, 640)
+    periodo = 0.62                                    # una app cerrada cada 0,62 s
+    t0 = 0.5
+    n = int(max(0, td - t0) // periodo)
+    fase = (max(0, td - t0) % periodo) / periodo if td >= t0 else 0.0
+    # el pulgar de la otra mano barre de abajo hacia arriba
+    sube = tramo(fase, 0.0, 0.4) if td >= t0 else 0.0
+    mano_l = lerp_p((cel[0] + 6, cel[1] + 30), (cel[0] + 6, cel[1] - 22), sube)
+    pose = az.pose_mesa(td, mano_c=(cel[0] - 12, cel[1] + 24), mano_l=mano_l,
+                        mirada=(0.55, 0.15), ceja=0.45)
+
+    def en_mano(c):
+        az.celular(c, cel, 0, 1.0, 130)
+
+    az.personaje_mesa(ctx, pose, hv, en_mano=en_mano)
+    noche(ctx, [(960, 660, 420, 0.8), cel + (190, 0.95), (1120, 360, 200, 0.5)], oscuro=0.84)
+    # la tarjeta que se va en este momento sale de la pantalla (encima de la noche, para leerla)
+    if td >= t0:
+        k = tramo(fase, 0.15, 0.85)
+        if k > 0:
+            p = lerp_p((cel[0], cel[1] - 10), (cel[0] - 300 - 40 * (n % 3), cel[1] - 170 - 20 * (n % 2)), k * k)
+            tarjeta(ctx, p, -0.5 * k + 0.2 * (n % 2), 400 + n * 7 + hv, n % 5, 1.3 + 0.4 * k, 1 - k * 0.7)
+            if 0.15 < k < 0.8:
+                az.lineas_velocidad(ctx, p, (p[0] - 30, p[1] - 90), 450 + n * 5 + hv, n=3, largo=70)
+    respira = 1 + 0.08 * math.sin(2 * math.pi * t / 2.4)
+    az.brillo(ctx, cel, respira, 150)
+    az.luz_acento(ctx, pose, cel, 0.9)
+    escribir(ctx, "UNA POR UNA.", 560, 230, 110, td, f[0] + 1.3, dur=0.6, hervor=hv, color=HUESO_T)
+
+
+ESCENAS = {1: escena1}
+
+# ------------------------------------------------------------ render
+def frame(n, t_local):
+    sup = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(sup)
+    ctx.translate(W / 2, H / 2 + 60)
+    ctx.scale(az.ZOOM, az.ZOOM)
+    ctx.translate(-az.CENTRO_CAM[0], -az.CENTRO_CAM[1])
+    d = dibujo(t_local)
+    ESCENAS[n](ctx, t_local, d / DPS, d % 3)
+    return sup
+
+
+def prueba(n, segundos):
+    for s in segundos:
+        ruta = os.path.join(AQUI, f"prueba_apps_e{n}_{s:04.1f}s.png")
+        frame(n, s).write_to_png(ruta)
+        print(ruta)
+
+
+def video(lista):
+    tiempos = escenas_tiempos()
+    os.makedirs(os.path.join(CORTO, "render"), exist_ok=True)
+    nombre = "escena%d" % lista[0] if len(lista) == 1 else "cerrar-apps"
+    salida = os.path.join(CORTO, "render", nombre + ".mp4")
+    a, b = tiempos[lista[0]][0], tiempos[lista[-1]][1]
+    voz = os.path.join(CORTO, "audio", "voz.mp3")
+    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgra",
+           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+           "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", voz,
+           "-map", "0:v", "-map", "1:a", "-af", "apad", "-t", f"{b - a:.3f}",
+           "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", salida]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for n in lista:
+        ini, fin = tiempos[n]
+        for i in range(int(round((fin - ini) * FPS))):
+            proc.stdin.write(bytes(frame(n, i / FPS).get_data()))
+    proc.stdin.close()
+    proc.wait()
+    print(salida)
+
+
+if __name__ == "__main__":
+    modo = sys.argv[1] if len(sys.argv) > 1 else "prueba"
+    if modo == "prueba":
+        n = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+        prueba(n, [float(x) for x in sys.argv[3:]] or [0.3, 1.0, 2.0, 3.0, 4.5, 5.5])
+    else:
+        arg = sys.argv[2] if len(sys.argv) > 2 else "todo"
+        video(sorted(ESCENAS) if arg == "todo" else [int(arg)])
