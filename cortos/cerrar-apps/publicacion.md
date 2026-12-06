@@ -56,3 +56,12 @@ cerrar apps ahorra bateria, cerrar aplicaciones ahorra bateria, cerrar apps en s
 1. «cerrar apps ahorra batería»: en el título y en la primera línea.
 2. «cómo ver qué app gasta batería»: «cómo ver qué app gasta de verdad en iPhone y Android» en la segunda línea, más el bloque «Dónde ver qué gasta».
 3. «se me descarga rápido el celular»: en los tags y en el capítulo «Mira qué app gasta».
+
+## Short (51,6 s)
+
+Archivo: `render/cerrar-apps_short_final.mp4` (lo arma `animacion/short_cerrar_apps.py`).
+
+- Título: `¿Cerrar apps ahorra batería? #shorts`
+- Video relacionado: el video completo de CERRAR APPS.
+- Subirlo 2–3 días después del video completo.
+- Armado según la retención del Short de EL ARROZ: sin frases que solo anuncian lo que viene y sin título final largo; termina en «DÉJALAS.» para que vuelva a empezar.
