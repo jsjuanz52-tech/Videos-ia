@@ -426,7 +426,145 @@ def escena4(ctx, t, td, hv):
     ctx.restore()
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4}
+# ------------------------------------------------------------ escena 5
+CEL5 = (960, 650)
+CEL5_W, CEL5_H = 520, 840
+
+
+def engrane(ctx, c, r, s):
+    pts = []
+    for i in range(32):
+        a = i / 32 * 2 * math.pi
+        rr = r if (i // 2) % 2 == 0 else r * 0.75
+        pts.append((c[0] + rr * math.cos(a), c[1] + rr * math.sin(a)))
+    ft.forma(ctx, pts, s, TARJETA, ancho=3)
+    ft.forma(ctx, ft.elipse(c[0], c[1], r * 0.32, r * 0.32, n=14), s + 1, TURQUESA, ancho=3)
+
+
+def pila_icono(ctx, c, w, nivel, s, rayas=4):
+    x, y = c
+    h = w * 0.5
+    ft.forma(ctx, rect_pts(x - w / 2, y - h / 2, w, h), s, TARJETA, ancho=3)
+    ft.forma(ctx, rect_pts(x + w / 2, y - h / 5, w * 0.08, h * 0.4), s + 1, TARJETA, ancho=2.6)
+    paso = (w - 16) / rayas
+    for i in range(nivel):
+        ft.forma(ctx, rect_pts(x - w / 2 + 8 + i * paso + 3, y - h / 2 + 8, paso - 6, h - 16), s + 2 + i,
+                 _hex("#8FA37A"), ancho=2)
+
+
+def barras_icono(ctx, c, r, s):
+    for i, h in enumerate((0.5, 0.9, 0.35)):
+        ft.forma(ctx, rect_pts(c[0] - r + i * r * 0.7, c[1] + r - 2 * r * h, r * 0.5, 2 * r * h), s + i, TARJETA,
+                 ancho=2.6)
+
+
+def flecha_ruta(ctx, c, s):
+    linea_mano(ctx, [(c[0] - 10, c[1] - 16), (c[0] + 8, c[1]), (c[0] - 10, c[1] + 16)], s, ancho=5,
+               color=TINTA, temblor=0.4)
+
+
+def capa_alfa(ctx, alfa, fn):
+    if alfa <= 0:
+        return
+    ctx.push_group()
+    fn()
+    ctx.pop_group_to_source()
+    ctx.paint_with_alpha(min(1.0, alfa))
+
+
+def rotulo(ctx, cadena, x, y, tam, hv, color=TINTA):
+    texto(ctx, cadena, x, y, tam, hervor=hv, color=color)
+
+
+def escena5(ctx, t, td, hv):
+    """Lo que sí gasta: la ruta en Ajustes (iPhone y Pixel) y la lista de barras; una se dispara."""
+    f = [a for a, _, _ in frases_de(5)]
+    ctx.save()
+    ctx.identity_matrix()
+    mesa_cerca(ctx, [(960, 600, 800, 0.9), CEL5 + (460, 0.9)])
+    respira = 1 + 0.08 * math.sin(2 * math.pi * t / 2.4)
+    az.brillo(ctx, CEL5, respira, 700)
+    x, y = CEL5
+    ft.sombra(ctx, x + 16, y + CEL5_H / 2 + 8, 280, 26)
+    ft.forma(ctx, rect_pts(x - CEL5_W / 2, y - CEL5_H / 2, CEL5_W, CEL5_H), 1500 + hv, ft.C["negro"], ancho=4)
+    ft.forma(ctx, rect_pts(x - CEL5_W / 2 + 22, y - CEL5_H / 2 + 50, CEL5_W - 44, CEL5_H - 86), 1501 + hv,
+             TURQUESA, ancho=2.6)
+    linea_mano(ctx, [(x - 46, y - CEL5_H / 2 + 26), (x + 46, y - CEL5_H / 2 + 26)], 1502 + hv, ancho=7,
+               color=_hex("#3A3D40"))
+
+    t_ios, t_pix = f[1], f[2]
+    t_lista = f[2] + 2.0                                  # «Uso de batería»
+    # 5a — la pila se vacía sola
+    a_pila = 1 - tramo(td, t_ios - 0.3, t_ios)
+    nivel = 4 - int(min(3, max(0, td - 0.6) / 0.6))
+    capa_alfa(ctx, a_pila, lambda: pila_icono(ctx, (x, y), 260, nivel, 1600 + hv))
+
+    # 5b / 5c — la ruta en Ajustes
+    def ruta(etiqueta, t0, iconos):
+        def fn():
+            rotulo(ctx, etiqueta, x, y - 200, 56, hv)
+            n = len(iconos)
+            ancho = (n - 1) * 165
+            x0 = x - ancho / 2
+            for i, ic in enumerate(iconos):
+                k = tramo(td, t0 + 0.5 + i * 0.75, t0 + 0.8 + i * 0.75)
+                if k <= 0:
+                    continue
+                cx = x0 + i * 165
+                ctx.save()
+                ctx.translate(cx, y)
+                ctx.scale(1.35 * (0.6 + 0.4 * k), 1.35 * (0.6 + 0.4 * k))
+                if ic == "ajustes":
+                    engrane(ctx, (0, 0), 46, 1620 + i + hv)
+                elif ic == "bateria":
+                    pila_icono(ctx, (0, 0), 96, 2, 1630 + i + hv)
+                else:
+                    barras_icono(ctx, (0, 0), 40, 1640 + i + hv)
+                ctx.restore()
+                if i > 0:
+                    flecha_ruta(ctx, (cx - 82, y), 1650 + i + hv)
+        return fn
+    capa_alfa(ctx, tramo(td, t_ios - 0.2, t_ios + 0.1) * (1 - tramo(td, t_pix - 0.3, t_pix)),
+              ruta("IPHONE", t_ios, ["ajustes", "bateria"]))
+    capa_alfa(ctx, tramo(td, t_pix - 0.2, t_pix + 0.1) * (1 - tramo(td, t_lista - 0.3, t_lista)),
+              ruta("PIXEL", t_pix, ["ajustes", "bateria", "uso"]))
+
+    # 5d — la lista de barras: una se dispara (en tinta)
+    largos = [0.3, 0.22, 1.0, 0.38, 0.16]
+    tipos = [3, 1, 4, 0, 2]
+    fila_y0 = y - 190
+    x_bar = x - 150
+    max_w = 345
+    punta_larga = None
+
+    def lista():
+        nonlocal punta_larga
+        for i, (L, tp) in enumerate(zip(largos, tipos)):
+            fy = fila_y0 + i * 110
+            glifo(ctx, tp, x - 195, fy, 1660 + i + hv, 2.6)
+            crece = tramo(td, t_lista + 0.2 + i * 0.12, t_lista + 0.9 + i * 0.12)
+            if i == 2:
+                crece = 0.25 * crece + 0.75 * tramo(td, f[3] + 0.1, f[3] + 0.9)
+                w = max_w * L * max(crece, 0.25 * tramo(td, t_lista, t_lista + 0.6))
+                relleno = TINTA
+                punta_larga = (x_bar + w, fy)
+            else:
+                w = max_w * L * crece
+                relleno = TARJETA
+            if w > 6:
+                ft.forma(ctx, rect_pts(x_bar, fy - 22, w, 44), 1670 + i + hv, relleno, ancho=2.6)
+    capa_alfa(ctx, tramo(td, t_lista - 0.2, t_lista + 0.1), lista)
+
+    # el dedo señala la barra larga
+    if punta_larga and td > f[3] + 1.0:
+        k = tramo(td, f[3] + 1.0, f[3] + 1.5)
+        destino = (punta_larga[0] + 22, punta_larga[1] + 34)
+        dedo(ctx, lerp_p((1680, 1200), destino, 1 - (1 - k) ** 2), base=(1700, 1300))
+    escribir(ctx, "MIRA QUÉ GASTA.", 960, 130, 100, td, f[3] + 0.3, dur=0.6, hervor=hv, color=HUESO_T)
+    ctx.restore()
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5}
 
 # ------------------------------------------------------------ render
 def frame(n, t_local):
