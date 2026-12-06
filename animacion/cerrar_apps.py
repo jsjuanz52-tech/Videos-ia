@@ -136,7 +136,79 @@ def escena1(ctx, t, td, hv):
     escribir(ctx, "UNA POR UNA.", 560, 230, 110, td, f[0] + 1.3, dur=0.6, hervor=hv, color=HUESO_T)
 
 
-ESCENAS = {1: escena1}
+# ------------------------------------------------------------ escena 2
+def dib_ayuda(etiqueta):
+    """Página de ayuda dibujada a mano: un «?» en círculo, renglones y quién la firma."""
+    def fn(ctx, s):
+        ft.forma(ctx, ft.elipse(-36, -18, 22, 22, n=18), s, _hex("#FBF6E6"), ancho=2.6)
+        ctx.save()
+        ctx.select_font_face(az.FUENTE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        ctx.set_font_size(30)
+        ctx.set_source_rgb(*TINTA)
+        ctx.move_to(-44, -7)
+        ctx.show_text("?")
+        ctx.set_font_size(24)
+        ext = ctx.text_extents(etiqueta)
+        ctx.move_to(-ext.x_advance / 2, 50)
+        ctx.show_text(etiqueta)
+        ctx.restore()
+        for i in range(3):
+            linea_mano(ctx, [(-4, -32 + i * 14), (52 - 10 * (i == 2), -32 + i * 14)], s + 3 + i, ancho=2.2,
+                       color=TINTA)
+        linea_mano(ctx, [(-56, 18), (52, 18)], s + 8, ancho=2.2, color=TINTA)
+    return fn
+
+
+def celular_en_mesa(ctx, cel, enc, s=150):
+    """Celular acostado sobre la mesa, pantalla turquesa."""
+    ft.sombra(ctx, cel[0] + 6, cel[1] + 14, 50, 10)
+    ft.forma(ctx, rect_pts(cel[0] - 50, cel[1] - 16, 100, 32, math.radians(-4)), s, ft.C["negro"])
+    ctx.push_group()
+    ft.forma(ctx, rect_pts(cel[0] - 42, cel[1] - 10, 84, 20, math.radians(-4), *cel), s + 1, TURQUESA, ancho=2)
+    ctx.pop_group_to_source()
+    ctx.paint_with_alpha(lerp(0.35, 1, enc))
+
+
+def escena2(ctx, t, td, hv):
+    """La vuelta: deja de deslizar, mira la pila (igual), aparecen las ayudas, deja el celular."""
+    f = [a for a, _, _ in frases_de(2)]
+    pegar(ctx, capa("pared", hv))
+    az.nota(ctx, 900 + hv, 1060, 330, dib_bateria(3), 1.0)
+    respira = 1 + 0.08 * math.sin(2 * math.pi * t / 2.4)
+    en_cara = (1005, 640)
+    mesa = (1120, 800)
+
+    mira = tramo(td, 0.2, 0.7)                       # levanta la vista hacia la pila
+    baja = tramo(td, f[2] - 0.1, f[2] + 0.45)        # deja el celular en la mesa
+    cel = lerp_p(en_cara, mesa, baja)
+    mano = lerp_p((cel[0] - 12, cel[1] + 24), (985, 760), tramo(td, f[2] + 0.5, f[2] + 0.9))
+    mirada = lerp_p((0.55, 0.15), (0.75, -0.85), mira)
+    mirada = lerp_p(mirada, (0.9, 0.5), tramo(td, f[2] - 0.1, f[2] + 0.3))
+    mirada = lerp_p(mirada, (-0.85, -0.2), tramo(td, f[2] + 0.9, f[2] + 1.3))   # «en otro lado»
+    pose = az.pose_mesa(td, mano_c=mano, mano_l=(950, 750) if mira > 0 else (cel[0] + 6, cel[1] + 30),
+                        mirada=mirada, ceja=lerp(0.45, 0.9, mira), cabeza_d=(4 * mira, -8 * mira))
+    enc = 1.0 - 0.3 * baja
+
+    def entre(c):
+        if baja >= 1:
+            celular_en_mesa(c, cel, enc)
+
+    def en_mano(c):
+        if baja < 1:
+            az.celular(c, cel, math.radians(-8 * baja), enc, 130)
+
+    az.personaje_mesa(ctx, pose, hv, entre=entre, en_mano=en_mano)
+    noche(ctx, [(960, 660, 420, 0.8), cel + (190, 0.95), (1120, 360, 200, 0.5 + 0.25 * mira),
+                (1450, 380, 260, 0.6 * tramo(td, f[1], f[1] + 0.6))], oscuro=0.84)
+    # las dos páginas de ayuda, en el tablero
+    az.nota(ctx, 700 + hv, 1290, 275, dib_ayuda("APPLE"), tramo(td, f[1] + 0.9, f[1] + 1.3))
+    az.nota(ctx, 720 + hv, 1465, 315, dib_ayuda("GOOGLE"), tramo(td, f[1] + 1.7, f[1] + 2.1))
+    az.brillo(ctx, cel, enc * respira, 150)
+    az.luz_acento(ctx, pose, cel, enc * 0.9)
+    escribir(ctx, "NO AHORRA BATERÍA.", 515, 230, 100, td, f[0] + 0.5, dur=0.7, hervor=hv, color=HUESO_T)
+
+
+ESCENAS = {1: escena1, 2: escena2}
 
 # ------------------------------------------------------------ render
 def frame(n, t_local):
