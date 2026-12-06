@@ -694,7 +694,70 @@ def escena6(ctx, t, td, hv):
     ctx.restore()
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5, 6: escena6}
+# ------------------------------------------------------------ escena 7
+CORDON = (735, 470)                                       # punta del cordón de la lámpara
+
+
+def cordon(ctx, tiron, s):
+    """Cordón de la lámpara que cuelga desde arriba (fuera de cuadro)."""
+    punta = (CORDON[0], CORDON[1] + 34 * tiron)
+    linea_mano(ctx, [(CORDON[0] + 4, 120), punta], s, ancho=2.6, color=_hex("#2B2B2B"), temblor=0.4)
+    ft.forma(ctx, ft.elipse(punta[0], punta[1] + 10, 8, 12, n=12), s + 1, _hex("#C9A44C"), ancho=2)
+
+
+def escena7(ctx, t, td, hv):
+    """Cierre: lo deja boca arriba, apaga la lámpara; negro, el celular solo; título."""
+    f = [a for a, _, _ in frases_de(7)]
+
+    if t < f[2]:
+        pegar(ctx, capa("pared", hv))
+        az.nota(ctx, 900 + hv, 1060, 330, dib_bateria(3), 1.0)
+        en_cara, mesa = (1005, 640), (1120, 800)
+        baja = tramo(td, f[0] + 0.3, f[0] + 1.3)
+        cel = lerp_p(en_cara, mesa, 1 - (1 - baja) ** 2)
+        estira = tramo(td, f[1] + 0.4, f[1] + 1.0)          # alcanza el cordón
+        tira = tramo(td, f[1] + 1.1, f[1] + 1.25) * (1 - tramo(td, f[1] + 1.3, f[1] + 1.5))
+        suelta = tramo(td, f[1] + 1.6, f[1] + 2.1)
+        apagada = tramo(td, f[1] + 1.2, f[1] + 1.3)
+        mano = lerp_p((cel[0] - 12, cel[1] + 24), (985, 765), tramo(td, f[0] + 1.3, f[0] + 1.7))
+        mano = lerp_p(mano, (CORDON[0] + 6, CORDON[1] + 22 + 34 * tira), estira * (1 - suelta))
+        mirada = lerp_p((0.55, 0.15), (0.9, 0.5), baja)
+        mirada = lerp_p(mirada, (-0.6, -0.7), estira * (1 - suelta))
+        mirada = lerp_p(mirada, (0.9, 0.5), suelta)
+        pose = az.pose_mesa(td, mano_c=mano, mano_l=(950, 750) if baja >= 1 else (cel[0] + 6, cel[1] + 30),
+                            mirada=mirada, ceja=lerp(0.45, -0.2, suelta))
+
+        def entre(c):
+            if baja >= 1:
+                celular_en_mesa(c, cel, 1.0)
+
+        def en_mano(c):
+            if baja < 1:
+                az.celular(c, cel, 0, 1.0, 130)
+        cordon(ctx, tira, 1900 + hv)
+        az.personaje_mesa(ctx, pose, hv, entre=entre, en_mano=en_mano)
+        luz = 1 - apagada
+        noche(ctx, [(960, 660, 420, 0.8 * luz), cel + (lerp(190, 150, apagada), lerp(0.95, 0.55, apagada)),
+                    (1120, 360, 200, 0.5 * luz),
+                    (720, 420, 330, 0.55 * luz)], oscuro=lerp(0.84, 0.95, apagada))
+        respira = 1 + 0.08 * math.sin(2 * math.pi * t / 2.4)
+        az.brillo(ctx, cel, respira * (1 + 0.2 * apagada), 150 + 50 * apagada)
+        az.luz_acento(ctx, pose, cel, 0.9)
+        return
+
+    if t < f[3]:
+        # corte a negro: el celular solo, respirando despacio
+        k = tramo(t, f[2], f[3])
+        az.celular_solo(ctx, td, hv, (W / 2, 600), lerp(4.0, 4.5, k), 1.0)
+        escribir(ctx, "DÉJALAS.", W / 2, 190, 140, td, f[2] + 1.0, dur=0.6, hervor=hv, color=HUESO_T)
+        return
+
+    # título final, sostenido hasta el corte
+    az.celular_solo(ctx, td, hv, (W / 2, 420), 2.6, 1.0)
+    escribir(ctx, "CERRAR APPS.", W / 2, 820, 180, td, f[3] + 0.2, dur=0.8, hervor=hv, color=HUESO_T)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5, 6: escena6, 7: escena7}
 
 # ------------------------------------------------------------ render
 def frame(n, t_local):
