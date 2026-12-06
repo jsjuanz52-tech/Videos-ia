@@ -1,0 +1,170 @@
+[
+  {
+    "inicio": 0.5,
+    "fin": 2.736,
+    "texto": "Pierdes tiempo cada noche cerrando apps.",
+    "parte": 0
+  },
+  {
+    "inicio": 3.186,
+    "fin": 5.703,
+    "texto": "Apple explica por qué tu batería ni lo nota.",
+    "parte": 0
+  },
+  {
+    "inicio": 6.603,
+    "fin": 9.614,
+    "texto": "Cerrar las apps no le ahorra batería a tu celular.",
+    "parte": 1
+  },
+  {
+    "inicio": 10.064,
+    "fin": 13.636,
+    "texto": "Lo dicen Apple y Google en sus propias páginas de ayuda.",
+    "parte": 1
+  },
+  {
+    "inicio": 14.086,
+    "fin": 15.711,
+    "texto": "Lo que gasta está en otro lado.",
+    "parte": 1
+  },
+  {
+    "inicio": 16.611,
+    "fin": 19.14,
+    "texto": "Cuando sales de una app, no se queda corriendo.",
+    "parte": 2
+  },
+  {
+    "inicio": 19.59,
+    "fin": 21.458,
+    "texto": "Se queda quieta, en pausa.",
+    "parte": 2
+  },
+  {
+    "inicio": 21.908,
+    "fin": 28.933,
+    "texto": "Apple lo dice así: las apps que usaste hace poco solo gastan cuando están activas o cuando hacen una tarea de fondo.",
+    "parte": 2
+  },
+  {
+    "inicio": 29.383,
+    "fin": 30.756,
+    "texto": "Como la música que suena.",
+    "parte": 2
+  },
+  {
+    "inicio": 31.206,
+    "fin": 32.487,
+    "texto": "O el mapa que te guía.",
+    "parte": 2
+  },
+  {
+    "inicio": 32.937,
+    "fin": 34.867,
+    "texto": "Las demás esperan sin gastar.",
+    "parte": 2
+  },
+  {
+    "inicio": 35.767,
+    "fin": 39.629,
+    "texto": "Apple también dice cuándo cerrar una: solo si no responde.",
+    "parte": 3
+  },
+  {
+    "inicio": 40.079,
+    "fin": 43.078,
+    "texto": "Si se quedó congelada, la cierras y la vuelves a abrir.",
+    "parte": 3
+  },
+  {
+    "inicio": 43.528,
+    "fin": 44.546,
+    "texto": "Para eso sirve.",
+    "parte": 3
+  },
+  {
+    "inicio": 45.446,
+    "fin": 48.101,
+    "texto": "Si la batería se te va rápido, no adivines.",
+    "parte": 4
+  },
+  {
+    "inicio": 48.551,
+    "fin": 51.321,
+    "texto": "En el iPhone, entra a Ajustes, Batería.",
+    "parte": 4
+  },
+  {
+    "inicio": 51.771,
+    "fin": 55.4,
+    "texto": "En un Pixel, Ajustes, Batería, Uso de batería.",
+    "parte": 4
+  },
+  {
+    "inicio": 55.85,
+    "fin": 58.139,
+    "texto": "Ahí ves qué app gasta de verdad.",
+    "parte": 4
+  },
+  {
+    "inicio": 59.039,
+    "fin": 60.88,
+    "texto": "Google lo explica para Android.",
+    "parte": 5
+  },
+  {
+    "inicio": 61.33,
+    "fin": 64.117,
+    "texto": "A esa app le limitas el uso en segundo plano.",
+    "parte": 5
+  },
+  {
+    "inicio": 64.567,
+    "fin": 67.706,
+    "texto": "Si sigue gastando, la detienes, o la desinstalas.",
+    "parte": 5
+  },
+  {
+    "inicio": 68.156,
+    "fin": 70.395,
+    "texto": "Una sola app, no todas.",
+    "parte": 5
+  },
+  {
+    "inicio": 70.845,
+    "fin": 75.386,
+    "texto": "Y deja encendida la batería adaptable: aprende cómo usas el celular.",
+    "parte": 5
+  },
+  {
+    "inicio": 75.836,
+    "fin": 79.38,
+    "texto": "Si tu celular es de otra marca, busca la guía de la tuya.",
+    "parte": 5
+  },
+  {
+    "inicio": 80.28,
+    "fin": 82.391,
+    "texto": "Cerrar todo se siente como hacer algo.",
+    "parte": 6
+  },
+  {
+    "inicio": 82.841,
+    "fin": 84.805,
+    "texto": "Pero tu celular ya sabe esperar.",
+    "parte": 6
+  },
+  {
+    "inicio": 85.255,
+    "fin": 87.456,
+    "texto": "A veces, lo mejor es dejarlo en paz.",
+    "parte": 6
+  },
+  {
+    "inicio": 87.906,
+    "fin": 90.773,
+    "texto": "Mándaselo a quien cierra las apps antes de dormir.",
+    "parte": 6
+  }
+]

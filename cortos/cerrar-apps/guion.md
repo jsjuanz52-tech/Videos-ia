@@ -10,7 +10,7 @@ Escenario: el taller de siempre (`animacion/fondo_taller.py`). Escena 1 de noche
 
 ## 1. Gancho (0:00–0:12)
 
-**V.O.:** Antes de dormir, cierras todas las apps. Una por una. Y tu batería dura lo mismo. Apple explica por qué.
+**V.O.:** Pierdes tiempo cada noche cerrando apps. Apple explica por qué tu batería ni lo nota.
 
 - **Se ve:** de noche, en el taller. El personaje sostiene el celular y desliza hacia arriba, una tras otra, tarjetitas de apps que salen volando de la pantalla (líneas de velocidad). Al lado, una pila de batería dibujada a mano se queda en el mismo nivel.
 - **Texto a mano:** `UNA POR UNA.`
@@ -66,12 +66,12 @@ Escenario: el taller de siempre (`animacion/fondo_taller.py`). Escena 1 de noche
 
 ---
 
-**Duración:** 237 palabras de voz · 1:35 a 150 palabras por minuto. Con la voz de George (EL ARROZ. salió a ~150 ppm con pausas) y los 3 s del cierre, unos 1:45–1:55.
+**Duración:** 232 palabras de voz · 1:33 a 150 palabras por minuto. Con la voz de George (EL ARROZ. salió a ~150 ppm con pausas) y los 3 s del cierre, unos 1:45–1:55.
 
 ## Ganchos probados (hookscore, versión en inglés porque el evaluador solo entiende inglés)
 
-1. **60/100, funcional:** «Antes de dormir, cierras todas las apps. Una por una. Y tu batería dura lo mismo. Apple explica por qué.» ← el que va en el guion.
-2. **59/100, funcional, «afirmación imposible»:** «Pierdes tiempo cada noche cerrando apps. Apple explica por qué tu batería ni lo nota.»
+1. **60/100, funcional:** «Antes de dormir, cierras todas las apps. Una por una. Y tu batería dura lo mismo. Apple explica por qué.»
+2. **59/100, funcional, «afirmación imposible»:** «Pierdes tiempo cada noche cerrando apps. Apple explica por qué tu batería ni lo nota.» ← el que va en el guion (elegido por el canal).
 
 Punto débil de los dos: especificidad (no hay un número con fuente que poner).
 
