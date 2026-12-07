@@ -279,16 +279,17 @@ def cinco(ctx, x, y, tam, ancho):
     """Un 5 trazado a mano con la barra de arriba recta: el de Gochi Hand se confunde con una S."""
     ctx.save()
     ctx.new_path()
-    ctx.set_line_width(tam * 0.085)
+    ctx.set_line_width(tam * 0.075)
     ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
-    w = ancho * 0.8
-    x0 = x + ancho * 0.12
-    ctx.move_to(x0 + w * 0.92, y - tam * 0.66)
-    ctx.line_to(x0 + w * 0.18, y - tam * 0.66)
-    ctx.line_to(x0 + w * 0.10, y - tam * 0.38)
-    ctx.curve_to(x0 + w * 0.45, y - tam * 0.48, x0 + w * 1.02, y - tam * 0.42, x0 + w * 0.98, y - tam * 0.2)
-    ctx.curve_to(x0 + w * 0.95, y + tam * 0.02, x0 + w * 0.3, y + tam * 0.04, x0 + w * 0.02, y - tam * 0.08)
+    w = ancho * 0.72
+    x0 = x + ancho * 0.14
+    a = tam * 0.6                      # alto de las mayúsculas de Gochi Hand
+    ctx.move_to(x0 + w * 0.92, y - a)
+    ctx.line_to(x0 + w * 0.18, y - a)
+    ctx.line_to(x0 + w * 0.10, y - a * 0.56)
+    ctx.curve_to(x0 + w * 0.45, y - a * 0.72, x0 + w * 1.02, y - a * 0.64, x0 + w * 0.98, y - a * 0.3)
+    ctx.curve_to(x0 + w * 0.95, y + a * 0.03, x0 + w * 0.3, y + a * 0.06, x0 + w * 0.02, y - a * 0.12)
     ctx.stroke()
     ctx.restore()
 

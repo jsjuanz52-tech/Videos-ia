@@ -1314,6 +1314,168 @@ def escena5(c, t, td, hv):
 ESCENAS[5] = escena5
 
 
+# ------------------------------------------------------------ escena 6 · MITO 5
+PARLANTE = (900, 655)
+CLAVE = "MANGO-SILLA-AZUL-NUBE-7"      # ejemplo de frase larga (23 caracteres)
+
+
+def garabato_nombre(c, x, y, largo, s, alfa=1.0):
+    """Nombre de red ilegible (raya a mano), para no sumar palabras en pantalla."""
+    pts = [(x + i * 12, y + 6 * math.sin(i * 1.7 + s)) for i in range(int(largo / 12))]
+    linea_mano(c, pts, s, ancho=6, color=TINTA, alfa=alfa, temblor=1.0)
+
+
+def candado(c, p, s, esc=1.0, color=None):
+    color = color or TURQUESA
+    c.save()
+    c.translate(*p)
+    c.scale(esc, esc)
+    linea_mano(c, ft.elipse(0, -18, 20, 24, math.pi, 2 * math.pi, n=14), s, ancho=8, color=color, temblor=0.4)
+    for x in (-20, 20):
+        linea_mano(c, [(x, -18), (x, -4)], s + 1 + (x > 0), ancho=8, color=color, temblor=0.4)
+    forma(c, rect_pts(-30, -6, 60, 46), s + 3, color, ancho=3)
+    c.arc(0, 12, 6, 0, 2 * math.pi)
+    c.set_source_rgb(*TINTA)
+    c.fill()
+    c.restore()
+
+
+def pantalla_lista(td, t_esconde):
+    """Lista de redes: la nuestra arriba (turquesa); al esconderla, desaparece y las otras suben."""
+    def fn(c, caja):
+        x, y, w, h = caja
+        c.set_source_rgb(*_hex("#F3EEE2"))
+        c.rectangle(x, y, w, h)
+        c.fill()
+        k = tramo(td, t_esconde, t_esconde + 0.5)
+        filas = [(True, 230), (False, 300), (False, 190), (False, 260)]
+        for i, (nuestra, largo) in enumerate(filas):
+            yy = y + 140 + i * 150 - (150 * suave(k) if not nuestra else 0)
+            alfa = 1 - k if nuestra else 1.0
+            if alfa <= 0:
+                continue
+            c.save()
+            c.push_group()
+            icono_wifi(c, (x + 80, yy + 20), 500 + i, TURQUESA if nuestra else _hex("#8C97A3"), 1.3,
+                       nivel=3 if nuestra else 2)
+            garabato_nombre(c, x + 150, yy, largo, 510 + i)
+            ft.trazo(c, [(x + 30, yy + 70), (x + w - 30, yy + 70)], 530 + i, color=_hex("#C9BFAE"), ancho=2)
+            c.pop_group_to_source()
+            c.paint_with_alpha(alfa)
+            c.restore()
+    return fn
+
+
+def parlante(c, s, problema=0.0, td=0.0):
+    x, y = PARLANTE
+    forma(c, rect_pts(x - 28, y - 50, 56, 96), s, _hex("#4A4E54"))
+    forma(c, ft.elipse(x, y + 8, 16, 16, n=14), s + 1, _hex("#2F3236"), ancho=2)
+    forma(c, ft.elipse(x, y - 28, 8, 8, n=10), s + 2, _hex("#2F3236"), ancho=2)
+
+
+def escena6(c, t, td, hv):
+    """Mito 5: si escondes el nombre de tu red, nadie puede entrar."""
+    f = [a for a, _, _ in frases_de(6)]
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.4)
+    esconde = f[0] + 1.6
+    a_sala = f[0] + 2.8
+    problemas = f[2] + 4.3
+    protege = f[3] - 0.2
+    x_p = 1440
+
+    if td < a_sala:
+        # en la lista de redes, la suya desaparece
+        c.set_source_rgb(*COL["pared"])
+        c.paint()
+        celular_cerca(c, (960, 600), 1200 + hv, pantalla_lista(td, esconde))
+        contador(c, "MITO 5", td, 0.2)
+
+    elif td < protege:
+        # en la sala: tranquilo… pero la señal sigue saliendo y sus propios aparatos ya no se conectan
+        sala(c, hv)
+        mueble_tv(c, 500 + hv, 1.0)
+        k_prob = tramo(td, problemas, problemas + 0.4)
+        if k_prob > 0:                                  # el televisor busca la red y no la encuentra
+            girando(c, (730, 565), td, 48, alfa=k_prob)
+        parlante(c, 520 + hv)
+        r = R_ESTANTE
+        ondas(c, r, td, 1000, n=5, alfa=0.85, velocidad=0.4, ancho=6, s=20)
+        brillo_router(c, r, 1.2 * respira, 140)
+        router(c, r, 900 + hv, 1.0)
+        tranquilo = td < f[1] + 0.2
+        mano = (1390, 600)
+        ceja = -0.8 if tranquilo else (0.4 if k_prob <= 0 else 1.0)
+        mirada = (0.5, 0.6) if tranquilo else ((0.6, -0.4) if k_prob <= 0 else (0.9, 0.1))
+        pose = pose_pie(td, x_p, mano_c=mano, mano_l=(1400, 610), mirada=mirada, ceja=ceja)
+        personaje(c, pose, extra=lambda cc: celular_gris(cc, (2 * x_p - mano[0] + 10, mano[1] - 30), 0.2, 300),
+                  espejo_x=x_p)
+        luz_turquesa(c, pose, r, 0.6, espejo_x=x_p)
+        az.nota(c, 1000 + hv, 1560, 150, dib_ayuda("NSA"), tramo(td, f[2], f[2] + 0.4))
+        pregunta(c, (730, 400), 1100 + hv, tramo(td, problemas + 0.2, problemas + 0.5))
+        pregunta(c, (PARLANTE[0] + 40, PARLANTE[1] - 110), 1110 + hv, tramo(td, problemas + 0.8, problemas + 1.1))
+        contador(c, "MITO 5", td, 0.2)
+
+    else:
+        # lo que sí protege: una contraseña larga y WPA3
+        c.set_source_rgb(*COL["pared"])
+        c.paint()
+        r = (330, 760)
+        ondas(c, r, td, 520, n=4, alfa=0.8, velocidad=0.4, ancho=6, s=20)
+        brillo_router(c, r, 1.2 * respira, 160)
+        router(c, r, 900 + hv, 1.6)
+        k_red = tramo(td, protege + 0.2, protege + 0.6)
+        if k_red > 0:
+            c.save()
+            c.push_group()
+            icono_wifi(c, (300, 520), 1200 + hv, TURQUESA, 3.2)
+            candado(c, (420, 470), 1210 + hv, 1.5 * lerp(0.6, 1, suave(k_red)))
+            c.pop_group_to_source()
+            c.paint_with_alpha(k_red)
+            c.restore()
+        escribir(c, "CONTRASEÑA LARGA.", 1180, 230, 100, td, f[3] + 0.8, dur=0.6, hervor=hv)
+        # el campo de la contraseña: la frase crece letra a letra
+        caja = (620, 430, 1200, 150)
+        forma(c, rect_pts(*caja), 1300 + hv, _hex("#FBF6E6"), ancho=3)
+        t_clave = f[3] + 2.0
+        n = int(len(CLAVE) * tramo(td, t_clave, t_clave + 2.6))
+        tam = 92
+        c.save()
+        c.select_font_face(az.FUENTE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        c.set_font_size(tam)
+        av = [c.text_extents(ch).x_advance for ch in CLAVE]
+        c.restore()
+        x0 = caja[0] + 40
+        if n > 0:
+            texto_izq(c, CLAVE[:n], x0, caja[1] + 108, tam)
+        # regla: una rayita por carácter y la marca de 20
+        wpa = f[3] + 6.0
+        xx = x0
+        for i in range(n):
+            alto = 26 if i == 19 else 12
+            ft.trazo(c, [(xx + av[i] / 2, 600), (xx + av[i] / 2, 600 + alto)], 1320 + i, ancho=2.4)
+            if i == 19 and td < wpa:
+                texto(c, "20", xx + av[i] / 2, 680, 56, color=TINTA)
+            xx += av[i]
+        # WPA3 activado (el interruptor es del router: va en el acento)
+        k_w = tramo(td, wpa, wpa + 0.3)
+        if k_w > 0:
+            c.save()
+            c.push_group()
+            forma(c, rect_pts(820, 720, 360, 120), 1400 + hv, _hex("#FBF6E6"), ancho=3)
+            texto_izq(c, "WPA3", 850, 805, 72)
+            enc = tramo(td, wpa + 0.4, wpa + 0.7)
+            forma(c, rect_pts(1060, 750, 96, 56), 1410 + hv, tuple(lerp(a, b, enc) for a, b in zip(_hex("#C9BFAE"), TURQUESA)), ancho=2.6)
+            forma(c, ft.elipse(lerp(1088, 1128, suave(enc)), 778, 22, 22, n=14), 1411 + hv, _hex("#FBF6E6"),
+                  ancho=2.4)
+            c.pop_group_to_source()
+            c.paint_with_alpha(k_w)
+            c.restore()
+        contador(c, "MITO 5", td, 0.2)
+
+
+ESCENAS[6] = escena6
+
+
 # ------------------------------------------------------------ render
 
 
