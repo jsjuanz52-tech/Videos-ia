@@ -673,6 +673,16 @@ def celular_cerca(c, centro, s, contenido, w=520, h=900):
         forma(c, ft.elipse(bx - 40 * lado, y + h - 300, 26, 58, rot=0.35 * lado, n=16), s + 5 + lado, piel)
 
 
+def texto_izq(c, cadena, x, y, tam):
+    """Texto a mano alineado a la izquierda (usa az.texto, con el 5 dibujado a mano)."""
+    c.save()
+    c.select_font_face(az.FUENTE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    c.set_font_size(tam)
+    ancho = sum(c.text_extents(ch).x_advance for ch in cadena.upper())
+    c.restore()
+    texto(c, cadena, x + ancho / 2, y, tam, color=TINTA)
+
+
 def girando(c, centro, td, r=60, color=None, alfa=1.0):
     """Círculo de carga que gira y no termina (en hueso, no en el acento)."""
     color = color or HUESO_T
@@ -689,11 +699,11 @@ def girando(c, centro, td, r=60, color=None, alfa=1.0):
     c.restore()
 
 
-def icono_wifi(c, p, s, color, esc=1.0, alfa=1.0):
+def icono_wifi(c, p, s, color, esc=1.0, alfa=1.0, nivel=3):
     for i in range(3):
         r = (14 + i * 14) * esc
         linea_mano(c, ft.elipse(p[0], p[1], r, r, -math.pi * 0.78, -math.pi * 0.22, n=12), s + i,
-                   ancho=5 * esc, color=color, alfa=alfa, temblor=0.4)
+                   ancho=5 * esc, color=color if i < nivel else _hex("#C9BFAE"), alfa=alfa, temblor=0.4)
     c.arc(p[0], p[1], 5 * esc, 0, 2 * math.pi)
     c.set_source_rgba(*color, alfa)
     c.fill()
@@ -774,13 +784,7 @@ def pantalla_redes(td, t_toque):
                 c.rectangle(x + 16, yy - 70, w - 32, 130)
                 c.fill()
             icono_wifi(c, (x + 90, yy + 20), 400 + i, TURQUESA if elegida else _hex("#8C97A3"), 1.3)
-            c.save()
-            c.select_font_face(az.FUENTE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-            c.set_font_size(72)
-            c.set_source_rgb(*TINTA)
-            c.move_to(x + 170, yy + 20)
-            c.show_text(etq)
-            c.restore()
+            texto_izq(c, etq, x + 170, yy + 20, 72)
             if elegida:
                 k = tramo(td, t_toque, t_toque + 0.3)
                 linea_mano(c, [(x + w - 110, yy - 4), (x + w - 90, yy + 16), (x + w - 90 + 34 * k, yy - 30 * k)],
@@ -930,6 +934,160 @@ def escena3(c, t, td, hv):
 
 
 ESCENAS[3] = escena3
+
+
+# ------------------------------------------------------------ escena 4 · MITO 3
+R_PLANO = (1110, 600)     # el router, al centro de la casa en el plano
+
+
+def cuerda(c, x0, y, x_fin, onda, amp, fase, s, ancho=7, desvanece=None, alfa=1.0):
+    """Banda de wifi vista de lado: una onda seno turquesa que avanza hacia la derecha."""
+    pts = []
+    x = x0
+    while x <= x_fin:
+        pts.append((x, y + amp * math.sin(2 * math.pi * (x - x0) / onda - fase)))
+        x += 6
+    if len(pts) < 2:
+        return
+    if desvanece is None:
+        linea_mano(c, pts, s, ancho=ancho, color=TURQUESA, alfa=alfa, temblor=0.5)
+        return
+    a, b = desvanece                                   # se apaga entre a y b
+    for i in range(0, len(pts) - 1, 4):
+        tramo_pts = pts[i:i + 5]
+        k = 1 - min(1.0, max(0.0, (tramo_pts[0][0] - a) / (b - a)))
+        if k > 0.02:
+            linea_mano(c, tramo_pts, s + i, ancho=ancho, color=TURQUESA, alfa=alfa * k, temblor=0.5)
+
+
+def globo_wifi(c, p, s, etiqueta, nivel, activa, k=1.0):
+    """Globito junto a la persona: qué red está usando y cuánta señal tiene."""
+    if k <= 0:
+        return
+    c.save()
+    c.push_group()
+    forma(c, rect_pts(p[0] - 90, p[1] - 56, 180, 112), s, _hex("#FBF6E6"), ancho=3)
+    forma(c, [(p[0] - 30, p[1] + 54), (p[0] - 54, p[1] + 90), (p[0] - 6, p[1] + 54)], s + 1, _hex("#FBF6E6"),
+          ancho=3)
+    icono_wifi(c, (p[0] - 34, p[1] + 26), s + 2, TURQUESA if activa else _hex("#8C97A3"), 1.25, nivel=nivel)
+    texto_izq(c, etiqueta, p[0] + 10, p[1] + 22, 52)
+    c.pop_group_to_source()
+    c.paint_with_alpha(k)
+    c.restore()
+
+
+def pantalla_dos_redes(td, toques, niveles):
+    """Lista de redes con nivel de señal; `toques` = [(t, banda)], la última tocada queda elegida."""
+    def fn(c, caja):
+        x, y, w, h = caja
+        c.set_source_rgb(*_hex("#F3EEE2"))
+        c.rectangle(x, y, w, h)
+        c.fill()
+        elegida, t_el = None, None
+        for t0, b in toques:
+            if td >= t0:
+                elegida, t_el = b, t0
+        for i, etq in enumerate(("2,4", "5")):
+            yy = y + 200 + i * 170
+            if elegida == i:
+                c.set_source_rgba(*TURQUESA, 0.18)
+                c.rectangle(x + 16, yy - 70, w - 32, 130)
+                c.fill()
+            icono_wifi(c, (x + 90, yy + 20), 400 + i, TURQUESA if elegida == i else _hex("#8C97A3"), 1.3,
+                       nivel=niveles[i])
+            texto_izq(c, etq, x + 170, yy + 20, 72)
+            if elegida == i:
+                k = tramo(td, t_el, t_el + 0.3)
+                linea_mano(c, [(x + w - 110, yy - 4), (x + w - 90, yy + 16), (x + w - 90 + 34 * k, yy - 30 * k)],
+                           420, ancho=7, color=TURQUESA)
+            ft.trazo(c, [(x + 30, yy + 80), (x + w - 30, yy + 80)], 430 + i, color=_hex("#C9BFAE"), ancho=2)
+    return fn
+
+
+def escena4(c, t, td, hv):
+    """Mito 3: la red de 5 siempre es mejor."""
+    f = [a for a, _, _ in frases_de(4)]
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.4)
+    r = R_PLANO
+    cerca_p = (980, 760)                                  # en la sala, cerca del router
+    camino = [cerca_p, (1200, 700), (1300, 525), (1420, 510), (1560, 520)]   # hasta el cuarto del fondo
+    lado = f[2] - 0.2
+    plano_otra_vez = f[4] - 0.2
+    redes = f[6] - 0.2
+
+    def bandas_plano():
+        ondas(c, r, td, 940, n=4, alfa=0.85, velocidad=0.28, ancho=7, s=20)            # 2,4: llega lejos
+        ondas(c, r, td, 330, n=7, alfa=1.0, velocidad=0.9, ancho=5.5, s=40)              # 5: rápida, corta
+        brillo_router(c, r, respira, 120)
+        router_arriba(c, r, 70 + hv)
+
+    if td < lado:
+        # en el plano: las dos redes salen del mismo router; ¿cuál es mejor?
+        plano(c, hv)
+        bandas_plano()
+        cabeza_arriba(c, cerca_p, 300 + hv, ojo=(0.6, -0.6))
+        forma(c, rect_pts(cerca_p[0] + 30, cerca_p[1] - 70, 26, 44), 310 + hv, _hex("#8C97A3"), ancho=2.4)
+        pregunta(c, (cerca_p[0] - 70, cerca_p[1] - 100), 320 + hv, tramo(td, f[1], f[1] + 0.3))
+        contador(c, "MITO 3", td, 0.2)
+
+    elif td < plano_otra_vez:
+        # de lado: 2,4 es una onda larga y lenta que llega lejos; 5 es apretada, rápida y se apaga antes
+        c.set_source_rgb(*COL["pared"])
+        c.paint()
+        rl = (240, 570)
+        k24 = tramo(td, f[2] + 0.6, f[2] + 2.4)
+        k5 = tramo(td, f[3] + 0.2, f[3] + 1.4)
+        if k24 > 0:
+            cuerda(c, rl[0] + 60, 430, lerp(rl[0] + 60, 1800, k24), 300, 70, td * 2.2, 20 + hv, ancho=8)
+            escribir(c, "2,4", 300, 330, 100, td, f[2] + 0.6, dur=0.4, hervor=hv)
+        if k5 > 0:
+            cuerda(c, rl[0] + 60, 720, lerp(rl[0] + 60, 1150, k5), 70, 34, td * 9.0, 40 + hv, ancho=6,
+                   desvanece=(850, 1150))
+            escribir(c, "5", 300, 860, 100, td, f[3] + 0.2, dur=0.3, hervor=hv)
+        brillo_router(c, rl, 1.2 * respira, 160)
+        router(c, rl, 900 + hv, 1.6, ang=math.pi / 2 * 0)
+        az.nota(c, 1000 + hv, 1560, 120, dib_ayuda("INTEL"), tramo(td, f[2], f[2] + 0.4))
+        contador(c, "MITO 3", td, 0.2)
+
+    elif td < redes:
+        # camina con el celular desde la sala hasta el cuarto del fondo: la de 5 se queda, la de 2,4 llega
+        plano(c, hv)
+        bandas_plano()
+        k = suave(tramo(td, f[5] + 0.2, f[5] + 2.8))
+        tramos = len(camino) - 1
+        i = min(tramos - 1, int(k * tramos))
+        p = lerp_p(camino[i], camino[i + 1], k * tramos - i)
+        lejos = k > 0.55
+        cabeza_arriba(c, p, 300 + hv, ojo=(0.8, -0.4))
+        forma(c, rect_pts(p[0] + 30, p[1] - 70, 26, 44), 310 + hv, _hex("#8C97A3"), ancho=2.4)
+        g = (p[0] + 90, p[1] - 140)
+        if not lejos:
+            globo_wifi(c, g, 330 + hv, "5", 3, True, tramo(td, f[4] + 0.2, f[4] + 0.5))
+        else:
+            k_cambio = tramo(td, f[5] + 2.9, f[5] + 3.2)
+            if k_cambio < 1:
+                globo_wifi(c, g, 330 + hv, "5", 1, False, 1 - k_cambio)
+            globo_wifi(c, g, 340 + hv, "2,4", 3, True, k_cambio)
+        escribir(c, "CERCA, 5.", 1000, 120, 84, td, f[4] + 0.6, dur=0.5, hervor=hv)
+        escribir(c, "LEJOS, 2,4.", 1520, 120, 84, td, f[5] + 3.0, dur=0.6, hervor=hv)
+        contador(c, "MITO 3", td, 0.2)
+
+    else:
+        # en ese cuarto, prueba las dos
+        c.set_source_rgb(*COL["pared"])
+        c.paint()
+        forma(c, rect_pts(-20, 820, 760, 280), 1100 + hv, _hex("#B7C6D6"))          # la cama del cuarto
+        forma(c, rect_pts(40, 760, 260, 90), 1101 + hv, _hex("#F3EEE2"))
+        t1, t2 = redes + 1.2, redes + 2.9
+        celular_cerca(c, (960, 600), 1200 + hv, pantalla_dos_redes(td, [(t1, 1), (t2, 0)], (3, 1)))
+        dedo_toca(c, (1080, 600 + 160 + 30), 1400 + hv,
+                  tramo(td, t1 - 0.6, t1) - tramo(td, t1 + 0.3, t1 + 0.7))
+        dedo_toca(c, (1080, 600 - 10 + 30), 1410 + hv,
+                  tramo(td, t2 - 0.6, t2) - tramo(td, t2 + 0.4, t2 + 0.9))
+        contador(c, "MITO 3", td, 0.2)
+
+
+ESCENAS[4] = escena4
 
 
 # ------------------------------------------------------------ render

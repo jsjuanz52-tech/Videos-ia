@@ -275,6 +275,24 @@ def lineas_velocidad(ctx, desde, hacia, s, n=4, largo=90):
                    alfa=0.75)
 
 
+def cinco(ctx, x, y, tam, ancho):
+    """Un 5 trazado a mano con la barra de arriba recta: el de Gochi Hand se confunde con una S."""
+    ctx.save()
+    ctx.new_path()
+    ctx.set_line_width(tam * 0.085)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    w = ancho * 0.8
+    x0 = x + ancho * 0.12
+    ctx.move_to(x0 + w * 0.92, y - tam * 0.66)
+    ctx.line_to(x0 + w * 0.18, y - tam * 0.66)
+    ctx.line_to(x0 + w * 0.10, y - tam * 0.38)
+    ctx.curve_to(x0 + w * 0.45, y - tam * 0.48, x0 + w * 1.02, y - tam * 0.42, x0 + w * 0.98, y - tam * 0.2)
+    ctx.curve_to(x0 + w * 0.95, y + tam * 0.02, x0 + w * 0.3, y + tam * 0.04, x0 + w * 0.02, y - tam * 0.08)
+    ctx.stroke()
+    ctx.restore()
+
+
 def texto(ctx, cadena, x, y, tam, visibles=None, hervor=0, color=None):
     """Gochi Hand en mayúsculas, centrado en x, color tinta (legible en la pared)."""
     cadena = cadena.upper()
@@ -292,7 +310,10 @@ def texto(ctx, cadena, x, y, tam, visibles=None, hervor=0, color=None):
         ctx.translate(x + av[i] / 2, y + rnd.uniform(-2.5, 2.5))
         ctx.rotate(math.radians(rnd.uniform(-3, 3)))
         ctx.move_to(-av[i] / 2, 0)
-        ctx.show_text(ch)
+        if ch == "5":
+            cinco(ctx, -av[i] / 2, 0, tam, av[i])
+        else:
+            ctx.show_text(ch)
         ctx.restore()
         x += av[i]
     ctx.restore()
