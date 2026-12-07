@@ -1476,6 +1476,113 @@ def escena6(c, t, td, hv):
 ESCENAS[6] = escena6
 
 
+# ------------------------------------------------------------ escena 7 · cierre
+def noche_sala(c, focos, oscuro=0.62):
+    """Capa de noche: azul oscuro encima, con charcos de luz (DEST_OUT) donde hay focos."""
+    c.save()
+    c.push_group()
+    c.set_source_rgba(*_hex("#141A2B"), oscuro)
+    c.paint()
+    c.set_operator(cairo.OPERATOR_DEST_OUT)
+    for centro, radio, k in focos:
+        g = cairo.RadialGradient(*centro, 0, *centro, radio)
+        g.add_color_stop_rgba(0, 0, 0, 0, 0.75 * k)
+        g.add_color_stop_rgba(1, 0, 0, 0, 0)
+        c.set_source(g)
+        c.paint()
+    c.pop_group_to_source()
+    c.paint()
+    c.restore()
+
+
+def icono_subir(c, p, s, alfa):
+    linea_mano(c, [(p[0], p[1] + 40), (p[0], p[1] - 40)], s, ancho=7, color=HUESO_T, alfa=alfa)
+    linea_mano(c, [(p[0] - 26, p[1] - 14), (p[0], p[1] - 42), (p[0] + 26, p[1] - 14)], s + 1, ancho=7,
+               color=HUESO_T, alfa=alfa)
+
+
+def icono_reiniciar(c, p, s, alfa):
+    linea_mano(c, ft.elipse(p[0], p[1], 36, 36, -0.4, 4.6, n=22), s, ancho=7, color=HUESO_T, alfa=alfa)
+    a = 4.6
+    q = (p[0] + 36 * math.cos(a), p[1] + 36 * math.sin(a))
+    linea_mano(c, [(q[0] - 20, q[1] - 10), q, (q[0] - 6, q[1] + 22)], s + 1, ancho=7, color=HUESO_T, alfa=alfa)
+
+
+def icono_candado_hueso(c, p, s, alfa):
+    c.save()
+    c.push_group()
+    linea_mano(c, ft.elipse(p[0], p[1] - 14, 20, 24, math.pi, 2 * math.pi, n=14), s, ancho=7, color=HUESO_T)
+    for x in (-20, 20):
+        linea_mano(c, [(p[0] + x, p[1] - 14), (p[0] + x, p[1])], s + 1 + (x > 0), ancho=7, color=HUESO_T)
+    linea_mano(c, rect_pts(p[0] - 30, p[1], 60, 44) + [(p[0] - 30, p[1])], s + 3, ancho=7, color=HUESO_T)
+    c.pop_group_to_source()
+    c.paint_with_alpha(alfa)
+    c.restore()
+
+
+def escena7(c, t, td, hv):
+    """Cierre: de noche, el router respira en su estante; luego solo él y el título."""
+    f = [a for a, _, _ in frases_de(7)]
+    respira = 1 + 0.18 * math.sin(2 * math.pi * t / 3.6)           # más despacio que en el resto
+    mueble_t = f[2] - 0.25
+    negro = f[2] + 2.15
+    titulo = negro + 0.3
+
+    if td < mueble_t:
+        sala(c, hv)
+        mueble_tv(c, 500 + hv, 1.0)
+        r = R_ESTANTE
+        noche_sala(c, [(r, 480, 0.55), ((300, 390), 280, 0.25)], oscuro=0.8)
+        ondas(c, r, td, 1100, n=5, alfa=0.75, velocidad=0.25, ancho=6, s=20)
+        brillo_router(c, r, 1.3 * respira, 170)
+        router(c, r, 900 + hv, 1.0)
+        # buen lugar, buena contraseña, reinicio de vez en cuando
+        for i, (fn, p, t0) in enumerate(((icono_subir, (700, 300), f[1] + 0.5),
+                                         (icono_candado_hueso, (960, 200), f[1] + 1.8),
+                                         (icono_reiniciar, (1220, 300), f[1] + 3.4))):
+            k = tramo(td, t0, t0 + 0.3)
+            if k > 0:
+                fn(c, p, 2000 + 10 * i + hv, k)
+
+    elif td < negro:
+        # «a quien tiene el router escondido en el mueble»: un hilo de luz sale por la rendija
+        sala(c, hv)
+        r = (600, 820)
+        c.save()
+        c.rectangle(484, 714, 232, 152)
+        c.clip()
+        ondas(c, r, td, 220, n=3, alfa=0.6, velocidad=0.4, ancho=4, s=20)
+        c.restore()
+        mueble_tv(c, 500 + hv, 1.0)
+        noche_sala(c, [((620, 790), 200, 0.35)], oscuro=0.82)
+        g = cairo.LinearGradient(714, 0, 730, 0)
+        g.add_color_stop_rgba(0, *TURQUESA, 0.0)
+        g.add_color_stop_rgba(0.5, *TURQUESA, 0.55 * respira)
+        g.add_color_stop_rgba(1, *TURQUESA, 0.0)
+        c.set_source(g)
+        c.rectangle(706, 716, 32, 150)
+        c.fill()
+        brillo_router(c, (722, 790), 0.5 * respira, 90)
+
+    else:
+        # negro: el router solo, con su brillo tranquilo, y el título
+        c.set_source_rgb(0, 0, 0)
+        c.paint()
+        r = (960, 470)
+        k = tramo(td, negro, negro + 0.4)
+        brillo_router(c, r, 1.4 * respira * k, 220)
+        c.save()
+        c.push_group()
+        router(c, r, 900 + hv, 2.0)
+        c.pop_group_to_source()
+        c.paint_with_alpha(k)
+        c.restore()
+        escribir(c, "EL ROUTER.", 960, 830, 180, td, titulo, dur=0.6, hervor=hv, color=HUESO_T)
+
+
+ESCENAS[7] = escena7
+
+
 # ------------------------------------------------------------ render
 
 
