@@ -1,0 +1,230 @@
+[
+  {
+    "inicio": 0.5,
+    "fin": 4.07,
+    "texto": "Antes de pagar un plan más rápido, mira dónde está tu router.",
+    "parte": 0
+  },
+  {
+    "inicio": 4.52,
+    "fin": 8.264,
+    "texto": "Si está en una esquina, media señal se va para donde el vecino.",
+    "parte": 0
+  },
+  {
+    "inicio": 8.714,
+    "fin": 12.558,
+    "texto": "Cinco mitos del router, y lo que dicen quienes los fabrican.",
+    "parte": 0
+  },
+  {
+    "inicio": 13.458,
+    "fin": 15.827,
+    "texto": "Da igual dónde pongas el router.",
+    "parte": 1
+  },
+  {
+    "inicio": 16.277,
+    "fin": 16.642,
+    "texto": "No.",
+    "parte": 1
+  },
+  {
+    "inicio": 17.092,
+    "fin": 20.488,
+    "texto": "El wifi sale para todos lados, como la luz de un bombillo.",
+    "parte": 1
+  },
+  {
+    "inicio": 20.938,
+    "fin": 27.61,
+    "texto": "Si lo escondes en un mueble, detrás del televisor o en el piso, la señal se gasta antes de salir.",
+    "parte": 1
+  },
+  {
+    "inicio": 28.06,
+    "fin": 33.93,
+    "texto": "TP-Link, que fabrica routers, lo resume así: en el centro de la casa, alto y a la vista.",
+    "parte": 1
+  },
+  {
+    "inicio": 34.38,
+    "fin": 39.173,
+    "texto": "Y lejos del metal y del agua: una nevera o una pecera le hacen sombra.",
+    "parte": 1
+  },
+  {
+    "inicio": 39.623,
+    "fin": 42.545,
+    "texto": "Antes de comprar otro router, cámbialo de lugar.",
+    "parte": 1
+  },
+  {
+    "inicio": 43.445,
+    "fin": 45.848,
+    "texto": "El microondas no tiene nada que ver con el wifi.",
+    "parte": 2
+  },
+  {
+    "inicio": 46.298,
+    "fin": 46.98,
+    "texto": "Sí tiene.",
+    "parte": 2
+  },
+  {
+    "inicio": 47.43,
+    "fin": 52.012,
+    "texto": "El wifi usa dos bandas: 2,4 y 5 gigahercios.",
+    "parte": 2
+  },
+  {
+    "inicio": 52.462,
+    "fin": 55.843,
+    "texto": "Y el microondas mete ruido justo en la de 2,4.",
+    "parte": 2
+  },
+  {
+    "inicio": 56.293,
+    "fin": 59.903,
+    "texto": "Por eso, mientras calientas el almuerzo, el video se puede trabar.",
+    "parte": 2
+  },
+  {
+    "inicio": 60.353,
+    "fin": 66.888,
+    "texto": "Apple lo pone en su lista de cosas que interfieren, junto a los teléfonos inalámbricos y las luces fluorescentes.",
+    "parte": 2
+  },
+  {
+    "inicio": 67.338,
+    "fin": 69.882,
+    "texto": "Qué hacer: no pongas el router en la cocina.",
+    "parte": 2
+  },
+  {
+    "inicio": 70.332,
+    "fin": 73.479,
+    "texto": "Y si tu celular puede, conéctalo a la red de 5.",
+    "parte": 2
+  },
+  {
+    "inicio": 74.379,
+    "fin": 76.326,
+    "texto": "La red de 5 siempre es mejor.",
+    "parte": 3
+  },
+  {
+    "inicio": 76.776,
+    "fin": 78.293,
+    "texto": "Depende de dónde estés.",
+    "parte": 3
+  },
+  {
+    "inicio": 78.743,
+    "fin": 84.031,
+    "texto": "Intel lo explica: 2,4 llega más lejos, pero va más lento.",
+    "parte": 3
+  },
+  {
+    "inicio": 84.481,
+    "fin": 87.435,
+    "texto": "5 va mucho más rápido, pero llega menos lejos.",
+    "parte": 3
+  },
+  {
+    "inicio": 87.885,
+    "fin": 89.951,
+    "texto": "Cerca del router, usa la de 5.",
+    "parte": 3
+  },
+  {
+    "inicio": 90.401,
+    "fin": 93.999,
+    "texto": "En el cuarto del fondo, a veces 2,4 aguanta mejor.",
+    "parte": 3
+  },
+  {
+    "inicio": 94.449,
+    "fin": 98.747,
+    "texto": "Si tu router muestra dos redes, prueba las dos en ese cuarto.",
+    "parte": 3
+  },
+  {
+    "inicio": 99.647,
+    "fin": 101.76,
+    "texto": "Reiniciar el router no sirve para nada.",
+    "parte": 4
+  },
+  {
+    "inicio": 102.21,
+    "fin": 102.918,
+    "texto": "Tampoco.",
+    "parte": 4
+  },
+  {
+    "inicio": 103.368,
+    "fin": 108.575,
+    "texto": "Apple explica que muchos routers, al prender, buscan el canal con menos interferencia.",
+    "parte": 4
+  },
+  {
+    "inicio": 109.025,
+    "fin": 115.636,
+    "texto": "Y la NSA, la agencia de seguridad de Estados Unidos, recomienda reiniciarlo una vez a la semana.",
+    "parte": 4
+  },
+  {
+    "inicio": 116.086,
+    "fin": 121.404,
+    "texto": "Algunos programas maliciosos viven solo en la memoria del router, y al apagarlo se borran.",
+    "parte": 4
+  },
+  {
+    "inicio": 121.854,
+    "fin": 125.384,
+    "texto": "Desconéctalo, espera un momento y vuelve a conectarlo.",
+    "parte": 4
+  },
+  {
+    "inicio": 126.284,
+    "fin": 130.044,
+    "texto": "Si escondes el nombre de tu red, nadie puede entrar.",
+    "parte": 5
+  },
+  {
+    "inicio": 130.494,
+    "fin": 131.562,
+    "texto": "No.",
+    "parte": 5
+  },
+  {
+    "inicio": 132.012,
+    "fin": 139.357,
+    "texto": "La NSA lo dice directo: esconder el nombre no agrega seguridad, y puede dar problemas para conectarse.",
+    "parte": 5
+  },
+  {
+    "inicio": 139.807,
+    "fin": 149.677,
+    "texto": "Lo que sí protege: una contraseña larga, de veinte caracteres o más, y la seguridad WPA3 o WPA2 activada en el router.",
+    "parte": 5
+  },
+  {
+    "inicio": 150.577,
+    "fin": 152.444,
+    "texto": "El router no necesita trucos.",
+    "parte": 6
+  },
+  {
+    "inicio": 152.894,
+    "fin": 158.699,
+    "texto": "Necesita un buen lugar, una buena contraseña y un reinicio de vez en cuando.",
+    "parte": 6
+  },
+  {
+    "inicio": 159.149,
+    "fin": 162.181,
+    "texto": "Mándaselo a quien tiene el router escondido en el mueble.",
+    "parte": 6
+  }
+]
