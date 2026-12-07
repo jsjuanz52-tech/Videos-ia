@@ -167,7 +167,7 @@ def brillo_router(c, centro, k, radio=110):
 
 
 def ondas(c, centro, t, radio_max=600, n=4, alfa=0.85, velocidad=0.5, ancho=5, a0=0.0, a1=2 * math.pi,
-          s=0, apretadas=1.0, clip=None):
+          s=0, apretadas=1.0, clip=None, temblor=0.6):
     """Ondas de wifi: arcos turquesa que salen del router y se desvanecen."""
     c.save()
     if clip:
@@ -179,7 +179,7 @@ def ondas(c, centro, t, radio_max=600, n=4, alfa=0.85, velocidad=0.5, ancho=5, a
         if a <= 0.01:
             continue
         pts = ft.elipse(centro[0], centro[1], r, r, a0, a1, n=48)
-        linea_mano(c, pts, s + i + dibujo(t) % 3, ancho=ancho, color=TURQUESA, alfa=a, temblor=0.6)
+        linea_mano(c, pts, s + i + dibujo(t) % 3, ancho=ancho, color=TURQUESA, alfa=a, temblor=temblor)
     c.restore()
 
 
@@ -561,6 +561,375 @@ def escena2(c, t, td, hv):
 
 
 ESCENAS[2] = escena2
+
+
+# ------------------------------------------------------------ cocina
+MICRO = (1150, 470, 290, 170)     # x, y, ancho, alto del microondas sobre el mesón
+R_COCINA = (1010, 612)            # router al lado del microondas (mal lugar)
+MESON_Y = 640
+
+
+def fondo_cocina(c, s):
+    c.set_source_rgb(*COL["pared"])
+    c.paint()
+    g = cairo.RadialGradient(900, 200, 60, 900, 300, 1300)
+    g.add_color_stop_rgba(0, 1, 0.97, 0.88, 0.30)
+    g.add_color_stop_rgba(1, *COL["pared_sombra"], 0.55)
+    c.set_source(g)
+    c.rectangle(0, 0, W, PISO_Y)
+    c.fill()
+    # piso de baldosas
+    forma(c, rect_pts(-10, PISO_Y, W + 20, H - PISO_Y + 10), s, COL["baldosa"])
+    for i in range(1, 4):
+        ft.trazo(c, [(-10, PISO_Y + i * 55), (W + 10, PISO_Y + i * 55)], s + 1 + i, color=COL["pared_sombra"],
+                 ancho=2)
+    for i in range(12):
+        x = -40 + i * 180
+        ft.trazo(c, [(x, PISO_Y), (x - 60, H)], s + 10 + i, color=COL["pared_sombra"], ancho=2)
+    # puerta hacia la sala (izquierda): se ve un pedazo del sofá
+    forma(c, rect_pts(110, 250, 280, 630), s + 30, _hex("#D9BF93"))
+    forma(c, rect_pts(110, 700, 200, 120), s + 31, COL["sofa"])
+    forma(c, rect_pts(110, 650, 220, 70), s + 32, COL["sofa2"])
+    forma(c, rect_pts(90, 236, 320, 28), s + 33, COL["mueble"])
+    for x in (90, 384):
+        forma(c, rect_pts(x, 250, 26, 630), s + 34 + (x > 200), COL["mueble"])
+    # baldosas detrás del mesón
+    forma(c, rect_pts(700, 430, 1220, MESON_Y - 430), s + 40, COL["baldosa"], ancho=2.4)
+    for i in range(1, 4):
+        ft.trazo(c, [(700, 430 + i * 52), (1920, 430 + i * 52)], s + 41 + i, color=COL["pared_sombra"], ancho=1.8)
+    for i in range(16):
+        ft.trazo(c, [(700 + i * 80, 430), (700 + i * 80, MESON_Y)], s + 50 + i, color=COL["pared_sombra"],
+                 ancho=1.8)
+    # gabinetes altos (derecha)
+    for i in range(3):
+        forma(c, rect_pts(1100 + i * 200, 190, 196, 200), s + 70 + i, COL["mueble"])
+        ft.trazo(c, [(1100 + i * 200 + 170, 330), (1100 + i * 200 + 170, 360)], s + 74 + i, ancho=5)
+    # mesón con puertas
+    forma(c, rect_pts(680, MESON_Y, 1260, 34), s + 80, COL["meson"])
+    forma(c, rect_pts(700, MESON_Y + 34, 1240, PISO_Y - MESON_Y - 34), s + 81, COL["mueble"])
+    for i in range(5):
+        x = 700 + i * 248
+        ft.trazo(c, [(x, MESON_Y + 34), (x, PISO_Y)], s + 82 + i, ancho=3)
+        ft.trazo(c, [(x + 30, MESON_Y + 70), (x + 70, MESON_Y + 70)], s + 88 + i, ancho=5)
+    # nevera (derecha, metal)
+    forma(c, rect_pts(1600, 250, 300, 630), s + 100, COL["nevera"])
+    ft.trazo(c, [(1600, 470), (1900, 470)], s + 101, ancho=3)
+    for y in ((330, 420), (520, 640)):
+        ft.trazo(c, [(1630, y[0]), (1630, y[1])], s + 102 + y[0] % 7, ancho=6)
+
+
+def cocina(c, hv):
+    pegar(c, capa("cocina", hv, fondo_cocina))
+
+
+def microondas(c, s, td, prendido, plato=0.0):
+    x, y, w, h = MICRO
+    forma(c, rect_pts(x, y, w, h), s, COL["micro"])
+    vid = _hex("#F2D98C") if prendido else _hex("#3B3F44")
+    forma(c, rect_pts(x + 18, y + 20, w - 100, h - 40), s + 1, vid, ancho=2.6)
+    if prendido:                                   # el plato gira con una taza encima
+        cx, cy = x + 18 + (w - 100) / 2, y + h - 40
+        ft.trazo(c, ft.elipse(cx, cy, 70, 10, n=20), s + 2, ancho=2.4)
+        dx = 50 * math.sin(plato)
+        forma(c, rect_pts(cx + dx - 22, cy - 50, 44, 46), s + 3, ft.C["naranja"], ancho=2.4)
+    for i in range(3):
+        forma(c, ft.elipse(x + w - 42, y + 40 + i * 36, 12, 12, n=12), s + 5 + i, _hex("#9AA0A6"), ancho=2)
+    forma(c, rect_pts(x + 10, y + h, 30, 8), s + 9, COL["muro"], ancho=2)
+    forma(c, rect_pts(x + w - 40, y + h, 30, 8), s + 10, COL["muro"], ancho=2)
+
+
+def ruido(c, origen, td, k, s, alcance=650, dispersion=1.0, hacia=-1, n=10):
+    """Garabatos de ruido en tinta (nunca en el acento): zigzags que salen del microondas."""
+    if k <= 0:
+        return
+    for i in range(n):
+        rnd = random.Random(s * 13 + i)
+        fase = (td * 0.55 + i / n) % 1.0
+        x0 = origen[0] + hacia * alcance * fase
+        y0 = origen[1] + rnd.uniform(-160, 160) * dispersion * (0.4 + fase)
+        pts = []
+        for j in range(7):
+            pts.append((x0 + hacia * j * 16, y0 + (18 if (j + dibujo(td)) % 2 else -18) * rnd.uniform(0.6, 1.2)))
+        linea_mano(c, pts, s + i + dibujo(td) % 3, ancho=3.2, color=TINTA, alfa=k * 0.85 * (1 - fase) ** 0.8,
+                   temblor=2.0)
+
+
+def celular_cerca(c, centro, s, contenido, w=520, h=900):
+    """Celular grande en primer plano, con la mano que lo sostiene desde abajo."""
+    x, y = centro[0] - w / 2, centro[1] - h / 2
+    forma(c, rect_pts(x, y, w, h), s, ft.C["negro"], ancho=4)
+    c.save()
+    c.rectangle(x + 22, y + 40, w - 44, h - 80)
+    c.clip()
+    contenido(c, (x + 22, y + 40, w - 44, h - 80))
+    c.restore()
+    ft.trazo(c, rect_pts(x + 22, y + 40, w - 44, h - 80) + [(x + 22, y + 40)], s + 1, ancho=2.4)
+    # manos (del color del personaje) que lo sostienen desde abajo, con el pulgar encima del borde
+    piel = _hex("#EDE6D6")
+    for lado in (-1, 1):
+        bx = x if lado < 0 else x + w
+        forma(c, [(bx - 90 * lado * -1 - 10, H + 30), (bx + 70 * lado, y + h - 230), (bx - 20 * lado, y + h - 280),
+                  (bx - 70 * lado, y + h - 170), (bx - 80 * lado, H + 30)], s + 2 + lado, piel)
+        forma(c, ft.elipse(bx - 40 * lado, y + h - 300, 26, 58, rot=0.35 * lado, n=16), s + 5 + lado, piel)
+
+
+def girando(c, centro, td, r=60, color=None, alfa=1.0):
+    """Círculo de carga que gira y no termina (en hueso, no en el acento)."""
+    color = color or HUESO_T
+    a0 = td * 2 * math.pi * 1.1
+    c.save()
+    c.set_line_width(12)
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_source_rgba(*color, 0.25 * alfa)
+    c.arc(*centro, r, 0, 2 * math.pi)
+    c.stroke()
+    c.set_source_rgba(*color, alfa)
+    c.arc(*centro, r, a0, a0 + 1.6 + 0.6 * math.sin(td * 3))
+    c.stroke()
+    c.restore()
+
+
+def icono_wifi(c, p, s, color, esc=1.0, alfa=1.0):
+    for i in range(3):
+        r = (14 + i * 14) * esc
+        linea_mano(c, ft.elipse(p[0], p[1], r, r, -math.pi * 0.78, -math.pi * 0.22, n=12), s + i,
+                   ancho=5 * esc, color=color, alfa=alfa, temblor=0.4)
+    c.arc(p[0], p[1], 5 * esc, 0, 2 * math.pi)
+    c.set_source_rgba(*color, alfa)
+    c.fill()
+
+
+def icono_telefono(c, p, s):
+    forma(c, rect_pts(p[0] - 34, p[1] - 10, 68, 70), s, _hex("#D8D9DB"))
+    forma(c, [(p[0] - 44, p[1] - 6), (p[0] - 44, p[1] - 34), (p[0] + 44, p[1] - 34), (p[0] + 44, p[1] - 6)],
+          s + 1, ft.C["negro"], cerrada=True)
+    ft.trazo(c, [(p[0] + 26, p[1] - 34), (p[0] + 26, p[1] - 80)], s + 2, ancho=4)
+    for i in range(3):
+        for j in range(3):
+            c.arc(p[0] - 18 + j * 18, p[1] + 10 + i * 16, 4, 0, 2 * math.pi)
+            c.set_source_rgb(*TINTA)
+            c.fill()
+
+
+def icono_tubo(c, p, s):
+    forma(c, rect_pts(p[0] - 90, p[1] - 14, 180, 28), s, _hex("#F4F1E4"))
+    for dx in (-100, 90):
+        forma(c, rect_pts(p[0] + dx, p[1] - 18, 10, 36), s + 1 + (dx > 0), ft.C["metal"], ancho=2)
+
+
+def icono_micro(c, p, s):
+    forma(c, rect_pts(p[0] - 80, p[1] - 45, 160, 90), s, COL["micro"])
+    forma(c, rect_pts(p[0] - 66, p[1] - 32, 96, 64), s + 1, _hex("#3B3F44"), ancho=2.2)
+    for i in range(2):
+        forma(c, ft.elipse(p[0] + 54, p[1] - 14 + i * 26, 7, 7, n=10), s + 2 + i, _hex("#9AA0A6"), ancho=1.6)
+
+
+def pantalla_video(td, trabado):
+    """Contenido del celular: un video sencillo (cerro y sol) que avanza o se traba."""
+    def fn(c, caja):
+        x, y, w, h = caja
+        c.set_source_rgb(*_hex("#3E4A56"))
+        c.rectangle(x, y, w, h)
+        c.fill()
+        cx, cy = x + w / 2, y + h * 0.45
+        tv = 0.0 if trabado else td
+        c.set_source_rgb(*_hex("#7C8C9A"))
+        c.arc(cx - 80 + 30 * math.sin(tv), cy - 120, 50, 0, 2 * math.pi)
+        c.fill()
+        c.move_to(x, cy + 140)
+        c.line_to(cx - 60, cy - 20)
+        c.line_to(cx + 40, cy + 70)
+        c.line_to(cx + 140, cy - 10)
+        c.line_to(x + w, cy + 140)
+        c.close_path()
+        c.set_source_rgb(*_hex("#5E6E7C"))
+        c.fill()
+        # barra de progreso
+        c.set_source_rgba(*HUESO_T, 0.35)
+        c.rectangle(x + 30, y + h * 0.78, w - 60, 8)
+        c.fill()
+        c.set_source_rgba(*HUESO_T, 0.9)
+        c.rectangle(x + 30, y + h * 0.78, (w - 60) * 0.38, 8)
+        c.fill()
+        if trabado:
+            c.set_source_rgba(0, 0, 0, 0.35)
+            c.rectangle(x, y, w, h)
+            c.fill()
+            girando(c, (cx, cy), td, 56)
+    return fn
+
+
+def pantalla_redes(td, t_toque):
+    """Lista de redes: la de 2,4 y la de 5; el dedo toca la de 5."""
+    def fn(c, caja):
+        x, y, w, h = caja
+        c.set_source_rgb(*_hex("#F3EEE2"))
+        c.rectangle(x, y, w, h)
+        c.fill()
+        for i, (etq, banda) in enumerate((("2,4", 0), ("5", 1))):
+            yy = y + 200 + i * 170
+            elegida = banda == 1 and td >= t_toque
+            if elegida:
+                c.set_source_rgba(*TURQUESA, 0.18)
+                c.rectangle(x + 16, yy - 70, w - 32, 130)
+                c.fill()
+            icono_wifi(c, (x + 90, yy + 20), 400 + i, TURQUESA if elegida else _hex("#8C97A3"), 1.3)
+            c.save()
+            c.select_font_face(az.FUENTE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+            c.set_font_size(72)
+            c.set_source_rgb(*TINTA)
+            c.move_to(x + 170, yy + 20)
+            c.show_text(etq)
+            c.restore()
+            if elegida:
+                k = tramo(td, t_toque, t_toque + 0.3)
+                linea_mano(c, [(x + w - 110, yy - 4), (x + w - 90, yy + 16), (x + w - 90 + 34 * k, yy - 30 * k)],
+                           420, ancho=7, color=TURQUESA)
+            ft.trazo(c, [(x + 30, yy + 80), (x + w - 30, yy + 80)], 430 + i, color=_hex("#C9BFAE"), ancho=2)
+    return fn
+
+
+def dedo_toca(c, punta, s, k):
+    """Dedo que entra desde la derecha y toca (k: 0 fuera, 1 tocando)."""
+    if k <= 0:
+        return
+    base = (punta[0] + 420, punta[1] + 380)
+    p = lerp_p(base, punta, suave(k))
+    piel = _hex("#EDE6D6")
+    ang = math.atan2(base[1] - punta[1], base[0] - punta[0])
+    nx, ny = -math.sin(ang) * 34, math.cos(ang) * 34
+    forma(c, [(p[0] + nx, p[1] + ny), (p[0] + nx + 600 * math.cos(ang), p[1] + ny + 600 * math.sin(ang)),
+              (p[0] - nx + 600 * math.cos(ang), p[1] - ny + 600 * math.sin(ang)), (p[0] - nx, p[1] - ny)],
+          s, piel)
+    forma(c, ft.elipse(p[0], p[1], 36, 36, n=16), s + 1, piel)
+
+
+# ------------------------------------------------------------ escena 3 · MITO 2
+def escena3(c, t, td, hv):
+    """Mito 2: el microondas no tiene nada que ver con el wifi."""
+    f = [a for a, _, _ in frases_de(3)]
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.4)
+    prende = f[1] - 0.1                       # «Sí tiene.»: arranca el microondas
+    corte_bandas = f[2] - 0.2
+    fin_bandas = f[4] - 0.2
+    cerca = f[4] + 1.6
+    lista = f[5] - 0.2
+    sale = f[6] - 0.2
+    redes = f[7] - 0.2
+
+    def escena_cocina(ruido_k, persona=True, prendido=True, r=R_COCINA, mano=None, x_p=560, paso=None,
+                      mirada=(0.5, 0.6), ceja=0.6, llevando=False, espejo=False):
+        cocina(c, hv)
+        microondas(c, 600 + hv, td, prendido, td * 2.4)
+        ondas(c, r, td, 760, n=5, alfa=0.85, velocidad=0.45, ancho=6, s=20, temblor=0.6 + 7 * ruido_k)
+        ruido(c, (MICRO[0] - 10, MICRO[1] + 80), td, ruido_k, 700 + hv)
+        brillo_router(c, r, respira, 110)
+        router(c, r, 900 + hv, 0.8)
+        if persona:
+            hombro_x = x_p + 4
+            mano_c = mano or (hombro_x + 70, 560)
+            pose = pose_pie(td, x_p, mano_c=mano_c, mano_l=(mano_c[0] - 12, mano_c[1] + 8), mirada=mirada,
+                            ceja=ceja, paso=paso)
+            extra = None if llevando else (lambda cc: celular_gris(cc, (mano_c[0] + 6, mano_c[1] - 30), -0.2,
+                                                                     300))
+            personaje(c, pose, extra=extra, espejo_x=x_p if espejo else None)
+            luz_turquesa(c, pose, r, 0.6, espejo_x=x_p if espejo else None)
+
+    if td < corte_bandas:
+        # la cocina: ve un video mientras el microondas calienta el almuerzo
+        prendido = td >= prende
+        escena_cocina(tramo(td, prende + 0.3, prende + 1.0), prendido=prendido,
+                      ceja=0.8 if prendido else 0.0, mirada=(0.5, 0.6))
+        contador(c, "MITO 2", td, 0.2)
+
+    elif td < fin_bandas:
+        # dos bandas: 2,4 (ancha, lenta) y 5 (apretada, rápida); el ruido entra en la de 2,4
+        c.set_source_rgb(*COL["pared"])
+        c.paint()
+        r = (960, 760)
+        k_ruido = tramo(td, f[3] + 0.3, f[3] + 1.2)
+        ondas(c, r, td, 820, n=4, alfa=0.9, velocidad=0.3, ancho=8, s=20, a0=math.pi * 1.02, a1=math.pi * 1.48,
+              temblor=0.6 + 8 * k_ruido)
+        ondas(c, r, td, 420, n=8, alfa=0.9, velocidad=0.75, ancho=6, s=40, a0=math.pi * 1.52, a1=math.pi * 1.98)
+        brillo_router(c, r, 1.3 * respira, 170)
+        router(c, r, 900 + hv, 2.2)
+        escribir(c, "2,4", 470, 420, 120, td, f[2] + 1.4, dur=0.4, hervor=hv)
+        escribir(c, "5", 1460, 420, 120, td, f[2] + 2.6, dur=0.3, hervor=hv)
+        if k_ruido > 0:
+            c.save()
+            c.translate(lerp(-200, 0, suave(k_ruido)), 0)
+            icono_micro(c, (210, 860), 950 + hv)
+            c.restore()
+            ruido(c, (300, 820), td, k_ruido, 960 + hv, alcance=520, dispersion=1.3, hacia=1)
+        contador(c, "MITO 2", td, 0.2)
+
+    elif td < cerca:
+        # vuelve la cocina: el microondas mete ruido, la señal se enreda
+        escena_cocina(1.0, ceja=1.0, mirada=(0.5, 0.7))
+        contador(c, "MITO 2", td, 0.2)
+
+    elif td < lista:
+        # el celular de cerca: el video se traba mientras sigue el ruido
+        cocina(c, hv)
+        c.set_source_rgba(*COL["pared_sombra"], 0.5)
+        c.paint()
+        celular_cerca(c, (960, 600), 1200 + hv, pantalla_video(td, td >= cerca + 0.5))
+        ruido(c, (1900, 520), td, 1.0, 1300 + hv, alcance=900, dispersion=1.6)
+        contador(c, "MITO 2", td, 0.2)
+
+    elif td < sale:
+        # la lista de Apple: microondas, teléfonos inalámbricos y luces fluorescentes
+        c.set_source_rgb(*COL["pared"])
+        c.paint()
+        az.nota(c, 1000 + hv, 1580, 140, dib_ayuda("APPLE"), tramo(td, f[5], f[5] + 0.4))
+        forma(c, rect_pts(560, 200, 800, 760, math.radians(-1.5)), 1010 + hv, _hex("#FBF6E6"))
+        items = ((icono_micro, f[5] + 1.6), (icono_telefono, f[5] + 4.0), (icono_tubo, f[5] + 5.4))
+        for i, (fn, t0) in enumerate(items):
+            k = tramo(td, t0, t0 + 0.3)
+            if k <= 0:
+                continue
+            y = 350 + i * 220
+            c.save()
+            c.push_group()
+            fn(c, (800, y), 1020 + 10 * i + hv)
+            linea_mano(c, [(940, y), (1200, y)], 1050 + i + hv, ancho=3, color=TINTA, alfa=0.5)
+            ruido(c, (680, y), td, 0.8, 1060 + 10 * i + hv, alcance=120, dispersion=0.25, hacia=-1, n=4)
+            c.pop_group_to_source()
+            c.paint_with_alpha(k)
+            c.restore()
+        contador(c, "MITO 2", td, 0.2)
+
+    elif td < redes:
+        # no lo pongas en la cocina: termina el microondas, lo agarra y se lo lleva hacia la sala
+        agarra = tramo(td, sale + 0.2, sale + 0.7)
+        if td < sale + 0.8:
+            x_p = 920
+            mano = lerp_p((x_p + 74, 560), (R_COCINA[0] - 6, R_COCINA[1] + 6), suave(agarra))
+            r = R_COCINA
+            escena_cocina(0.0, prendido=False, r=r, mano=mano, x_p=x_p, mirada=(0.6, 0.5), ceja=-0.2,
+                          llevando=True)
+        else:
+            k = tramo(td, sale + 0.9, redes - 0.3)
+            x_p = lerp(920, 300, k)
+            mano = (x_p + 80, 560)
+            r = (2 * x_p - mano[0] - 10, mano[1] - 10)
+            escena_cocina(0.0, prendido=False, r=r, mano=mano, x_p=x_p, paso=(td * 6 if 0 < k < 1 else None),
+                          mirada=(0.7, 0.2), ceja=-0.4, llevando=True, espejo=True)
+        escribir(c, "LEJOS DEL MICROONDAS.", 1080, 140, 92, td, sale + 0.6, dur=0.7, hervor=hv)
+        contador(c, "MITO 2", td, 0.2)
+
+    else:
+        # si tu celular puede: la red de 5
+        c.set_source_rgb(*COL["pared"])
+        c.paint()
+        toque = redes + 1.4
+        celular_cerca(c, (960, 600), 1200 + hv, pantalla_redes(td, toque))
+        dedo_toca(c, (1080, 600 + 160 + 30), 1400 + hv,
+                  tramo(td, redes + 0.7, toque) - tramo(td, toque + 0.6, toque + 1.2))
+        contador(c, "MITO 2", td, 0.2)
+
+
+ESCENAS[3] = escena3
 
 
 # ------------------------------------------------------------ render
