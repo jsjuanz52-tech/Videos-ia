@@ -4,7 +4,7 @@
 
 ¿Dónde poner el router? 5 mitos del wifi y qué hacer
 
-(51 caracteres. «EL ROUTER.» queda como título en pantalla y en la miniatura; el título de YouTube lleva lo que la gente busca.)
+(52 caracteres. «EL ROUTER.» queda como título en pantalla y en la miniatura; el título de YouTube lleva lo que la gente busca.)
 
 ## Descripción
 
