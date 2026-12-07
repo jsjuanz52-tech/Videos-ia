@@ -1090,6 +1090,230 @@ def escena4(c, t, td, hv):
 ESCENAS[4] = escena4
 
 
+# ------------------------------------------------------------ escena 5 · MITO 4
+R_ESTANTE = (ESTANTE[0], ESTANTE[1] + 18)
+TOMA = (1120, 640)                      # tomacorriente en la pared, a la derecha del estante
+CAL = (560, 180, 210, 180)              # calendario pequeño en la pared de la sala
+
+
+def calendario(c, caja, s, marcas=0.0):
+    """Calendario a mano: 4 semanas; `marcas` (0–4) va tachando un día por semana."""
+    x, y, w, h = caja
+    forma(c, rect_pts(x, y, w, h), s, _hex("#FBF6E6"))
+    forma(c, rect_pts(x, y, w, h * 0.2), s + 1, ft.C["naranja"])
+    for i in range(2):
+        forma(c, ft.elipse(x + w * (0.3 + 0.4 * i), y, w * 0.025, w * 0.025, n=10), s + 2 + i, ft.C["negro"],
+              ancho=2)
+    cw, ch = w / 7, h * 0.8 / 4
+    for f_ in range(4):
+        for col in range(7):
+            cx, cy = x + (col + 0.5) * cw, y + h * 0.2 + (f_ + 0.5) * ch
+            c.arc(cx, cy, w * 0.008 + 1, 0, 2 * math.pi)
+            c.set_source_rgba(*TINTA, 0.35)
+            c.fill()
+        k = max(0.0, min(1.0, marcas - f_))
+        if k > 0:
+            cx, cy = x + 0.5 * cw, y + h * 0.2 + (f_ + 0.5) * ch
+            d = min(cw, ch) * 0.34
+            linea_mano(c, [(cx - d, cy - d), (cx - d + 2 * d * min(1, 2 * k), cy - d + 2 * d * min(1, 2 * k))],
+                       s + 10 + f_, ancho=max(2.5, w * 0.012), color=TINTA)
+            if k > 0.5:
+                k2 = (k - 0.5) * 2
+                linea_mano(c, [(cx + d, cy - d), (cx + d - 2 * d * k2, cy - d + 2 * d * k2)], s + 20 + f_,
+                           ancho=max(2.5, w * 0.012), color=TINTA)
+
+
+def toma(c, s):
+    forma(c, rect_pts(TOMA[0] - 22, TOMA[1] - 34, 44, 68), s, _hex("#F4F1E4"), ancho=2.6)
+    for dy in (-12, 12):
+        ft.trazo(c, [(TOMA[0] - 6, TOMA[1] + dy), (TOMA[0] + 6, TOMA[1] + dy)], s + 1 + (dy > 0), ancho=3)
+
+
+def cable_router(c, s, enchufe):
+    """Cable desde la parte de atrás del router hasta el enchufe (que está en la toma o en la mano)."""
+    a = (R_ESTANTE[0] + 60, R_ESTANTE[1] + 14)
+    pts = []
+    for i in range(13):
+        k = i / 12
+        x = lerp(a[0], enchufe[0], k)
+        y = lerp(a[1], enchufe[1], k) + 120 * math.sin(math.pi * k)
+        pts.append((x, y))
+    ft.trazo(c, pts, s, color=ft.C["negro"], ancho=4)
+    forma(c, rect_pts(enchufe[0] - 14, enchufe[1] - 12, 28, 24), s + 1, ft.C["negro"], ancho=2)
+
+
+def bicho(c, p, s, td, alfa=1.0, esc=1.0):
+    """Programa malicioso: un bichito de tinta (nunca en el acento)."""
+    if alfa <= 0:
+        return
+    c.save()
+    c.push_group()
+    c.translate(p[0] + 4 * math.sin(td * 7), p[1])
+    c.scale(esc, esc)
+    for lado in (-1, 1):
+        for i in range(3):
+            x = -22 + i * 22
+            ft.trazo(c, [(x, 0), (x + 6 * lado * 0, 30 * lado), (x + 12, 40 * lado + 6 * math.sin(td * 9 + i))],
+                     s + i + 3 * (lado > 0), color=TINTA, ancho=4)
+    forma(c, ft.elipse(0, 0, 44, 26, n=20), s + 10, TINTA, ancho=2)
+    forma(c, ft.elipse(50, 0, 18, 18, n=14), s + 11, TINTA, ancho=2)
+    for dy in (-1, 1):
+        ft.trazo(c, [(60, 8 * dy), (82, 26 * dy), (92, 24 * dy)], s + 12 + (dy > 0), color=TINTA, ancho=3)
+        c.arc(54, 7 * dy, 5, 0, 2 * math.pi)
+        c.set_source_rgb(*_hex("#FBF6E6"))
+        c.fill()
+    c.pop_group_to_source()
+    c.paint_with_alpha(alfa)
+    c.restore()
+
+
+def escena5(c, t, td, hv):
+    """Mito 4: reiniciar el router no sirve para nada."""
+    f = [a for a, _, _ in frases_de(5)]
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.4)
+    canal = f[2] - 0.2
+    semana = f[3] - 0.2
+    memoria = f[4] - 0.2
+    reinicio = f[5] - 0.2
+    x_p = 1250
+
+    def persona(mano=None, mirada=(0.6, -0.5), ceja=0.0):
+        mano_c = mano or None
+        pose = pose_pie(td, x_p, mano_c=mano_c, mirada=mirada, ceja=ceja)
+        personaje(c, pose, espejo_x=x_p)
+        return pose
+
+    def sala_router(luces=1.0, k_ondas=1.0, radio=900, enchufe=TOMA, marcas=4.0):
+        sala(c, hv)
+        mueble_tv(c, 500 + hv, 1.0)
+        calendario(c, CAL, 1500 + hv, marcas)
+        toma(c, 1520 + hv)
+        cable_router(c, 1530 + hv, enchufe)
+        if k_ondas > 0:
+            ondas(c, R_ESTANTE, td, radio, n=5, alfa=0.85 * k_ondas, velocidad=0.4, ancho=6, s=20)
+        brillo_router(c, R_ESTANTE, respira * luces, 140)
+        router(c, R_ESTANTE, 900 + hv, 1.0, luces=luces)
+
+    if td < canal:
+        # la sala: el router en su estante; ¿reiniciarlo sirve?
+        sala_router(marcas=0.0)
+        pose = persona(mirada=(0.6, -0.6), ceja=0.7 if td < f[1] else -0.4)
+        luz_turquesa(c, pose, R_ESTANTE, 0.6, espejo_x=x_p)
+        contador(c, "MITO 4", td, 0.2)
+
+    elif td < semana:
+        # al prender, el router busca el canal con menos interferencia
+        c.set_source_rgb(*COL["pared"])
+        c.paint()
+        r = (960, 900)
+        carriles = [560 + i * 200 for i in range(5)]
+        limpio = 3
+        pasos = int(max(0, (td - (f[2] + 1.2)) / 0.7))
+        actual = min(limpio, pasos)
+        for i, x in enumerate(carriles):
+            forma(c, rect_pts(x - 70, 220, 140, 460), 1600 + i + hv, _hex("#F1E6CE"), ancho=3)
+            if i != limpio:
+                for j in range(4):
+                    rnd = random.Random(i * 10 + j)
+                    y = 270 + j * 105 + rnd.uniform(-10, 10)
+                    pts = [(x - 50 + q * 14, y + (14 if (q + dibujo(td)) % 2 else -14)) for q in range(8)]
+                    linea_mano(c, pts, 1650 + i * 7 + j + dibujo(td) % 3, ancho=3, color=TINTA, alfa=0.8,
+                               temblor=1.5)
+        if td >= f[2] + 1.2:
+            x = carriles[actual]
+            fijo = pasos >= limpio
+            c.save()
+            if fijo:
+                c.set_source_rgba(*TURQUESA, 0.18)
+                c.rectangle(x - 70, 220, 140, 460)
+                c.fill()
+                pts = [(x + 34 * math.sin(2 * math.pi * (yy - 220) / 110 - td * 6), yy) for yy in range(230, 676, 6)]
+                linea_mano(c, pts, 1700 + hv, ancho=6, color=TURQUESA, temblor=0.4)
+            c.restore()
+            linea_mano(c, rect_pts(x - 80, 210, 160, 480) + [(x - 80, 210)], 1710 + hv, ancho=6, color=TURQUESA)
+            linea_mano(c, [(r[0], r[1] - 70), (x, 700)], 1720 + hv, ancho=4, color=TURQUESA, alfa=0.6)
+        brillo_router(c, r, 1.2 * respira, 160)
+        router(c, r, 900 + hv, 1.8)
+        az.nota(c, 1000 + hv, 1580, 160, dib_ayuda("APPLE"), tramo(td, f[2], f[2] + 0.4))
+        contador(c, "MITO 4", td, 0.2)
+
+    elif td < memoria:
+        # la NSA: una vez a la semana
+        c.set_source_rgb(*COL["pared"])
+        c.paint()
+        marcas = 4 * tramo(td, f[3] + 1.6, f[3] + 4.6)
+        calendario(c, (520, 260, 700, 600), 1800 + hv, marcas)
+        az.nota(c, 1000 + hv, 1450, 300, dib_ayuda("NSA"), tramo(td, f[3], f[3] + 0.4))
+        brillo_router(c, (1540, 760), respira, 120)
+        router(c, (1540, 760), 900 + hv, 1.2)
+        ondas(c, (1540, 760), td, 380, n=4, alfa=0.8, velocidad=0.4, ancho=5, s=20)
+        contador(c, "MITO 4", td, 0.2)
+        escribir(c, "CADA SEMANA.", 870, 200, 100, td, f[3] + 3.6, dur=0.6, hervor=hv)
+
+    elif td < reinicio:
+        # por dentro: el bichito vive en la memoria; al apagar, se borra
+        c.set_source_rgb(*COL["pared"])
+        c.paint()
+        apaga = f[4] + 3.6
+        luces = 1 - tramo(td, apaga, apaga + 0.25)
+        r = (640, 700)
+        if luces >= 1:
+            ondas(c, r, td, 520, n=4, alfa=0.8, velocidad=0.4, ancho=6, s=20)
+        brillo_router(c, r, 1.2 * respira * luces, 170)
+        router(c, r, 900 + hv, 2.4, luces=luces)
+        lupa = (1290, 480)
+        for dy in (-1, 1):
+            ft.trazo(c, [(r[0] + 150, r[1] - 20 + 30 * dy), (lupa[0] - 230 * 0.8, lupa[1] + 120 * dy)],
+                     1900 + (dy > 0) + hv, ancho=2.4, alfa=0.5)
+        forma(c, ft.elipse(*lupa, 250, 250, n=40), 1910 + hv, ft.C["verde_pcb"], ancho=5)
+        c.save()
+        c.arc(*lupa, 246, 0, 2 * math.pi)
+        c.clip()
+        for i in range(6):
+            ft.trazo(c, [(lupa[0] - 260, lupa[1] - 170 + i * 70), (lupa[0] + 260, lupa[1] - 170 + i * 70)],
+                     1920 + i + hv, color=ft.C["pista"], ancho=4, alfa=0.7)
+        forma(c, rect_pts(lupa[0] - 130, lupa[1] - 80, 260, 160), 1930 + hv, _hex("#B9BEC2"), ancho=3)
+        for i in range(7):
+            for dy in (-1, 1):
+                ft.trazo(c, [(lupa[0] - 110 + i * 36, lupa[1] + 80 * dy), (lupa[0] - 110 + i * 36, lupa[1] + 100 * dy)],
+                         1940 + i + 7 * (dy > 0) + hv, color=ft.C["metal"], ancho=5)
+        se_va = tramo(td, apaga + 0.2, apaga + 1.2)
+        bicho(c, (lupa[0] - 20, lupa[1] - 10 - 40 * se_va), 1960 + hv, td, 1 - se_va, 1.4 + 0.3 * se_va)
+        if 0 < se_va < 1:
+            for i in range(6):
+                a = i / 6 * 2 * math.pi
+                d = 60 + 90 * se_va
+                c.arc(lupa[0] - 20 + d * math.cos(a), lupa[1] - 10 + d * math.sin(a), 6 * (1 - se_va), 0,
+                      2 * math.pi)
+                c.set_source_rgba(*TINTA, 0.6 * (1 - se_va))
+                c.fill()
+        c.restore()
+        forma(c, ft.elipse(*lupa, 250, 250, n=40), 1911 + hv, None, ancho=6)
+        contador(c, "MITO 4", td, 0.2)
+
+    else:
+        # desconéctalo, espera un momento y vuelve a conectarlo
+        tira = reinicio + 0.7
+        vuelve = reinicio + 2.6
+        alcanza = tramo(td, reinicio + 0.1, tira - 0.1)
+        afuera = tramo(td, tira - 0.1, tira + 0.2) - tramo(td, vuelve - 0.3, vuelve)
+        enchufe = lerp_p(TOMA, (TOMA[0] + 80, TOMA[1] + 30), afuera)
+        luces = 0.0 if tira <= td < vuelve else (1.0 if td < tira else tramo(td, vuelve + 0.1, vuelve + 1.0))
+        k_ondas = 1.0 if td < tira else (0.0 if td < vuelve + 1.0 else 1.0)
+        radio = 900 if td < tira else lerp(150, 900, tramo(td, vuelve + 1.0, vuelve + 2.2))
+        sala_router(luces=luces, k_ondas=k_ondas, radio=radio, enchufe=enchufe)
+        suelta = tramo(td, vuelve + 0.1, vuelve + 0.6)
+        mano_pant = lerp_p(lerp_p((x_p - 30, 690), (enchufe[0] + 10, enchufe[1]), suave(alcanza)),
+                           (x_p - 30, 690), suelta)
+        pose = persona(mano=(2 * x_p - mano_pant[0], mano_pant[1]), mirada=(0.8, -0.2 if alcanza < 1 else 0.3),
+                       ceja=-0.3)
+        luz_turquesa(c, pose, R_ESTANTE, 0.6 * luces, espejo_x=x_p)
+        contador(c, "MITO 4", td, 0.2)
+
+
+ESCENAS[5] = escena5
+
+
 # ------------------------------------------------------------ render
 
 
