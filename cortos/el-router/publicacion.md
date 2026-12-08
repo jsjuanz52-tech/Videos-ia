@@ -58,3 +58,19 @@ donde poner el router, mejorar señal wifi, mitos del wifi, mitos del router, ro
 2. «2,4 o 5 GHz»: en la segunda línea, en el capítulo del mito 3 y en los tags («2.4 ghz o 5 ghz», como lo escribe la gente).
 3. «el microondas afecta el wifi»: en el capítulo del mito 2 y en los tags.
 4. «ocultar red wifi»: en el capítulo del mito 5 y en los tags.
+
+## Shorts
+
+Los arma `animacion/short_router.py` (`python3 short_router.py todos`). Archivos en `render/el-router_shortN_final.mp4`. Todos de menos de 60 s, para que un reclamo de Content ID por la música no los bloquee.
+
+Armados según la retención del Short de EL ARROZ: empiezan directo con el dato, sin frases que solo anuncian lo que viene, y sin título final largo. Subtítulos dibujados a mano (el 5 no parece una S) y partidos en pedazos de máximo 3 líneas, por encima de los botones de YouTube.
+
+| # | Título | Duración | De dónde sale |
+|---|---|---|---|
+| 1 | `¿Dónde poner el router? #shorts` | 34,9 s | gancho del video (media señal al vecino) + mito 1, sin «Cinco mitos…» ni «Da igual… No.» |
+| 2 | `¿El microondas daña el wifi? #shorts` | 30,9 s | mito 2 completo |
+| 3 | `¿Esconder tu red la protege? #shorts` | 24,3 s | mito 5 completo |
+
+- Video relacionado en cada Short: el video completo de EL ROUTER.
+- Orden sugerido: el video completo primero; luego un Short cada 2–3 días (1, 2, 3).
+- Descripción corta de cada Short: la frase de «Qué hacer» que le toca, la fuente de ese mito y `#wifi #router #zarptecno`.
