@@ -65,12 +65,109 @@ Los arma `animacion/short_router.py` (`python3 short_router.py todos`). Archivos
 
 Armados según la retención del Short de EL ARROZ: empiezan directo con el dato, sin frases que solo anuncian lo que viene, y sin título final largo. Subtítulos dibujados a mano (el 5 no parece una S) y partidos en pedazos de máximo 3 líneas, por encima de los botones de YouTube.
 
-| # | Título | Duración | De dónde sale |
-|---|---|---|---|
-| 1 | `¿Dónde poner el router? #shorts` | 34,9 s | gancho del video (media señal al vecino) + mito 1, sin «Cinco mitos…» ni «Da igual… No.» |
-| 2 | `¿El microondas daña el wifi? #shorts` | 30,9 s | mito 2 completo |
-| 3 | `¿Esconder tu red la protege? #shorts` | 24,3 s | mito 5 completo |
+Reglas para los tres (lo que falló en CERRAR APPS.):
+- Cada Short con su propio título, distinto del video largo y de los otros dos.
+- Descripción corta, sin capítulos (en un Short no sirven) y sin bloque de tags.
+- Los tags van en el campo **Etiquetas** de Studio, no en la descripción.
+- Video relacionado: el video completo de EL ROUTER. (OkXPFSUvaJw).
+- Un comentario fijado con una pregunta que se conteste en una palabra.
+- Uno por día, a las 12:00 a. m. de Colombia (la hora que funcionó con CERRAR APPS.).
 
-- Video relacionado en cada Short: el video completo de EL ROUTER.
-- Orden sugerido: el video completo primero; luego un Short cada 2–3 días (1, 2, 3).
-- Descripción corta de cada Short: la frase de «Qué hacer» que le toca, la fuente de ese mito y `#wifi #router #zarptecno`.
+### Short 1 · dónde ponerlo (34,9 s) · `el-router_short1_final.mp4`
+
+Subir: jueves 11 de diciembre, 12:00 a. m.
+
+Título (para el campo Título):
+```
+Router en el mueble: NO
+```
+
+Descripción:
+```
+Si tu router está en el mueble del televisor, detrás de la tele o en el piso, la señal se gasta antes de salir. Y en una esquina, media señal se va para donde el vecino.
+Antes de pagar un plan de internet más rápido, cámbialo de lugar: en el centro de la casa, alto y a la vista, lejos de la nevera y de la pecera.
+
+Fuente: TP-Link, dónde poner el router para tener la mejor señal: https://www.tp-link.com/us/blog/2480/where-to-place-your-wi-fi-router-for-the-best-signal/
+
+Los 5 mitos del router, en el video completo del canal.
+
+Música: sakuracloud, miffy cafe.
+
+#shorts #wifi #router
+```
+
+Etiquetas (para el campo Etiquetas):
+```
+donde poner el router, router en el mueble, mejorar señal wifi, wifi lento en casa, el wifi no llega al cuarto, ubicacion del router, zarp tecno
+```
+
+Comentario fijado:
+```
+¿Dónde tienes el router ahora mismo: en el mueble, en el piso o en un estante? Si lo cambias de lugar, cuéntame si mejoró.
+```
+
+### Short 2 · el microondas (30,9 s) · `el-router_short2_final.mp4`
+
+Subir: viernes 12 de diciembre, 12:00 a. m.
+
+Título:
+```
+El microondas SÍ afecta el wifi
+```
+
+Descripción:
+```
+¿Se te traba el video cuando alguien calienta el almuerzo? No es tu internet. El microondas mete ruido en la red de 2,4 GHz.
+Qué hacer: no pongas el router en la cocina. Y si tu celular puede, conéctalo a la red de 5 GHz.
+
+Fuente: Apple, problemas de wifi y Bluetooth por interferencia inalámbrica (microondas, teléfonos inalámbricos y luces fluorescentes): https://support.apple.com/en-us/102319
+
+Los 5 mitos del router, en el video completo del canal.
+
+Música: sakuracloud, miffy cafe.
+
+#shorts #wifi #microondas
+```
+
+Etiquetas:
+```
+microondas interfiere wifi, el microondas afecta el wifi, wifi se traba, 2.4 ghz o 5 ghz, red de 5 ghz, interferencia wifi, router en la cocina, zarp tecno
+```
+
+Comentario fijado:
+```
+¿En tu casa el wifi se pone lento cuando prenden el microondas? Sí o no.
+```
+
+### Short 3 · la red escondida (24,3 s) · `el-router_short3_final.mp4`
+
+Subir: sábado 13 de diciembre, 12:00 a. m.
+
+Título:
+```
+Esconder tu red wifi NO la protege
+```
+
+Descripción:
+```
+Esconder el nombre de tu red no la protege, y puede hacer que tus propios aparatos (el televisor, el parlante) no se conecten.
+Lo que sí protege: una contraseña larga, de 20 caracteres o más, y la seguridad WPA3 o WPA2 activada en el router.
+
+Fuente: NSA, buenas prácticas para proteger la red de tu casa (2023): https://media.defense.gov/2023/Feb/22/2003165170/-1/-1/0/CSI_BEST_PRACTICES_FOR_SECuring_YOUR_HOME_NETWORK.PDF
+
+Los 5 mitos del router, en el video completo del canal.
+
+Música: sakuracloud, miffy cafe.
+
+#shorts #wifi #seguridad
+```
+
+Etiquetas:
+```
+ocultar red wifi, esconder nombre wifi, red wifi oculta, contraseña wifi segura, wpa3, wpa2, proteger mi wifi, que no me roben el wifi, zarp tecno
+```
+
+Comentario fijado:
+```
+¿Cuántos caracteres tiene la contraseña de tu wifi? Sin decirla, solo el número.
+```
