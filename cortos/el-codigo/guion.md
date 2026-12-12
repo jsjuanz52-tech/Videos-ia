@@ -69,7 +69,7 @@ El Short del microondas se ve, en promedio, solo **5,8 s de 32 s (18 %)**. Abrí
 
 ---
 
-**Duración:** ~350 palabras de voz · unos 2:20 a 150 palabras por minuto; con pausas y los 3 s del cierre, unos 2:30–2:45. Se ajusta con la voz de George.
+**Duración:** 325 palabras de voz · unos 2:10 a 150 palabras por minuto; con pausas y los 3 s del cierre, unos 2:30–2:45. Se ajusta con la voz de George.
 
 En pantalla nunca hay más de 6 palabras a la vez contando el contador (`MITO 3` + `SÍ SE RECUPERA.` = 5). Los mensajes de chat se dibujan como garabatos, salvo el del gancho y el de la prima, que la voz lee.
 
