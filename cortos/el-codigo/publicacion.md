@@ -63,3 +63,16 @@ codigo de whatsapp, me llego un codigo de whatsapp, codigo de verificacion whats
 2. «me robaron el WhatsApp / cómo recuperar mi WhatsApp»: en el capítulo del mito 3, en el paso 3 y en los tags.
 3. «verificación en dos pasos WhatsApp»: en la segunda línea, en el capítulo del mito 4, en el paso 4 y en los tags.
 4. «estafa por WhatsApp / me piden un código»: en el capítulo del mito 2 y en los tags.
+
+## Calendario de subida
+
+Uno por día, sin huecos, a las 12:00 a. m. de Colombia (la hora que funcionó con CERRAR APPS. y con los Shorts del router). Empieza cuando termina EL ROUTER. (su Short 3 sale el domingo 13 a las 12:00 a. m.).
+
+| Qué | Archivo | Cuándo (hora de Colombia) |
+|---|---|---|
+| Video largo EL CÓDIGO. | `render/el-codigo_final.mp4` + `miniatura.png` | domingo 13 de diciembre, 6:00 p. m. (antes de los Shorts, para poder ponerlo como video relacionado) |
+| Short 1 · nunca lo mandes | `render/el-codigo_short1_final.mp4` | lunes 14 de diciembre, 12:00 a. m. |
+| Short 2 · tu prima | `render/el-codigo_short2_final.mp4` | martes 15 de diciembre, 12:00 a. m. |
+| Short 3 · dos pasos | `render/el-codigo_short3_final.mp4` | miércoles 16 de diciembre, 12:00 a. m. |
+
+Orden: primero el gancho más fuerte (el de la mamá, 58 en hookscore), después la prima, y al final el que dice qué activar.

@@ -75,7 +75,7 @@ Reglas para los tres (lo que falló en CERRAR APPS.):
 
 ### Short 1 · dónde ponerlo (34,9 s) · `el-router_short1_final.mp4`
 
-Subir: jueves 11 de diciembre, 12:00 a. m.
+Subir: viernes 11 de diciembre, 12:00 a. m.
 
 Título (para el campo Título):
 ```
@@ -108,7 +108,7 @@ Comentario fijado:
 
 ### Short 2 · el microondas (30,9 s) · `el-router_short2_final.mp4`
 
-Subir: viernes 12 de diciembre, 12:00 a. m.
+Subir: sábado 12 de diciembre, 12:00 a. m.
 
 Título:
 ```
@@ -141,7 +141,7 @@ Comentario fijado:
 
 ### Short 3 · la red escondida (24,3 s) · `el-router_short3_final.mp4`
 
-Subir: sábado 13 de diciembre, 12:00 a. m.
+Subir: domingo 13 de diciembre, 12:00 a. m.
 
 Título:
 ```
