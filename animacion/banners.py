@@ -53,6 +53,23 @@ def escenario(c, dy, herramientas=True, s=7, dx=0, esc=BW / 1920):
     c.restore()
 
 
+def trazo_g(c, x, y, tam, ancho):
+    """Camino de una G legible (la de la fuente se confunde con un 6); se traza con stroke."""
+    a = tam * 0.62
+    cx, cy = x + ancho * 0.5, y - a / 2
+    rx, ry = ancho * 0.38, a / 2
+    c.new_path()
+    c.save()
+    c.translate(cx, cy)
+    c.scale(rx, ry)
+    c.arc_negative(0, 0, 1, -0.55, 0.15)
+    c.restore()
+    c.line_to(cx + rx * 0.98, cy + ry * 0.12)
+    c.line_to(cx + rx * 0.98, cy + ry * 0.95)
+    c.move_to(cx + rx * 0.98, cy + ry * 0.12)
+    c.line_to(cx + rx * 0.15, cy + ry * 0.12)
+
+
 def letras(c, txt, x, y, tam, color, sesgo=0.0, alinear="centro", borde=None):
     c.save()
     c.select_font_face(FUENTE, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
@@ -63,13 +80,17 @@ def letras(c, txt, x, y, tam, color, sesgo=0.0, alinear="centro", borde=None):
     c.rotate(sesgo)
     rnd = random.Random(hash(txt) & 0xFFFF)
     xx = x0
+    ges = []
     for ch in txt:
         a = c.text_extents(ch).x_advance
         c.save()
         c.translate(xx + a / 2, rnd.uniform(-tam * 0.02, tam * 0.02))
         c.rotate(math.radians(rnd.uniform(-2.5, 2.5)))
-        c.move_to(-a / 2, 0)
-        c.text_path(ch)
+        if ch == "G":
+            ges.append((c.get_matrix(), a))
+        else:
+            c.move_to(-a / 2, 0)
+            c.text_path(ch)
         c.restore()
         xx += a
     if borde:
@@ -81,6 +102,17 @@ def letras(c, txt, x, y, tam, color, sesgo=0.0, alinear="centro", borde=None):
     c.fill_preserve()
     c.set_line_width(tam * 0.025)
     c.stroke()
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    for capa, ancho, col in (((borde, tam * 0.22, borde),) if borde else ()) + ((None, tam * 0.13, color),):
+        for m, a in ges:
+            c.save()
+            c.set_matrix(m)
+            trazo_g(c, -a / 2, 0, tam, a)
+            c.restore()
+            c.set_source_rgb(*col)
+            c.set_line_width(ancho)
+            c.stroke()
     c.restore()
     return av
 

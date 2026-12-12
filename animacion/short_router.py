@@ -59,8 +59,8 @@ SUB_TAM, SUB_Y, SUB_X, SUB_ANCHO, SUB_LINEA = 68, sh.VID_Y + sh.VID_H + 100, 500
 MAX_LINEAS = 3
 
 
-def frases_short(tramos):
-    frases = json.load(open(os.path.join(BASE, "audio", "voz_frases.json"), encoding="utf-8"))
+def frases_short(tramos, base=BASE):
+    frases = json.load(open(os.path.join(base, "audio", "voz_frases.json"), encoding="utf-8"))
     salida, off = [], 0.0
     for a, b, _, _ in tramos:
         for f in frases:
@@ -122,14 +122,16 @@ def png_subtitulo(ruta, texto):
     sup.write_to_png(ruta)
 
 
-def armar(n):
-    titulo, sub, tramos = SHORTS[n]
-    video = os.path.join(RENDER, "el-router.mp4")
-    tmp = os.path.join(RENDER, f"_short{n}")
+def armar(n, shorts=None, base=BASE, nombre="el-router"):
+    """Arma el Short n de `shorts` a partir del render sin música cortos/<nombre>/render/<nombre>.mp4."""
+    titulo, sub, tramos = (shorts or SHORTS)[n]
+    render = os.path.join(base, "render")
+    video = os.path.join(render, nombre + ".mp4")
+    tmp = os.path.join(render, f"_short{n}")
     os.makedirs(tmp, exist_ok=True)
     png = os.path.join(tmp, "bandas.png")
     sh.bandas(png, titulo, sub)
-    frases, dur = frases_short(tramos)
+    frases, dur = frases_short(tramos, base)
     subs = []
     for i, f in enumerate(frases):
         ruta = os.path.join(tmp, f"sub{i:02d}.png")
@@ -155,7 +157,7 @@ def armar(n):
         entradas += ["-loop", "1", "-i", ruta]
         filtro += f"[f{j}][{j + 2}:v]overlay=0:0:enable='between(t,{a:.3f},{b:.3f})'[f{j + 1}];"
     filtro = filtro.rstrip(";")
-    salida = os.path.join(RENDER, f"el-router_short{n}.mp4")
+    salida = os.path.join(render, f"{nombre}_short{n}.mp4")
     subprocess.run(["ffmpeg", "-y", "-v", "error", *entradas, "-filter_complex", filtro,
                     "-map", f"[f{len(subs)}]", "-map", "[ac]", "-t", f"{dur:.3f}",
                     "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
