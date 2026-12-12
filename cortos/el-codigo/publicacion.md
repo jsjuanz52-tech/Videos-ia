@@ -4,7 +4,7 @@
 
 ¿Te llegó un código de WhatsApp? No lo mandes a nadie
 
-(52 caracteres. «EL CÓDIGO.» queda como título en pantalla y en la miniatura; el título de YouTube lleva lo que la gente vive y busca: le llegó un código y alguien se lo pide.)
+(53 caracteres. «EL CÓDIGO.» queda como título en pantalla y en la miniatura; el título de YouTube lleva lo que la gente vive y busca: le llegó un código y alguien se lo pide.)
 
 ## Descripción
 
