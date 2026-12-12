@@ -37,9 +37,9 @@ El Short del microondas se ve, en promedio, solo **5,8 s de 32 s (18 %)**. Abrí
 
 ## 2. «Si me lo pide un amigo, no pasa nada» (0:38–1:10) · SHORT 2
 
-**V.O.:** Tu prima te escribe: «Te mandé un código por error. ¿Me lo pasas?». Es su foto, es su nombre, y no es ella. Primero le robaron la cuenta a ella. Ahora, desde su WhatsApp, van por la tuya. La Policía Nacional lo advierte: con las cuentas robadas les escriben a los contactos para estafarlos. Si alguien te pide un código, llámalo antes. Por llamada, no por chat.
+**V.O.:** Tu prima te escribe: te mandé un código por error, ¿me lo pasas? Es su foto, es su nombre, y no es ella. Primero le robaron la cuenta a ella. Ahora, desde su WhatsApp, van por la tuya. La Policía Nacional lo advierte: con las cuentas robadas les escriben a los contactos para estafarlos. Si alguien te pide un código, llámalo antes. Y aunque de verdad sea tu prima, el código no se pasa.
 
-- **Se ve:** en el bus, el chat de la prima con su foto y su mensaje. Zoom a la foto: detrás de la foto de la prima asoma una mano de tinta que escribe en un teclado. Cadena: la cuenta de la prima (robada, con la foto tachada a mano) le escribe al personaje; si él pasa el código, su foto también se tacha y la cadena sigue a la mamá. El personaje no contesta el chat: toca «llamar». Suena; la prima contesta, sorprendida: no sabía nada.
+- **Se ve:** en el bus, el chat de la prima con su foto y su mensaje. Zoom a la foto: detrás de la foto de la prima asoma una mano de tinta que escribe en un teclado. Cadena: la cuenta de la prima (robada, con la foto tachada a mano) le escribe al personaje; si él pasa el código, su foto también se tacha y la cadena sigue a la mamá. El personaje no contesta el chat: toca «llamar». Suena; la prima contesta, sorprendida: no sabía nada. Al final, el código coral se queda en el celular del personaje, sin enviar.
 - **Texto a mano:** `MITO 2` · `LLÁMALO ANTES.`
 - **Acento:** coral solo en el código que piden (en el chat aparece como seis rayitas vacías que esperan los números).
 

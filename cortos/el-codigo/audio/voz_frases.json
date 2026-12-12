@@ -1,0 +1,200 @@
+[
+  {
+    "inicio": 0.5,
+    "fin": 3.342,
+    "texto": "Para, antes de mandar ese código de seis dígitos.",
+    "parte": 0
+  },
+  {
+    "inicio": 3.792,
+    "fin": 7.779,
+    "texto": "A tu mamá le llegaría un mensaje tuyo pidiendo plata, y no serías tú.",
+    "parte": 0
+  },
+  {
+    "inicio": 8.679,
+    "fin": 10.769,
+    "texto": "Te llega un mensaje con seis números.",
+    "parte": 1
+  },
+  {
+    "inicio": 11.219,
+    "fin": 12.944,
+    "texto": "Piensas que no sirven para nada.",
+    "parte": 1
+  },
+  {
+    "inicio": 13.394,
+    "fin": 15.061,
+    "texto": "Pero son la llave de tu WhatsApp.",
+    "parte": 1
+  },
+  {
+    "inicio": 15.511,
+    "fin": 21.5,
+    "texto": "WhatsApp lo explica así: para quedarse con tu cuenta, alguien necesita justo ese código.",
+    "parte": 1
+  },
+  {
+    "inicio": 21.95,
+    "fin": 23.209,
+    "texto": "Sin él, no puede.",
+    "parte": 1
+  },
+  {
+    "inicio": 23.659,
+    "fin": 27.493,
+    "texto": "Por eso la regla es una sola: ese código no se le pasa a nadie.",
+    "parte": 1
+  },
+  {
+    "inicio": 27.943,
+    "fin": 29.648,
+    "texto": "Ni por chat, ni por llamada.",
+    "parte": 1
+  },
+  {
+    "inicio": 30.548,
+    "fin": 34.536,
+    "texto": "Tu prima te escribe: te mandé un código por error, ¿me lo pasas?",
+    "parte": 2
+  },
+  {
+    "inicio": 34.986,
+    "fin": 37.518,
+    "texto": "Es su foto, es su nombre, y no es ella.",
+    "parte": 2
+  },
+  {
+    "inicio": 37.968,
+    "fin": 40.043,
+    "texto": "Primero le robaron la cuenta a ella.",
+    "parte": 2
+  },
+  {
+    "inicio": 40.493,
+    "fin": 43.217,
+    "texto": "Ahora, desde su WhatsApp, van por la tuya.",
+    "parte": 2
+  },
+  {
+    "inicio": 43.667,
+    "fin": 49.656,
+    "texto": "La Policía Nacional lo advierte: con las cuentas robadas les escriben a los contactos para estafarlos.",
+    "parte": 2
+  },
+  {
+    "inicio": 50.106,
+    "fin": 52.79,
+    "texto": "Si alguien te pide un código, llámalo antes.",
+    "parte": 2
+  },
+  {
+    "inicio": 53.24,
+    "fin": 56.333,
+    "texto": "Y aunque de verdad sea tu prima, el código no se pasa.",
+    "parte": 2
+  },
+  {
+    "inicio": 57.233,
+    "fin": 61.534,
+    "texto": "Abres WhatsApp y te dice que tu número ya está en otro teléfono.",
+    "parte": 3
+  },
+  {
+    "inicio": 61.984,
+    "fin": 63.328,
+    "texto": "No está todo perdido.",
+    "parte": 3
+  },
+  {
+    "inicio": 63.778,
+    "fin": 69.031,
+    "texto": "WhatsApp explica que tu cuenta solo puede estar registrada con tu número en un teléfono a la vez.",
+    "parte": 3
+  },
+  {
+    "inicio": 69.481,
+    "fin": 72.982,
+    "texto": "Vuelve a iniciar sesión con tu número y el código que te llega.",
+    "parte": 3
+  },
+  {
+    "inicio": 73.432,
+    "fin": 75.104,
+    "texto": "El otro teléfono queda afuera.",
+    "parte": 3
+  },
+  {
+    "inicio": 75.554,
+    "fin": 79.945,
+    "texto": "Después revisa los dispositivos vinculados y cierra los que no reconozcas.",
+    "parte": 3
+  },
+  {
+    "inicio": 80.395,
+    "fin": 82.833,
+    "texto": "Y avísales a tus contactos que no eras tú.",
+    "parte": 3
+  },
+  {
+    "inicio": 83.283,
+    "fin": 88.16,
+    "texto": "Si te pide una clave que tú no pusiste, la ayuda de WhatsApp está en la descripción.",
+    "parte": 3
+  },
+  {
+    "inicio": 89.06,
+    "fin": 94.468,
+    "texto": "Hay algo que te protege aunque un día pases el código: la verificación en dos pasos.",
+    "parte": 4
+  },
+  {
+    "inicio": 94.918,
+    "fin": 98.523,
+    "texto": "Ajustes, Cuenta, Verificación en dos pasos.",
+    "parte": 4
+  },
+  {
+    "inicio": 98.973,
+    "fin": 101.03,
+    "texto": "Pones una clave que solo tú sabes.",
+    "parte": 4
+  },
+  {
+    "inicio": 101.48,
+    "fin": 109.067,
+    "texto": "Cuando alguien quiera registrar tu número en otro teléfono, WhatsApp le va a pedir esa clave, y con el código solo no le alcanza.",
+    "parte": 4
+  },
+  {
+    "inicio": 109.517,
+    "fin": 111.762,
+    "texto": "WhatsApp y la Policía la recomiendan.",
+    "parte": 4
+  },
+  {
+    "inicio": 112.662,
+    "fin": 115.427,
+    "texto": "Ese código es tuyo, como la llave de tu casa.",
+    "parte": 5
+  },
+  {
+    "inicio": 115.877,
+    "fin": 116.755,
+    "texto": "No se presta.",
+    "parte": 5
+  },
+  {
+    "inicio": 117.205,
+    "fin": 118.115,
+    "texto": "Ni a tu prima.",
+    "parte": 5
+  },
+  {
+    "inicio": 118.565,
+    "fin": 122.165,
+    "texto": "Mándaselo a quien todavía cree que son solo seis números.",
+    "parte": 5
+  }
+]
