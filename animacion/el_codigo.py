@@ -324,21 +324,23 @@ def escena1(c, t, td, hv):
 
 
 # ------------------------------------------------------------ escena 2 · MITO 1
-def llave(c, p, s, esc=1.0, ang=0.0, alfa=1.0, brillo=0.0):
+def llave(c, p, s, esc=1.0, ang=0.0, alfa=1.0, brillo=0.0, color=None):
     """La llave coral en que se convierten los seis números (anillo a la izquierda, dientes abajo)."""
     if alfa <= 0:
         return
-    brillo_coral(c, p, brillo * alfa, 190 * esc)
+    color = color or CORAL
+    if color is CORAL:
+        brillo_coral(c, p, brillo * alfa, 190 * esc)
     c.save()
     c.push_group()
     c.translate(*p)
     c.rotate(ang)
     c.scale(esc, esc)
-    forma(c, ft.elipse(-70, 0, 44, 44, n=22), s, CORAL, ancho=3)
+    forma(c, ft.elipse(-70, 0, 44, 44, n=22), s, color, ancho=3)
     forma(c, ft.elipse(-70, 0, 16, 16, n=14), s + 1, _hex("#F3EEE2"), ancho=2.4)
-    forma(c, [(-30, -12), (90, -12), (90, 12), (-30, 12)], s + 2, CORAL, ancho=3)
-    forma(c, [(50, 10), (50, 38), (64, 38), (64, 10)], s + 3, CORAL, ancho=2.6)
-    forma(c, [(74, 10), (74, 30), (88, 30), (88, 10)], s + 4, CORAL, ancho=2.6)
+    forma(c, [(-30, -12), (90, -12), (90, 12), (-30, 12)], s + 2, color, ancho=3)
+    forma(c, [(50, 10), (50, 38), (64, 38), (64, 10)], s + 3, color, ancho=2.6)
+    forma(c, [(74, 10), (74, 30), (88, 30), (88, 10)], s + 4, color, ancho=2.6)
     c.pop_group_to_source()
     c.paint_with_alpha(alfa)
     c.restore()
@@ -1029,7 +1031,205 @@ def escena4(c, t, td, hv):
             linea_mano(c, [(480, 820), (560, 910), (640, 820)], 1501 + hv, ancho=12, color=HUESO_T)
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4}
+# ------------------------------------------------------------ escena 5 · MITO 4
+def candado_tinta(c, p, s, temblor=0.0, esc=1.0, pop=1.0):
+    """El segundo candado (la verificación en dos pasos): en tinta, con una clave de puntos."""
+    if pop <= 0:
+        return
+    dx = temblor * 14 * math.sin(temblor * 40)
+    c.save()
+    c.translate(p[0] + dx, p[1])
+    k = esc * (0.5 + 0.5 * suave(min(1, pop))) * (1 + 0.12 * math.sin(math.pi * min(1, pop)))
+    c.scale(k, k)
+    linea_mano(c, ft.elipse(0, -80, 80, 90, math.pi, 2 * math.pi, n=20), s, ancho=24, color=TINTA, temblor=0.5)
+    for xx in (-80, 80):
+        linea_mano(c, [(xx, -80), (xx, 0)], s + 1 + (xx > 0), ancho=24, color=TINTA, temblor=0.5)
+    forma(c, rect_pts(-125, -20, 250, 200), s + 3, _hex("#2E2A26"), ancho=4)
+    forma(c, rect_pts(-90, 50, 180, 60), s + 4, _hex("#F3EEE2"), ancho=2.4)
+    for i in range(5):
+        c.arc(-60 + i * 30, 80, 8, 0, 2 * math.pi)
+        c.set_source_rgb(*TINTA)
+        c.fill()
+    c.restore()
+
+
+def engrane(c, p, s, r=34):
+    pts = []
+    for i in range(32):
+        a = i / 32 * 2 * math.pi
+        rr = r if (i // 2) % 2 == 0 else r * 0.75
+        pts.append((p[0] + rr * math.cos(a), p[1] + rr * math.sin(a)))
+    forma(c, pts, s, _hex("#B9BEC2"), ancho=2.4)
+    forma(c, ft.elipse(p[0], p[1], r * 0.32, r * 0.32, n=12), s + 1, _hex("#F3EEE2"), ancho=2)
+
+
+def dos_puntos(c, p, s):
+    linea_mano(c, [(p[0] - 26, p[1]), (p[0] + 26, p[1])], s, ancho=6, color=TINTA)
+    for dx in (-26, 26):
+        c.arc(p[0] + dx, p[1], 14, 0, 2 * math.pi)
+        c.set_source_rgb(*TINTA)
+        c.fill()
+
+
+def pantalla_ruta(td, toques, t_clave, hv):
+    """Ajustes → Cuenta → Verificación en dos pasos → la clave (puntos)."""
+    def fn(c, caja):
+        x, y, w, h = caja
+        c.set_source_rgb(*_hex("#F3EEE2"))
+        c.rectangle(*caja)
+        c.fill()
+        etapa = sum(1 for t0 in toques if td >= t0 + 0.25)
+        if etapa < 3:
+            iconos = [lambda cc, q, ss: engrane(cc, q, ss),
+                      lambda cc, q, ss: llave(cc, q, ss, 0.32, 0.0, 1.0, color=TINTA),
+                      lambda cc, q, ss: dos_puntos(cc, q, ss)]
+            for i in range(3):
+                fy = y + 150 + i * 150
+                marcada = i == 1 and td >= toques[etapa] - 0.05
+                forma(c, rect_pts(x + 24, fy, w - 48, 120), 1100 + etapa * 7 + i + hv,
+                      _hex("#E4DED0") if marcada else _hex("#FBF6E6"), ancho=2.2)
+                q = (x + 90, fy + 60)
+                if i == 1:
+                    iconos[etapa](c, q, 1110 + etapa * 5 + hv)
+                else:
+                    forma(c, ft.elipse(q[0], q[1], 26, 26, n=14), 1120 + i + etapa + hv, _hex("#C9CED2"), ancho=2)
+                garabato(c, x + 150, fy + 60, 200 if i == 1 else 150, 1130 + etapa * 3 + i + hv, ancho=4)
+            return
+        dos_puntos(c, (x + w / 2, y + 170), 1140 + hv)
+        forma(c, rect_pts(x + 50, y + 300, w - 100, 90), 1141 + hv, _hex("#FBF6E6"), ancho=2.4)
+        n = int(max(0, min(6, (td - t_clave) / 0.22 + 1))) if td >= t_clave else 0
+        for i in range(n):
+            c.arc(x + 100 + i * 52, y + 345, 11, 0, 2 * math.pi)
+            c.set_source_rgb(*TINTA)
+            c.fill()
+        if td > t_clave + 1.6:
+            linea_mano(c, [(x + w / 2 - 50, y + 500), (x + w / 2 - 10, y + 540), (x + w / 2 + 60, y + 460)],
+                       1142 + hv, ancho=12, color=TINTA, alfa=tramo(td, t_clave + 1.6, t_clave + 1.9))
+    return fn
+
+
+def escena5(c, t, td, hv):
+    """Hay algo que te protege aunque un día pases el código: la verificación en dos pasos."""
+    f = [a for a, _, _ in frases_de(5)]
+    bus(c, t, hv)
+    oscurecer(c, 0.55)
+    RUTA = (f[1] - 0.15, f[3] - 0.15)
+    respira = 1.0 + 0.15 * math.sin(2 * math.pi * t / 1.6)
+
+    if RUTA[0] <= td < RUTA[1]:
+        # Ajustes, Cuenta, Verificación en dos pasos; pones una clave
+        er.contador(c, "MITO 4", td, 0.0, color=HUESO_T)
+        toques = [f[1] + 0.2, f[1] + 1.2, f[1] + 2.4]
+        er.celular_cerca(c, (1340, 600), 1200 + hv, pantalla_ruta(td, toques, f[2] + 0.3, hv))
+        k = 0.0
+        for t0 in toques:
+            k = max(k, suave(tramo(td, t0 - 0.35, t0)) * (1 - tramo(td, t0 + 0.15, t0 + 0.45)))
+        er.dedo_toca(c, (1430, 550), 1400 + hv, k)
+        return
+
+    oscurecer(c, 0.3)
+    er.contador(c, "MITO 4", td, 0.3 if td < RUTA[0] else 0.0, color=HUESO_T)
+    AJENO, C1, C2, TUYO = (330, 540), (790, 520), (1160, 540), (1610, 540)
+
+    def pant_ajeno(cc, caja):
+        cc.set_source_rgb(*_hex("#8C97A3"))
+        cc.rectangle(*caja)
+        cc.fill()
+
+    def pant_tuyo(cc, caja):
+        x, y, w, h = caja
+        cc.set_source_rgb(*_hex("#F3EEE2"))
+        cc.rectangle(*caja)
+        cc.fill()
+        cc.set_source_rgb(*_hex("#E4DED0"))
+        cc.rectangle(x, y, w, 110)
+        cc.fill()
+        avatar(cc, (x + 60, y + 56), 38, 870 + hv)
+        garabato(cc, x + 110, y + 56, 120, 871 + hv)
+
+    telefono(c, AJENO, 1300 + hv, pant_ajeno, w=260, h=480)
+    mano_tinta(c, (AJENO[0] - 50, AJENO[1] + 160), 1320 + hv, td)
+    telefono(c, TUYO, 1340 + hv, pant_tuyo, w=260, h=480)
+
+    en_tuyo = (TUYO[0], TUYO[1] - 320)
+    en_ajeno = (AJENO[0] + 20, AJENO[1] - 320)
+    ojo1 = (C1[0] - 72, C1[1] + 140 * 1.1)
+    junto2 = (C2[0] - 190, C2[1] + 80)
+
+    if td < RUTA[0]:
+        # aunque un día pases el código: la llave se va al ajeno… y aparece un segundo candado
+        candado_grande_esc(c, C1, 1360 + hv, 0.0, 0.0, 1.1)
+        k = suave(tramo(td, 0.0, 1.6))
+        p = lerp_p(en_tuyo, en_ajeno, k)
+        p = (p[0], p[1] - 70 * math.sin(math.pi * k))
+        llave(c, p, 900 + hv, 0.8, 0.0, 1.0, respira)
+        candado_tinta(c, C2, 1380 + hv, 0.0, 1.1, tramo(td, f[0] + 3.4, f[0] + 3.8))
+        escribir(c, "DOS PASOS.", 960, 930, 110, td, f[0] + 3.9, dur=0.6, hervor=hv, color=HUESO_T)
+        return
+
+    T = RUTA[1]
+    if td < f[4] - 0.15:
+        # con el código solo no le alcanza
+        a1 = suave(tramo(td, T + 0.2, T + 1.2))                      # al primer candado
+        abre = tramo(td, T + 1.3, T + 1.7) - tramo(td, f[4] - 1.4, f[4] - 1.0)
+        a2 = suave(tramo(td, T + 2.0, T + 2.8))                      # al segundo
+        prueba = tramo(td, T + 2.9, T + 4.4)
+        suelta = tramo(td, f[4] - 1.9, f[4] - 1.5)
+        vuelve = suave(tramo(td, f[4] - 1.4, f[4] - 0.5))
+        llave_ojo1 = (ojo1[0] - 90 * 0.8, ojo1[1])
+        if vuelve > 0:
+            caida = (junto2[0], junto2[1] + 220)
+            p = lerp_p(caida, en_tuyo, vuelve)
+            p = (p[0], p[1] - 200 * math.sin(math.pi * vuelve))
+        elif suelta > 0:
+            p = (junto2[0], junto2[1] + 220 * suelta * suelta)
+        elif a2 > 0:
+            p = lerp_p(llave_ojo1, junto2, a2)
+            p = (p[0], p[1] - 120 * math.sin(math.pi * a2))
+            if prueba > 0:
+                p = (p[0] + 14 * math.sin(prueba * 30), p[1])
+        else:
+            p = lerp_p(en_ajeno, llave_ojo1, a1)
+            p = (p[0], p[1] - 150 * math.sin(math.pi * a1))
+        candado_grande_esc(c, C1, 1360 + hv, max(0.0, abre), 0.0, 1.1)
+        temb = prueba * (1 - prueba) * 4 if 0 < prueba < 1 else 0.0
+        candado_tinta(c, C2, 1380 + hv, temb, 1.1)
+        x_tinta(c, (C2[0] + 140, C2[1] - 170), 1390 + hv, tramo(td, T + 4.5, T + 5.0), r=40)
+        llave(c, p, 900 + hv, 0.8, 0.0, 1.0, respira)
+        return
+
+    # WhatsApp y la Policía la recomiendan
+    candado_grande_esc(c, C1, 1360 + hv, 0.0, 0.0, 1.1)
+    candado_tinta(c, C2, 1380 + hv, 0.0, 1.1)
+    llave(c, en_tuyo, 900 + hv, 0.8, 0.0, 1.0, respira)
+    for i, (t0, q) in enumerate(((f[4] + 0.2, (800, 930)), (f[4] + 0.9, (1120, 930)))):
+        k = suave(tramo(td, t0, t0 + 0.3))
+        if k <= 0:
+            continue
+        if i == 0:
+            placa_policia(c, q, 1400 + hv, k)
+        else:
+            c.save()
+            c.translate(*q)
+            c.scale(0.8 * k, 0.8 * k)
+            icono_chat(c, (0, 0), 1410 + hv)
+            c.restore()
+        if td > t0 + 0.4:
+            linea_mano(c, [(q[0] + 60, q[1] + 10), (q[0] + 85, q[1] + 40), (q[0] + 130, q[1] - 30)], 1420 + i + hv,
+                       ancho=10, color=HUESO_T)
+    escribir(c, "DOS PASOS.", 960, 220, 110, td, f[4] + 0.4, dur=0.6, hervor=hv, color=HUESO_T)
+
+
+def candado_grande_esc(c, p, s, abierto, temblor, esc):
+    c.save()
+    c.translate(*p)
+    c.scale(esc, esc)
+    c.translate(-p[0], -p[1])
+    candado_grande(c, p, s, abierto, temblor)
+    c.restore()
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5}
 
 
 # ------------------------------------------------------------ render
