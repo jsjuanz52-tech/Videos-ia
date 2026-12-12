@@ -1229,7 +1229,151 @@ def candado_grande_esc(c, p, s, abierto, temblor, esc):
     c.restore()
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5}
+# ------------------------------------------------------------ escena 6 · cierre
+PUERTA = (860, 330, 240, 550)          # x, y, ancho, alto
+CERRADURA = (900, 640)
+
+
+def fondo_casa(c, s):
+    """Frente de la casa del personaje: pared, puerta de madera, ventana, matera y andén."""
+    c.set_source_rgb(*_hex("#E3C59C"))
+    c.paint()
+    forma(c, rect_pts(-10, 880, W + 20, 210), s, _hex("#A9A49B"))
+    for i in range(9):
+        ft.trazo(c, [(i * 240 + 40, 880), (i * 240 - 20, H + 10)], s + 1 + i, color=_hex("#8F8A82"), ancho=3)
+    forma(c, rect_pts(-10, 856, W + 20, 26), s + 12, _hex("#C9A87C"))
+    x, y, w, h = PUERTA
+    forma(c, rect_pts(x - 30, y - 30, w + 60, h + 30), s + 20, _hex("#F1E6D2"))
+    forma(c, rect_pts(250, 330, 340, 280), s + 30, _hex("#A9CBE0"))
+    ft.trazo(c, [(420, 330), (420, 610)], s + 31, ancho=4)
+    ft.trazo(c, [(250, 470), (590, 470)], s + 32, ancho=4)
+    forma(c, rect_pts(230, 610, 380, 26), s + 33, _hex("#F1E6D2"))
+    forma(c, rect_pts(1180, 380, 110, 70), s + 40, _hex("#5C7C93"))
+    texto(c, "27", 1235, 432, 52, color=_hex("#F3EEE2"))
+    forma(c, [(1380, 880), (1500, 880), (1485, 780), (1395, 780)], s + 50, er.COL["maceta"])
+    for i, (dx, dy) in enumerate([(-60, -150), (-10, -190), (40, -160), (70, -110), (-80, -90)]):
+        forma(c, ft.elipse(1440 + dx * 0.7, 780 + dy * 0.6, 24, 64, rot=math.atan2(dx, -dy), n=18), s + 51 + i,
+              er.COL["planta"])
+
+
+def puerta(c, s, abre):
+    x, y, w, h = PUERTA
+    g = cairo.LinearGradient(x, y, x, y + h)
+    g.add_color_stop_rgb(0, *_hex("#F2D49B"))
+    g.add_color_stop_rgb(1, *_hex("#D9B57A"))
+    c.set_source(g)
+    c.rectangle(x, y, w, h)
+    c.fill()
+    ancho = w * (1 - 0.82 * suave(abre))
+    forma(c, [(x, y), (x + ancho, y - 18 * abre), (x + ancho, y + h + 10 * abre), (x, y + h)], s,
+          er.COL["mueble"], ancho=3.4)
+    if abre < 0.3:
+        for i in range(2):
+            forma(c, rect_pts(x + 30, y + 40 + i * 250, w - 60, 200), s + 1 + i, _hex("#7A4E2E"), ancho=2.4)
+        c.arc(*CERRADURA, 12, 0, 2 * math.pi)
+        c.set_source_rgb(*_hex("#E2B33C"))
+        c.fill()
+        c.arc(*CERRADURA, 4, 0, 2 * math.pi)
+        c.set_source_rgb(*TINTA)
+        c.fill()
+
+
+def casa(c, hv):
+    er.pegar(c, er.capa("casa_codigo", hv, fondo_casa))
+
+
+def pantalla_compartir(td, t_toca, hv):
+    """El video (una miniatura con la llave) y tus contactos: mándaselo."""
+    def fn(c, caja):
+        x, y, w, h = caja
+        c.set_source_rgb(*_hex("#F3EEE2"))
+        c.rectangle(*caja)
+        c.fill()
+        forma(c, rect_pts(x + 30, y + 60, w - 60, 250), 1600 + hv, _hex("#1E1C1A"), ancho=2.4)
+        llave(c, (x + w / 2, y + 185), 1601 + hv, 1.0, 0.0, 1.0, 0.8)
+        icono_reenviar(c, (x + w / 2, y + 370), 1610 + hv)
+        caras = [(MAMA_FONDO, "mono"), (PRIMA_FONDO, "largo"), (_hex("#9CC59A"), None), (_hex("#C9B79C"), "largo")]
+        for i, (fondo, pelo) in enumerate(caras):
+            q = (x + 75 + i * 110, y + 480)
+            avatar(c, q, 44, 1620 + i * 3 + hv, fondo, pelo=pelo)
+            t0 = t_toca + 0.4 + i * 0.3
+            if td > t0:
+                linea_mano(c, [(q[0] - 20, q[1] + 70), (q[0] - 4, q[1] + 88), (q[0] + 26, q[1] + 56)], 1640 + i + hv,
+                           ancho=7, color=TINTA)
+    return fn
+
+
+def escena6(c, t, td, hv):
+    """Ese código es tuyo, como la llave de tu casa. No se presta. Ni a tu prima."""
+    f = [a for a, _, _ in frases_de(6)]
+    respira = 1.0 + 0.15 * math.sin(2 * math.pi * t / 2.4)
+    negro = f[3] + 3.4
+    titulo = negro + 0.3
+
+    if td < f[3] - 0.15:
+        casa(c, hv)
+        abre = tramo(td, 3.1, 3.7)
+        puerta(c, 1500 + hv, abre)
+        if abre > 0:                                 # la luz de adentro cae en el andén
+            c.set_source_rgba(*_hex("#F2D49B"), 0.35 * abre)
+            c.move_to(PUERTA[0], 880)
+            c.line_to(PUERTA[0] + PUERTA[2], 880)
+            c.line_to(PUERTA[0] + PUERTA[2] + 120, H)
+            c.line_to(PUERTA[0] - 60, H)
+            c.close_path()
+            c.fill()
+        camina = tramo(td, 0.0, 2.2)
+        x = lerp(120, 760, camina)
+        paso = td * 2 * math.pi * 1.5 if camina < 1 else None
+        alcanza = suave(tramo(td, 2.2, 2.7))
+        hombro = (x + 4, 504)
+        reposo = (hombro[0] + 30, hombro[1] + 175)
+        llave_p = (CERRADURA[0] - 40, CERRADURA[1])
+        mano = lerp_p(reposo, (llave_p[0] - 40, llave_p[1] + 6), alcanza)
+        if abre >= 1:
+            mano = lerp_p(mano, reposo, tramo(td, 3.8, 4.2))
+        pose = er.pose_pie(t, x, mano_c=mano, paso=paso, mirada=(0.9, 0.0))
+        er.personaje(c, pose)
+        # la llave coral: en la mano, entra en la cerradura y gira
+        if td < 3.8:
+            gira = 0.5 * tramo(td, 2.75, 3.05)
+            p = mano if alcanza < 1 else llave_p
+            llave(c, (p[0] + (40 if alcanza < 1 else 0), p[1]), 900 + hv, 0.45, -gira, 1.0, respira)
+        # ni a tu prima: el chat de la prima aparece y se tacha
+        if td >= f[2] - 0.1:
+            k = suave(tramo(td, f[2] - 0.1, f[2] + 0.2))
+            cen = (420, 230)
+            c.save()
+            c.translate(*cen)
+            c.scale(k, k)
+            forma(c, rect_pts(-170, -90, 340, 180), 1700 + hv, _hex("#FBF6E6"), ancho=3)
+            avatar(c, (-110, -20), 44, 1701 + hv, PRIMA_FONDO, pelo="largo")
+            c.restore()
+            if k >= 1:
+                rayitas(c, cen[0] + 50, cen[1] + 20, 1702 + hv, td, ancho=30, sep=10)
+            x_tinta(c, cen, 1710 + hv, tramo(td, f[2] + 0.35, f[2] + 0.75), r=80)
+        return
+
+    if td < negro:
+        # mándaselo a quien todavía cree que son solo seis números
+        casa(c, hv)
+        puerta(c, 1500 + hv, 1.0)
+        oscurecer(c, 0.5)
+        t_toca = f[3] + 1.3
+        er.celular_cerca(c, (960, 600), 1200 + hv, pantalla_compartir(td, t_toca, hv))
+        k = suave(tramo(td, t_toca - 0.6, t_toca)) * (1 - tramo(td, t_toca + 0.2, t_toca + 0.6))
+        er.dedo_toca(c, (960, 560), 1400 + hv, k)
+        return
+
+    # negro: la llave sola, meciéndose despacio con su brillo, y el título
+    c.set_source_rgb(0, 0, 0)
+    c.paint()
+    k = tramo(td, negro, negro + 0.4)
+    llave(c, (980, 450), 900 + hv, 2.4, 0.18 * math.sin(2 * math.pi * td / 4.0), k, 1.4 * respira)
+    escribir(c, "EL CÓDIGO.", 960, 830, 180, td, titulo, dur=0.6, hervor=hv, color=HUESO_T)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5, 6: escena6}
 
 
 # ------------------------------------------------------------ render

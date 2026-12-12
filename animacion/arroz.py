@@ -294,6 +294,29 @@ def cinco(ctx, x, y, tam, ancho):
     ctx.restore()
 
 
+def ge(ctx, x, y, tam, ancho):
+    """Una G a mano con su barra adentro: la de Gochi Hand se confunde con un 6."""
+    ctx.save()
+    ctx.new_path()
+    ctx.set_line_width(tam * 0.075)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    a = tam * 0.6
+    cx, cy = x + ancho * 0.5, y - a / 2
+    rx, ry = ancho * 0.4, a / 2
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.scale(rx, ry)
+    ctx.arc_negative(0, 0, 1, -0.55, 0.15)
+    ctx.restore()
+    ctx.line_to(cx + rx * 0.98, cy + ry * 0.12)
+    ctx.line_to(cx + rx * 0.98, cy + ry * 0.95)
+    ctx.move_to(cx + rx * 0.98, cy + ry * 0.12)
+    ctx.line_to(cx + rx * 0.2, cy + ry * 0.12)
+    ctx.stroke()
+    ctx.restore()
+
+
 def texto(ctx, cadena, x, y, tam, visibles=None, hervor=0, color=None):
     """Gochi Hand en mayúsculas, centrado en x, color tinta (legible en la pared)."""
     cadena = cadena.upper()
@@ -313,6 +336,8 @@ def texto(ctx, cadena, x, y, tam, visibles=None, hervor=0, color=None):
         ctx.move_to(-av[i] / 2, 0)
         if ch == "5":
             cinco(ctx, -av[i] / 2, 0, tam, av[i])
+        elif ch == "G":
+            ge(ctx, -av[i] / 2, 0, tam, av[i])
         else:
             ctx.show_text(ch)
         ctx.restore()
