@@ -151,12 +151,24 @@ def codigo_texto(c, x, y, tam, visibles=None, hv=0):
     texto(c, CODIGO, x, y, tam, visibles, hv, color=CORAL)
 
 
-def avatar(c, p, r, s, color_fondo=None, tachado=0.0):
-    """Foto de perfil: la cabeza del personaje en un círculo."""
+def avatar(c, p, r, s, color_fondo=None, tachado=0.0, pelo=None):
+    """Foto de perfil: la cabeza del personaje en un círculo (pelo: None, "largo" la prima, "mono" la mamá)."""
     forma(c, ft.elipse(p[0], p[1], r, r, n=22), s, color_fondo or _hex("#B7C6D6"), ancho=2.4)
     c.save()
     c.arc(p[0], p[1], r - 2, 0, 2 * math.pi)
     c.clip()
+    if pelo == "largo":
+        c.save()
+        c.translate(p[0], p[1] + r * 0.22)
+        c.scale(r * 0.72, r * 0.78)
+        c.arc(0, 0, 1, 0, 2 * math.pi)
+        c.restore()
+        c.set_source_rgb(*_hex("#4A3226"))
+        c.fill()
+    elif pelo == "mono":
+        c.arc(p[0], p[1] - r * 0.45, r * 0.26, 0, 2 * math.pi)
+        c.set_source_rgb(*_hex("#9A9A96"))
+        c.fill()
     c.arc(p[0], p[1] + r * 0.15, r * 0.55, 0, 2 * math.pi)
     c.set_source_rgb(*HUESO_T)
     c.fill_preserve()
@@ -555,7 +567,229 @@ def escena2(c, t, td, hv):
         x_tinta(c, q, 1420 + i * 3 + hv, tramo(td, t0 + 0.35, t0 + 0.7), r=70)
 
 
-ESCENAS = {1: escena1, 2: escena2}
+# ------------------------------------------------------------ escena 3 · MITO 2
+PRIMA_FONDO = _hex("#E7B8C8")
+MAMA_FONDO = _hex("#EAD9A0")
+
+
+def rayitas(c, cx, cy, s, td, ancho=46, sep=18, alfa=1.0):
+    """Seis rayitas coral vacías: el código que piden."""
+    total = 6 * ancho + 5 * sep
+    pulso = 0.75 + 0.25 * math.sin(td * 5)
+    for i in range(6):
+        x = cx - total / 2 + i * (ancho + sep)
+        linea_mano(c, [(x, cy), (x + ancho, cy)], s + i, ancho=8, color=CORAL, alfa=alfa * pulso, temblor=0.6)
+
+
+def icono_llamar(c, p, s, esc=1.0):
+    c.save()
+    c.translate(*p)
+    c.scale(esc, esc)
+    c.rotate(-0.6)
+    forma(c, [(-26, -6), (-26, 6), (-16, 10), (-12, 3), (12, 3), (16, 10), (26, 6), (26, -6), (17, -12),
+              (-17, -12)], s, TINTA, ancho=2)
+    c.restore()
+
+
+def pantalla_prima(td, hv, banner=0.0):
+    """Chat de la prima: «te mandé un código por error, ¿me lo pasas?» con seis rayitas coral."""
+    def fn(c, caja):
+        x, y, w, h = caja
+        c.set_source_rgb(*_hex("#EFE7D6"))
+        c.rectangle(*caja)
+        c.fill()
+        c.set_source_rgb(*_hex("#E4DED0"))
+        c.rectangle(x, y, w, 110)
+        c.fill()
+        avatar(c, (x + 60, y + 56), 38, 900 + hv, PRIMA_FONDO, pelo="largo")
+        garabato(c, x + 110, y + 56, 160, 901 + hv)
+        icono_llamar(c, (x + w - 60, y + 56), 902 + hv)
+        forma(c, rect_pts(x + 24, y + 160, w - 100, 250), 903 + hv, _hex("#FBF6E6"), ancho=2.4)
+        garabato(c, x + 50, y + 210, 280, 904 + hv, ancho=4)
+        garabato(c, x + 50, y + 252, 200, 905 + hv, ancho=4)
+        rayitas(c, x + 24 + (w - 100) / 2, y + 350, 906 + hv, td)
+        forma(c, rect_pts(x + 20, y + h - 90, w - 40, 64), 912 + hv, _hex("#FBF6E6"), ancho=2)
+        if banner > 0:                                # el SMS con el código, que se queda aquí
+            k = suave(banner)
+            by = y - 200 + 200 * k + 440
+            forma(c, rect_pts(x + 20, by, w - 40, 150), 914 + hv, _hex("#E4DED0"), ancho=2.6)
+            brillo_coral(c, (x + w / 2, by + 80), 1.0, 150)
+            codigo_texto(c, x + w / 2, by + 110, 80, hv=hv)
+    return fn
+
+
+def mascara_prima(c, p, r, s, td, t_sube, hv):
+    """Globo grande: la foto de la prima se levanta y detrás hay una mano de tinta escribiendo."""
+    forma(c, ft.elipse(p[0], p[1], r, r, n=30), s, _hex("#3A3632"), ancho=4)
+    c.save()
+    c.arc(p[0], p[1], r - 3, 0, 2 * math.pi)
+    c.clip()
+    # teclado
+    for fila in range(3):
+        for col in range(7):
+            kx = p[0] - 180 + col * 52 + fila * 10
+            ky = p[1] + 40 + fila * 46
+            forma(c, rect_pts(kx, ky, 44, 38), s + 10 + fila * 7 + col, _hex("#B9BEC2"), ancho=2)
+    golpe = 10 * abs(math.sin(td * 14))
+    forma(c, [(p[0] + 30, p[1] + r + 20), (p[0] + 10, p[1] + 20 + golpe), (p[0] + 40, p[1] - 10 + golpe),
+              (p[0] + 80, p[1] + 10 + golpe), (p[0] + 110, p[1] + r + 20)], s + 40, TINTA)
+    forma(c, ft.elipse(p[0] + 10, p[1] + 10 + golpe, 16, 32, rot=0.3, n=12), s + 41, TINTA)
+    # la foto encima, como una máscara que se levanta
+    k = suave(tramo(td, t_sube, t_sube + 0.6))
+    c.save()
+    c.translate(p[0] + 60 * k, p[1] - (r * 1.25) * k)
+    c.rotate(-0.35 * k)
+    avatar(c, (0, 0), r - 6, s + 50 + hv, PRIMA_FONDO, pelo="largo")
+    c.restore()
+    c.restore()
+
+
+def placa_policia(c, p, s, k=1.0):
+    """Escudo genérico (sin insignias reales) con una estrella."""
+    if k <= 0:
+        return
+    c.save()
+    c.translate(*p)
+    c.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k)
+    forma(c, [(0, -78), (66, -52), (60, 20), (0, 78), (-60, 20), (-66, -52)], s, _hex("#5C7C93"), ancho=3.4)
+    pts = []
+    for i in range(10):
+        r = 34 if i % 2 == 0 else 14
+        a = -math.pi / 2 + i * math.pi / 5
+        pts.append((r * math.cos(a), -4 + r * math.sin(a)))
+    forma(c, pts, s + 1, _hex("#E2B33C"), ancho=2.4)
+    c.restore()
+
+
+def flecha_puntos(c, a, b, k, s, color=None, alfa=0.9, paso=36):
+    if k <= 0:
+        return
+    d = math.hypot(b[0] - a[0], b[1] - a[1])
+    n = int(d / paso * k)
+    for i in range(n + 1):
+        q = lerp_p(a, b, i * paso / d)
+        c.arc(q[0], q[1], 6, 0, 2 * math.pi)
+        c.set_source_rgba(*(color or HUESO_T), alfa)
+        c.fill()
+
+
+def pantalla_llamada(td, t_contesta, hv):
+    def fn(c, caja):
+        x, y, w, h = caja
+        c.set_source_rgb(*_hex("#3F4A52"))
+        c.rectangle(*caja)
+        c.fill()
+        cx, cy = x + w / 2, y + 300
+        if td < t_contesta:
+            for i in range(3):
+                fase = (td * 0.9 + i / 3) % 1
+                c.arc(cx, cy, 110 + 140 * fase, 0, 2 * math.pi)
+                c.set_source_rgba(*HUESO_T, 0.5 * (1 - fase))
+                c.set_line_width(4)
+                c.stroke()
+        avatar(c, (cx, cy), 110, 950 + hv, PRIMA_FONDO, pelo="largo")
+        if td >= t_contesta:
+            texto(c, "?", cx + 130, cy - 80, 120, hervor=hv, color=HUESO_T)
+            garabato(c, cx - 50, cy + 190, 100, 960 + hv, alfa=1.0)
+        forma(c, ft.elipse(cx, y + h - 110, 50, 50, n=18), 970 + hv, _hex("#C9776B"), ancho=2.6)
+    return fn
+
+
+def escena3(c, t, td, hv):
+    """Tu prima te escribe: te mandé un código por error… Si alguien te pide un código, llámalo antes."""
+    f = [a for a, _, _ in frases_de(3)]
+    bus(c, t, hv)
+    oscurecer(c, 0.55)
+    corte1, corte2 = f[2] - 0.15, f[5] - 0.15
+
+    if td < corte1:
+        # el chat de la prima llega (el celular vibra en el cuadro 0)
+        x_cel = lerp(960, 1360, suave(tramo(td, f[1] - 0.2, f[1] + 0.3)))
+        vib = 7 * math.sin(td * 70) * (1 - tramo(td, 0.0, 0.7))
+        er.celular_cerca(c, (x_cel + vib, 600), 1200 + hv, pantalla_prima(td, hv))
+        if td >= f[1]:
+            k = suave(tramo(td, f[1], f[1] + 0.35))
+            cen = (560, 540)
+            c.save()
+            c.translate(*cen)
+            c.scale(k, k)
+            c.translate(-cen[0], -cen[1])
+            mascara_prima(c, cen, 260, 1500, td, f[1] + 1.55, hv)
+            c.restore()
+            linea_mano(c, [(cen[0] + 250, cen[1] - 120), (x_cel - 180, 250)], 1550 + hv, ancho=4, color=HUESO_T,
+                       alfa=0.7 * k)
+        er.contador(c, "MITO 2", td, 0.3, color=HUESO_T)
+        return
+
+    if td < corte2:
+        # la cadena: prima (robada) → tú → mamá
+        oscurecer(c, 0.3)
+        er.contador(c, "MITO 2", td, 0.0, color=HUESO_T)
+        PRI, TU, MAMA = (400, 470), (960, 470), (1520, 470)
+        ap = suave(tramo(td, corte1, corte1 + 0.35))
+        # una mano de tinta baja y se lleva la cuenta de la prima
+        agarra = tramo(td, f[2] + 0.2, f[2] + 0.9)
+        avatar(c, PRI, 120 * ap, 1600 + hv, PRIMA_FONDO, tachado=tramo(td, f[2] + 1.0, f[2] + 1.6), pelo="largo")
+        if 0 < agarra < 1 or td < f[2] + 1.6 and agarra >= 1:
+            yy = lerp(-120, PRI[1] - 60, math.sin(math.pi * min(1, agarra) * 0.5))
+            sale = tramo(td, f[2] + 1.0, f[2] + 1.6)
+            yy = lerp(yy, -200, sale)
+            forma(c, [(PRI[0] - 40, yy - 400), (PRI[0] - 50, yy + 20), (PRI[0] - 20, yy + 70), (PRI[0] + 30, yy + 60),
+                      (PRI[0] + 50, yy + 10), (PRI[0] + 40, yy - 400)], 1610 + hv, TINTA)
+        hipot = tramo(td, f[3] + 1.8, f[3] + 2.3)          # «si pasas el código…» (lo que no pasa)
+        avatar(c, TU, 120 * ap, 1620 + hv, tachado=hipot)
+        avatar(c, MAMA, 120 * ap, 1630 + hv, MAMA_FONDO, pelo="mono")
+        # desde su WhatsApp van por la tuya
+        k1 = tramo(td, f[3], f[3] + 0.9)
+        flecha_puntos(c, (PRI[0] + 150, PRI[1]), (TU[0] - 150, TU[1]), k1, 1640)
+        if f[3] + 0.9 <= td:
+            rayitas(c, TU[0], TU[1] + 200, 1650 + hv, td, ancho=40, sep=14)
+        if 0 < k1 < 1:
+            q = lerp_p((PRI[0] + 150, PRI[1]), (TU[0] - 150, TU[1]), k1)
+            c.save()
+            c.translate(q[0], q[1] - 70)
+            c.scale(0.6, 0.6)
+            icono_chat(c, (0, 0), 1660 + hv)
+            c.restore()
+        flecha_puntos(c, (TU[0] + 150, TU[1]), (MAMA[0] - 150, MAMA[1]), tramo(td, f[3] + 2.3, f[3] + 2.9), 1670,
+                      alfa=0.6)
+        if td > f[3] + 2.9:
+            billete(c, (MAMA[0], MAMA[1] + 200), 1680 + hv, 0.9)
+        # la Policía lo advierte: con las cuentas robadas les escriben a los contactos
+        placa_policia(c, (960, 170), 1690 + hv, suave(tramo(td, f[4], f[4] + 0.4)))
+        contactos = [(260 + i * 233, 880) for i in range(7)]
+        for i, q in enumerate(contactos):
+            t0 = f[4] + 1.6 + i * 0.35
+            if td < t0:
+                continue
+            origen = PRI if i % 2 == 0 else TU
+            flecha_puntos(c, (origen[0], origen[1] + 130), (q[0], q[1] - 50), tramo(td, t0, t0 + 0.5), 1700 + i,
+                          alfa=0.55, paso=30)
+            if td > t0 + 0.5:
+                avatar(c, q, 44, 1720 + i * 3 + hv, _hex(["#C9B79C", "#9CC59A", "#B7C6D6", "#D7C27A"][i % 4]),
+                       pelo=[None, "largo", "mono", None, "largo", None, "mono"][i])
+        return
+
+    # llámalo antes: el personaje no contesta el chat, toca «llamar»
+    oscurecer(c, 0.15)
+    er.contador(c, "MITO 2", td, 0.0, color=HUESO_T)
+    t_toca = f[5] + 0.9
+    t_contesta = f[5] + 2.3
+    t_vuelve = f[6] + 0.1
+    centro = (1340, 600)
+    if td < t_toca:
+        pant = pantalla_prima(td, hv)
+    elif td < t_vuelve:
+        pant = pantalla_llamada(td, t_contesta, hv)
+    else:
+        pant = pantalla_prima(td, hv, banner=tramo(td, t_vuelve + 0.2, t_vuelve + 0.7))
+    er.celular_cerca(c, centro, 1200 + hv, pant)
+    k = suave(tramo(td, f[5] + 0.1, t_toca)) * (1 - tramo(td, t_toca + 0.2, t_toca + 0.6))
+    er.dedo_toca(c, (1518, 246), 1400 + hv, k)
+    escribir(c, "LLÁMALO ANTES.", 560, 560, 110, td, f[5] + 0.4, dur=0.6, hervor=hv, color=HUESO_T)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3}
 
 
 # ------------------------------------------------------------ render
