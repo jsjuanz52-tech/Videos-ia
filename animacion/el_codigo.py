@@ -789,7 +789,247 @@ def escena3(c, t, td, hv):
     escribir(c, "LLÁMALO ANTES.", 560, 560, 110, td, f[5] + 0.4, dur=0.6, hervor=hv, color=HUESO_T)
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3}
+# ------------------------------------------------------------ escena 4 · MITO 3
+def noche(c, hv, foco, oscuro=0.78):
+    er.sala(c, hv)
+    er.noche_sala(c, [(foco, 650, 0.65)], oscuro=oscuro)
+
+
+def aviso(c, p, s, esc=1.0):
+    """Rectángulo gris con triángulo de alerta (sin texto)."""
+    c.save()
+    c.translate(*p)
+    c.scale(esc, esc)
+    forma(c, rect_pts(-190, -150, 380, 300), s, _hex("#D8D9DB"), ancho=2.6)
+    forma(c, [(0, -100), (90, 50), (-90, 50)], s + 1, _hex("#E2B33C"), ancho=4)
+    linea_mano(c, [(0, -50), (0, 5)], s + 2, ancho=10, color=TINTA)
+    c.arc(0, 28, 7, 0, 2 * math.pi)
+    c.set_source_rgb(*TINTA)
+    c.fill()
+    garabato(c, -110, 100, 220, s + 3, ancho=4)
+    c.restore()
+
+
+def chapa_numero(c, p, s, alfa=1.0):
+    """Tu número: una etiqueta con un teléfono pequeño y garabatos."""
+    c.save()
+    c.push_group()
+    forma(c, rect_pts(p[0] - 120, p[1] - 40, 240, 80), s, _hex("#F3EEE2"), ancho=3)
+    icono_llamar(c, (p[0] - 78, p[1]), s + 1, 0.9)
+    garabato(c, p[0] - 40, p[1], 130, s + 2, ancho=5)
+    c.pop_group_to_source()
+    c.paint_with_alpha(alfa)
+    c.restore()
+
+
+def cajitas_codigo(c, cx, cy, n_llenas, hv, tam=56):
+    """Seis casillas donde TÚ escribes el código, en tu propio celular."""
+    digs = [ch for ch in CODIGO if ch != " "]
+    for i in range(6):
+        x = cx - 3 * 66 + i * 66
+        forma(c, rect_pts(x, cy - 50, 56, 70), 980 + i + hv, _hex("#FBF6E6"), ancho=2.2)
+        if i < n_llenas:
+            texto(c, digs[i], x + 28, cy + 6, tam, hervor=hv, color=CORAL)
+
+
+def icono_compu(c, p, s, esc=1.0):
+    c.save()
+    c.translate(*p)
+    c.scale(esc, esc)
+    forma(c, rect_pts(-46, -34, 92, 60), s, _hex("#8C97A3"), ancho=2.4)
+    forma(c, [(-60, 30), (60, 30), (68, 42), (-68, 42)], s + 1, _hex("#B9BEC2"), ancho=2.4)
+    c.restore()
+
+
+def icono_cel(c, p, s, esc=1.0):
+    c.save()
+    c.translate(*p)
+    c.scale(esc, esc)
+    forma(c, rect_pts(-22, -38, 44, 76), s, ft.C["negro"], ancho=2.4)
+    forma(c, rect_pts(-16, -30, 32, 56), s + 1, _hex("#F3EEE2"), ancho=1.4)
+    c.restore()
+
+
+def pulgar_arriba(c, p, s, esc=1.0):
+    c.save()
+    c.translate(*p)
+    c.scale(esc, esc)
+    piel = HUESO_T
+    forma(c, rect_pts(-40, -6, 50, 60), s, piel, ancho=2.6)
+    forma(c, [(-14, -6), (-10, -50), (4, -58), (10, -40), (6, -6)], s + 1, piel, ancho=2.6)
+    forma(c, rect_pts(-58, -2, 18, 60), s + 2, _hex("#8C97A3"), ancho=2.4)
+    c.restore()
+
+
+def pantalla_m3(td, f, hv):
+    """La pantalla de tu celular durante todo el mito 3, según el momento."""
+    def fn(c, caja):
+        x, y, w, h = caja
+        cx = x + w / 2
+        c.set_source_rgb(*_hex("#F3EEE2"))
+        c.rectangle(*caja)
+        c.fill()
+        if td < f[3] - 0.15:                                  # el aviso
+            aviso(c, (cx, y + 300), 990 + hv, 0.95)
+            return
+        if td < f[5] - 0.15:                                  # volver a iniciar sesión
+            forma(c, rect_pts(x + 40, y + 200, w - 80, 80), 1000 + hv, _hex("#FBF6E6"), ancho=2.4)
+            icono_llamar(c, (x + 80, y + 240), 1001 + hv, 0.9)
+            garabato(c, x + 120, y + 240, 220, 1002 + hv, ancho=5)
+            llega = f[3] + 1.0
+            if td >= llega:                                    # llega el SMS con el código
+                k = suave(tramo(td, llega, llega + 0.3))
+                by = y - 160 + 200 * k
+                forma(c, rect_pts(x + 20, by, w - 40, 130), 1003 + hv, _hex("#E4DED0"), ancho=2.4)
+                brillo_coral(c, (cx, by + 70), 0.9, 140)
+                codigo_texto(c, cx, by + 95, 72, hv=hv)
+            n = int(max(0, min(6, (td - (llega + 0.9)) / 0.22 + 1))) if td > llega + 0.9 else 0
+            if n:
+                brillo_coral(c, (cx, y + 400), 0.6, 220)
+            cajitas_codigo(c, cx, y + 420, n, hv)
+            if td > f[4]:
+                linea_mano(c, [(cx - 50, y + 600), (cx - 10, y + 640), (cx + 60, y + 560)], 1010 + hv, ancho=12,
+                           color=TINTA, alfa=tramo(td, f[4], f[4] + 0.3))
+            return
+        if td < f[6] - 0.15:                                  # dispositivos vinculados
+            filas = [(icono_cel, True), (icono_compu, False)]
+            t_toca = f[5] + 2.4
+            for i, (ic, mio) in enumerate(filas):
+                fy = y + 150 + i * 170
+                dx = 0 if mio else -w * suave(tramo(td, t_toca + 0.3, t_toca + 0.8))
+                c.save()
+                c.translate(dx, 0)
+                forma(c, rect_pts(x + 24, fy, w - 48, 140), 1020 + i + hv, _hex("#FBF6E6"), ancho=2.2)
+                ic(c, (x + 90, fy + 70), 1025 + i + hv, 1.0)
+                garabato(c, x + 160, fy + 70, 180, 1030 + i + hv, ancho=4)
+                if not mio:
+                    texto(c, "?", x + w - 70 + dx, fy + 95, 80, hervor=hv, color=TINTA)
+                c.restore()
+            return
+        if td < f[7] - 0.15:                                  # avisarles a tus contactos (grupo familiar)
+            c.set_source_rgb(*_hex("#E4DED0"))
+            c.rectangle(x, y, w, 110)
+            c.fill()
+            for i, (fondo, pelo) in enumerate(((MAMA_FONDO, "mono"), (PRIMA_FONDO, "largo"), (None, None))):
+                avatar(c, (x + 60 + i * 50, y + 56), 34, 1040 + i + hv, fondo, pelo=pelo)
+            k = suave(tramo(td, f[6] + 0.4, f[6] + 0.8))
+            if k > 0:
+                forma(c, rect_pts(x + w - 24 - 300 * k, y + 160, 300 * k, 170), 1050 + hv, _hex("#D9E6D2"), ancho=2.4)
+                if k >= 1:
+                    garabato(c, x + w - 300, y + 210, 240, 1051 + hv, ancho=4)
+                    garabato(c, x + w - 300, y + 260, 160, 1052 + hv, ancho=4)
+            if td > f[6] + 1.6:
+                forma(c, rect_pts(x + 24, y + 380, 150, 130), 1053 + hv, _hex("#FBF6E6"), ancho=2.4)
+                avatar(c, (x + 24, y + 380), 26, 1054 + hv, MAMA_FONDO, pelo="mono")
+                pulgar_arriba(c, (x + 108, y + 452), 1055 + hv, 0.9 + 0.1 * tramo(td, f[6] + 1.6, f[6] + 1.8))
+            return
+        # si te pide una clave que tú no pusiste
+        forma(c, rect_pts(x + 40, y + 160, w - 80, 380), 1060 + hv, _hex("#FBF6E6"), ancho=2.4)
+        er.candado(c, (cx, y + 280), 1061 + hv, 1.6, color=_hex("#8C97A3"))
+        forma(c, rect_pts(x + 80, y + 400, w - 160, 70), 1062 + hv, _hex("#F3EEE2"), ancho=2)
+        for i in range(6):
+            c.arc(x + 130 + i * 44, y + 435, 9, 0, 2 * math.pi)
+            c.set_source_rgb(*TINTA)
+            c.fill()
+        texto(c, "?", cx + 150, y + 300, 110, hervor=hv, color=TINTA)
+    return fn
+
+
+def escena4(c, t, td, hv):
+    """Tu número ya está en otro teléfono… Sí se recupera."""
+    f = [a for a, _, _ in frases_de(4)]
+    ESQ = (f[2] - 0.15, f[3] - 0.15)
+
+    if ESQ[0] <= td < ESQ[1]:
+        # un número, un teléfono a la vez: tu número está en el celular ajeno
+        noche(c, hv, (960, 500), oscuro=0.85)
+        er.contador(c, "MITO 3", td, 0.0, color=HUESO_T)
+        TUYO, AJENO = (560, 560), (1360, 560)
+
+        def pant_tuyo(cc, caja):
+            cc.set_source_rgb(*_hex("#F3EEE2"))
+            cc.rectangle(*caja)
+            cc.fill()
+            aviso(cc, (caja[0] + caja[2] / 2, caja[1] + 200), 1100 + hv, 0.55)
+
+        def pant_ajeno(cc, caja):
+            cc.set_source_rgb(*_hex("#8C97A3"))
+            cc.rectangle(*caja)
+            cc.fill()
+        telefono(c, TUYO, 1110 + hv, pant_tuyo)
+        telefono(c, AJENO, 1120 + hv, pant_ajeno)
+        mano_tinta(c, (AJENO[0] - 60, AJENO[1] + 180), 1130 + hv, td)
+        # la chapa del número baja a un solo teléfono: el ajeno
+        k = suave(tramo(td, ESQ[0] + 0.6, ESQ[0] + 1.6))
+        p = lerp_p((960, 220), (AJENO[0], AJENO[1] - 60), k)
+        chapa_numero(c, p, 1140 + hv)
+        # en tu celular, el lugar vacío (de puntos)
+        if k >= 1:
+            for i in range(14):
+                a = i / 14 * 2 * math.pi
+                c.arc(TUYO[0] + 110 * math.cos(a), TUYO[1] + 80 + 40 * math.sin(a), 5, 0, 2 * math.pi)
+                c.set_source_rgba(*HUESO_T, 0.8)
+                c.fill()
+        return
+
+    x_cel = 1340 if td >= f[1] - 0.2 else lerp(960, 1340, 0)
+    x_cel = lerp(960, 1340, suave(tramo(td, f[1] - 0.4, f[1]))) if td < ESQ[0] else 1340
+    noche(c, hv, (x_cel, 520))
+    er.contador(c, "MITO 3", td, 0.3, color=HUESO_T)
+    vib = 7 * math.sin(td * 70) * (1 - tramo(td, 0.0, 0.7))
+    er.celular_cerca(c, (x_cel + vib, 600), 1200 + hv, pantalla_m3(td, f, hv))
+
+    if td < ESQ[0]:
+        escribir(c, "SÍ SE RECUPERA.", 560, 560, 110, td, f[1] + 0.3, dur=0.6, hervor=hv, color=HUESO_T)
+    # el otro teléfono queda afuera: globo con el celular ajeno y una puerta que se cierra de golpe
+    if f[4] - 0.1 <= td < f[5] - 0.15:
+        cen, r = (560, 520), 250
+        k = suave(tramo(td, f[4] - 0.1, f[4] + 0.2))
+        c.save()
+        c.translate(*cen)
+        c.scale(k, k)
+        c.translate(-cen[0], -cen[1])
+        forma(c, ft.elipse(cen[0], cen[1], r, r, n=30), 1300 + hv, _hex("#3A3632"), ancho=4)
+        c.save()
+        c.arc(cen[0], cen[1], r - 3, 0, 2 * math.pi)
+        c.clip()
+        apaga = tramo(td, f[4] + 0.3, f[4] + 0.5)
+        forma(c, rect_pts(cen[0] - 80, cen[1] - 140, 160, 280), 1310 + hv, ft.C["negro"], ancho=3)
+        c.set_source_rgb(*tuple(lerp(_hex("#8C97A3")[i], 0.12, apaga) for i in range(3)))
+        c.rectangle(cen[0] - 68, cen[1] - 124, 136, 248)
+        c.fill()
+        mano_tinta(c, (cen[0] - 30, cen[1] + 90), 1320 + hv, td)
+        puerta = suave(tramo(td, f[4] + 0.5, f[4] + 0.75))
+        if puerta > 0:
+            ancho_p = 2 * r * puerta
+            forma(c, rect_pts(cen[0] - r, cen[1] - r, ancho_p, 2 * r), 1330 + hv, er.COL["mueble"], ancho=4)
+            if puerta >= 1:
+                c.arc(cen[0] + r - 70, cen[1], 14, 0, 2 * math.pi)
+                c.set_source_rgb(*_hex("#E2B33C"))
+                c.fill()
+        c.restore()
+        c.restore()
+        if f[4] + 0.75 < td < f[4] + 1.0:                     # golpe
+            for i in range(5):
+                a = -0.9 + i * 0.45
+                linea_mano(c, [(cen[0] + (r + 20) * math.cos(a), cen[1] + (r + 20) * math.sin(a)),
+                               (cen[0] + (r + 70) * math.cos(a), cen[1] + (r + 70) * math.sin(a))], 1340 + i,
+                           ancho=6, color=HUESO_T)
+    # dispositivo desconocido: el dedo lo toca
+    if f[5] - 0.15 <= td < f[6] - 0.15:
+        t_toca = f[5] + 2.4
+        k = suave(tramo(td, t_toca - 0.7, t_toca)) * (1 - tramo(td, t_toca + 0.3, t_toca + 0.7))
+        er.dedo_toca(c, (x_cel + 120, 190 + 150 + 170 + 70), 1400 + hv, k)
+    # la ayuda está en la descripción: flecha hacia abajo
+    if td >= f[7] + 2.2:
+        k = tramo(td, f[7] + 2.2, f[7] + 2.8)
+        pts = [(560, 300), (560, 300 + 600 * k)]
+        linea_mano(c, pts, 1500 + hv, ancho=12, color=HUESO_T)
+        if k >= 1:
+            linea_mano(c, [(480, 820), (560, 910), (640, 820)], 1501 + hv, ancho=12, color=HUESO_T)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4}
 
 
 # ------------------------------------------------------------ render
