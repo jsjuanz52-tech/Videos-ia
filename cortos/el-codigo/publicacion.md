@@ -76,3 +76,117 @@ Uno por día, sin huecos, a las 12:00 a. m. de Colombia (la hora que funcionó c
 | Short 3 · dos pasos | `render/el-codigo_short3_final.mp4` | miércoles 16 de diciembre, 12:00 a. m. |
 
 Orden: primero el gancho más fuerte (el de la mamá, 58 en hookscore), después la prima, y al final el que dice qué activar.
+
+## Shorts
+
+Los arma `animacion/short_codigo.py` (`python3 short_codigo.py todos`). Archivos en `render/el-codigo_shortN_final.mp4`. Todos de menos de 60 s, para que un reclamo de Content ID por la música no los bloquee.
+
+Reglas para los tres (las mismas de EL ROUTER., más lo que pidió el informe del 12-dic):
+- Cada Short con su propio título, distinto del video largo y de los otros dos.
+- Descripción corta, sin capítulos y sin bloque de tags; firmada con Zarp Tecno.
+- Los tags van en el campo **Etiquetas** de Studio, no en la descripción.
+- Video relacionado: el video completo de EL CÓDIGO. (súbelo antes).
+- Comentario fijado con una pregunta que se conteste en una palabra, sin emoji. Fíjalo apenas salga.
+- Uno por día, a las 12:00 a. m. de Colombia (ver Calendario de subida).
+
+### Short 1 · nunca lo mandes (30,2 s) · `el-codigo_short1_final.mp4`
+
+Subir: lunes 14 de diciembre, 12:00 a. m.
+
+Título (para el campo Título):
+```
+Nunca mandes ese código de 6 números
+```
+
+Descripción:
+```
+Te llega un SMS de WhatsApp con seis números y alguien te pide que se los pases. Si lo mandas, se quedan con tu cuenta y le escriben a tu mamá pidiendo plata como si fueras tú.
+Ese código es la llave de tu WhatsApp. No se le pasa a nadie: ni por chat, ni por llamada.
+
+Fuente: WhatsApp, recibí un código de verificación que no había solicitado: https://faq.whatsapp.com/479314433984258/?locale=es_LA
+
+Los 4 mitos del robo de WhatsApp, en el video completo del canal.
+
+Zarp Tecno: la tecnología de todos los días, explicada sin humo.
+Música: sakuracloud, miffy cafe.
+
+#shorts #whatsapp #estafa
+```
+
+Etiquetas (para el campo Etiquetas):
+```
+codigo de whatsapp, me llego un codigo de whatsapp, codigo de 6 digitos, codigo de verificacion whatsapp, no compartas el codigo, robo de cuenta whatsapp, zarp tecno
+```
+
+Comentario fijado:
+```
+¿Alguna vez te ha llegado un código de WhatsApp que no pediste? Sí o no.
+```
+
+### Short 2 · tu prima (26,7 s) · `el-codigo_short2_final.mp4`
+
+Subir: martes 15 de diciembre, 12:00 a. m.
+
+Título (para el campo Título):
+```
+Tu prima te pide un código: NO es ella
+```
+
+Descripción:
+```
+Te escribe tu prima: te mandé un código por error, me lo pasas? Es su foto y su nombre, pero no es ella. Primero le robaron la cuenta y ahora, desde su WhatsApp, van por la tuya.
+Si alguien te pide un código, llámalo antes por teléfono. Y aunque de verdad sea tu prima, el código no se pasa.
+
+Fuente: Policía Nacional de Colombia, alerta para evitar el robo de cuentas de WhatsApp (IFM Noticias): https://ifmnoticias.com/seguridad/policia-nacional-emite-alerta-y-recomendaciones-para-evitar-el-robo-de-cuentas-de-whatsapp/
+
+La prima es un ejemplo inventado. Los 4 mitos, en el video completo del canal.
+
+Zarp Tecno: la tecnología de todos los días, explicada sin humo.
+Música: sakuracloud, miffy cafe.
+
+#shorts #whatsapp #estafa
+```
+
+Etiquetas (para el campo Etiquetas):
+```
+estafa por whatsapp, me piden un codigo por whatsapp, te mande un codigo por error, suplantacion whatsapp, cuenta de whatsapp robada, estafa familiar whatsapp, zarp tecno
+```
+
+Comentario fijado:
+```
+¿A alguien de tu familia le han escrito así pidiendo un código? Sí o no.
+```
+
+### Short 3 · dos pasos (23,6 s) · `el-codigo_short3_final.mp4`
+
+Subir: miércoles 16 de diciembre, 12:00 a. m.
+
+Título (para el campo Título):
+```
+Activa esto y no te roban el WhatsApp
+```
+
+Descripción:
+```
+Aunque un día pases el código, esto te protege: la verificación en dos pasos. Pones una clave que solo tú sabes y, cuando alguien quiera registrar tu número en otro teléfono, WhatsApp le pide esa clave. Con el código solo no le alcanza.
+Cómo activarla: Ajustes, Cuenta, Verificación en dos pasos.
+
+Fuente: WhatsApp, información acerca de la verificación en dos pasos: https://faq.whatsapp.com/1278661612895630/?locale=es_LA
+
+Los 4 mitos del robo de WhatsApp, en el video completo del canal.
+
+Zarp Tecno: la tecnología de todos los días, explicada sin humo.
+Música: sakuracloud, miffy cafe.
+
+#shorts #whatsapp #seguridad
+```
+
+Etiquetas (para el campo Etiquetas):
+```
+verificacion en dos pasos whatsapp, como activar verificacion en dos pasos, proteger mi whatsapp, que no me roben el whatsapp, seguridad whatsapp, clave de whatsapp, zarp tecno
+```
+
+Comentario fijado:
+```
+¿Ya tienes activada la verificación en dos pasos en tu WhatsApp? Sí o no.
+```
