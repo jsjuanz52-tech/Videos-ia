@@ -896,7 +896,7 @@ def escena4(c, t, td, hv):
         if td < cortes[1]:
             late = 0.5 + 0.5 * math.sin(2 * math.pi * td / 0.9)
             forma(c, ft.elipse(*tog, 84, 50, n=24), 1720 + hv, None, ancho=4 + 2 * late)
-            escribir(c, "VIENE APAGADO.", 580, 520, 100, td, f[0] + 2.6, dur=0.6, hervor=hv, color=HUESO_T)
+            escribir(c, "VIENE APAGADO.", 700, 520, 90, td, f[0] + 2.6, dur=0.6, hervor=hv, color=HUESO_T)
         else:
             dedo = suave(tramo(td, toque - 0.35, toque)) * (1 - tramo(td, toque + 0.2, toque + 0.5))
             er.dedo_toca(c, tog, 1730 + hv, dedo)
@@ -935,8 +935,8 @@ def escena4(c, t, td, hv):
         pixel_chico(c, (1300, 560), 1760 + hv, tramo(td, toque, toque + 2 / DPS), tramo(td, cortes[5], cortes[5] + 0.3))
         dedo = suave(tramo(td, toque - 0.35, toque)) * (1 - tramo(td, toque + 0.2, toque + 0.5))
         er.dedo_toca(c, (1355, 540), 1780 + hv, dedo)
-        escribir(c, "OPTIMIZACIÓN", 620, 480, 100, td, f[5] + 0.6, dur=0.5, hervor=hv, color=HUESO_T)
-        escribir(c, "DE CARGA.", 620, 610, 100, td, f[5] + 1.0, dur=0.4, hervor=hv, color=HUESO_T)
+        escribir(c, "OPTIMIZACIÓN", 690, 480, 100, td, f[5] + 0.6, dur=0.5, hervor=hv, color=HUESO_T)
+        escribir(c, "DE CARGA.", 690, 610, 100, td, f[5] + 1.0, dur=0.4, hervor=hv, color=HUESO_T)
     else:
         # actívalo hoy: a dormir, y el celular se queda en 85 %
         plano_cuarto(c, t, td, hv, 1.0, luz=0.6, respira=respira, nivel=0.85, hora=(10, 0))
