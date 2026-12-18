@@ -1,0 +1,170 @@
+[
+  {
+    "inicio": 0.5,
+    "fin": 2.047,
+    "texto": "Son las tres de la mañana.",
+    "parte": 0
+  },
+  {
+    "inicio": 2.497,
+    "fin": 5.482,
+    "texto": "Tu celular lleva horas al cien por ciento, enchufado.",
+    "parte": 0
+  },
+  {
+    "inicio": 5.932,
+    "fin": 7.223,
+    "texto": "¿Eso lo está dañando?",
+    "parte": 0
+  },
+  {
+    "inicio": 8.123,
+    "fin": 10.104,
+    "texto": "Cargarlo de noche no es el problema.",
+    "parte": 1
+  },
+  {
+    "inicio": 10.554,
+    "fin": 13.754,
+    "texto": "Lo que gasta la batería es quedarse llena muchas horas.",
+    "parte": 1
+  },
+  {
+    "inicio": 14.204,
+    "fin": 21.833,
+    "texto": "Google lo dice en su ayuda: si el teléfono pasa mucho tiempo al cien por ciento, con el tiempo eso puede dañar la batería.",
+    "parte": 1
+  },
+  {
+    "inicio": 22.283,
+    "fin": 24.248,
+    "texto": "Y el calor la gasta todavía más.",
+    "parte": 1
+  },
+  {
+    "inicio": 24.698,
+    "fin": 29.084,
+    "texto": "Apple dice que cargarlo con mucho calor puede dañarla de forma permanente.",
+    "parte": 1
+  },
+  {
+    "inicio": 29.534,
+    "fin": 32.078,
+    "texto": "Así que nada de cargarlo debajo de la almohada.",
+    "parte": 1
+  },
+  {
+    "inicio": 32.528,
+    "fin": 35.674,
+    "texto": "La buena noticia: tu celular ya sabe cuidarse.",
+    "parte": 1
+  },
+  {
+    "inicio": 36.124,
+    "fin": 37.618,
+    "texto": "Solo tienes que activarlo.",
+    "parte": 1
+  },
+  {
+    "inicio": 38.518,
+    "fin": 40.943,
+    "texto": "Tu iPhone ya sabe a qué hora te despiertas.",
+    "parte": 2
+  },
+  {
+    "inicio": 41.393,
+    "fin": 47.755,
+    "texto": "Con la carga optimizada, se detiene en el ochenta por ciento y termina de cargar poco antes de que lo desenchufes.",
+    "parte": 2
+  },
+  {
+    "inicio": 48.205,
+    "fin": 50.001,
+    "texto": "Así pasa menos horas lleno.",
+    "parte": 2
+  },
+  {
+    "inicio": 50.451,
+    "fin": 52.974,
+    "texto": "Viene activada de fábrica, pero revísala.",
+    "parte": 2
+  },
+  {
+    "inicio": 53.424,
+    "fin": 55.898,
+    "texto": "Ajustes, Batería, Carga.",
+    "parte": 2
+  },
+  {
+    "inicio": 56.348,
+    "fin": 60.112,
+    "texto": "En modelos anteriores al quince, Salud y carga de la batería.",
+    "parte": 2
+  },
+  {
+    "inicio": 60.562,
+    "fin": 63.389,
+    "texto": "Necesita unas dos semanas para aprender tu rutina.",
+    "parte": 2
+  },
+  {
+    "inicio": 64.289,
+    "fin": 69.055,
+    "texto": "En muchos Samsung, el ajuste que cuida la batería viene apagado de fábrica.",
+    "parte": 3
+  },
+  {
+    "inicio": 69.505,
+    "fin": 71.329,
+    "texto": "Se llama Proteger la batería.",
+    "parte": 3
+  },
+  {
+    "inicio": 71.779,
+    "fin": 75.463,
+    "texto": "Pone un tope de carga, por ejemplo en el ochenta y cinco por ciento.",
+    "parte": 3
+  },
+  {
+    "inicio": 75.913,
+    "fin": 81.243,
+    "texto": "Samsung explica que así, aunque lo dejes cargando más de la cuenta, no le acorta la vida.",
+    "parte": 3
+  },
+  {
+    "inicio": 81.693,
+    "fin": 87.048,
+    "texto": "Ajustes, Mantenimiento y batería, Batería, Más ajustes de batería.",
+    "parte": 3
+  },
+  {
+    "inicio": 87.498,
+    "fin": 90.243,
+    "texto": "Y en un Pixel se llama Optimización de carga.",
+    "parte": 3
+  },
+  {
+    "inicio": 90.693,
+    "fin": 92.969,
+    "texto": "Actívalo hoy, antes de acostarte.",
+    "parte": 3
+  },
+  {
+    "inicio": 93.869,
+    "fin": 95.708,
+    "texto": "Cárgalo de noche, tranquilo.",
+    "parte": 4
+  },
+  {
+    "inicio": 96.158,
+    "fin": 99.059,
+    "texto": "Que no se caliente, y activa ese ajuste una vez.",
+    "parte": 4
+  },
+  {
+    "inicio": 99.509,
+    "fin": 102.867,
+    "texto": "Mándaselo a quien desenchufa el celular a las tres de la mañana.",
+    "parte": 4
+  }
+]

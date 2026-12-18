@@ -38,7 +38,7 @@ Contador arriba a la izquierda: **la hora de la noche**, que avanza: `3:00 AM`, 
 
 ## 2. iPhone: ya sabe a qué hora te despiertas (0:42–1:14) · SHORT 2
 
-**V.O.:** Tu iPhone ya sabe a qué hora te despiertas. Con la carga optimizada, se detiene en el ochenta por ciento y termina de cargar poco antes de que lo desenchufes. Así pasa menos horas lleno. Viene activada de fábrica, pero revísala. Ajustes, Batería, Carga. En modelos anteriores al 15, Salud y carga de la batería. Necesita unas dos semanas para aprender tu rutina.
+**V.O.:** Tu iPhone ya sabe a qué hora te despiertas. Con la carga optimizada, se detiene en el ochenta por ciento y termina de cargar poco antes de que lo desenchufes. Así pasa menos horas lleno. Viene activada de fábrica, pero revísala. Ajustes, Batería, Carga. En modelos anteriores al quince, Salud y carga de la batería. Necesita unas dos semanas para aprender tu rutina.
 
 - **Se ve:** de noche, la batería ámbar sube y se detiene en `80 %`. El despertador avanza solo (agujas a 12 dibujos por segundo) de las 3 a las 5:30; la batería no se mueve. A las 6:00 vuelve a subir y llega a `100 %` justo cuando suena la alarma. El personaje se despierta, desenchufa y se lo lleva. Corte: primer plano del celular, el dedo recorre la ruta en tres pantallas simples (Ajustes con un engrane, Batería con el ícono, Carga con un interruptor que ya está encendido).
 - **Texto a mano:** `6:30 AM` · `SE DETIENE EN 80 %.` → `AJUSTES, BATERÍA, CARGA.`
