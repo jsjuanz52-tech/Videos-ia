@@ -62,7 +62,7 @@ Contador arriba a la izquierda: **la hora de la noche**, que avanza: `3:00 AM`, 
 
 ---
 
-**Duración:** unas 290 palabras de voz · unos 1:55 a 150 palabras por minuto; con pausas y los 3 s del cierre, unos 2:05. Se ajusta con la voz de George.
+**Duración:** 261 palabras de voz · unos 1:45 a 150 palabras por minuto; con pausas y los 3 s del cierre, unos 1:55–2:05. Se ajusta con la voz de George.
 
 En pantalla nunca hay más de 6 palabras a la vez contando el contador (`6:30 AM` + `AJUSTES, BATERÍA, CARGA.` = 5). Las rutas de Ajustes que la voz no alcanza a leer van solo en la descripción.
 
