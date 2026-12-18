@@ -316,14 +316,15 @@ def ondas_calor(c, x0, x1, y_base, alto, td, s, k=1.0, n=3, ancho=5):
         linea_mano(c, pts, s + i + dibujo(td) % 3, ancho=ancho, color=CALOR, alfa=0.85 * k)
 
 
-def plano_cuarto(c, t, td, hv, vuelta, ojo_abre=None, luz=0.0, encendido=1.0, respira=1.0, donde="mesa"):
+def plano_cuarto(c, t, td, hv, vuelta, ojo_abre=None, luz=0.0, encendido=1.0, respira=1.0, donde="mesa",
+                 nivel=1.0, hora=(3, 0)):
     cuarto(c, hv)
     if donde == "mesa":
         cable_mesa(c, 50 + hv)
     else:
         cable_almohada(c, 50 + hv)
     cobija(c, 300 + hv, suave(vuelta))
-    despertador(c, RELOJ, 400 + hv, 34, 3, 0)
+    despertador(c, RELOJ, 400 + hv, 34, *hora)
     foco = CEL if donde == "mesa" else ALMOHADA_CEL
     oscuridad(c, [(foco, 520, 0.55 + 0.45 * encendido), ((420, 330), 330, 0.5)], oscuro=0.74)
     if donde != "mesa":
@@ -432,7 +433,7 @@ def hoja_ayuda(c, p, s, k, variante, subraya):
     c.save()
     c.push_group()
     forma(c, rect_pts(x, y, w, h), s, _hex("#F3EEE2"))
-    forma(c, rect_pts(x, y, w, 70), s + 1, _hex("#8FA9C8") if variante == 0 else _hex("#B9AE97"))
+    forma(c, rect_pts(x, y, w, 70), s + 1, (_hex("#8FA9C8"), _hex("#B9AE97"), _hex("#8FB3A0"))[variante])
     for i in range(3):
         forma(c, ft.elipse(x + 30 + i * 26, y + 35, 8, 8, n=10), s + 2 + i, _hex("#F3EEE2"), ancho=2)
     forma(c, ft.elipse(x + 70, y + 140, 40, 40, n=20), s + 6, _hex("#E4DED0"), ancho=3)
@@ -477,15 +478,25 @@ def termometro(c, p, s, nivel, k=1.0):
 BAT_G = (1180, 560)
 
 
-def plano_bateria(c, td, hv, respira, hoja, subraya, perdida, minutos, calor, termo):
+def plano_bateria(c, td, hv, respira, hoja, subraya, perdida, minutos, calor, termo, nivel=1.0, marca=None,
+                  hora0=3, sano=0.0):
     """Diagrama: hoja de ayuda a la izquierda, batería grande a la derecha que pierde capacidad."""
     forma(c, rect_pts(-10, -10, W + 20, H + 20), 800 + hv, COLC["pared"], linea=False)
     oscuridad(c, [(BAT_G, 900, 1.0), ((420, 520), 500, 0.6)], oscuro=0.62)
     if hoja is not None:
         hoja_ayuda(c, (420, 560), 820 + hv + 40 * hoja[0], hoja[1], hoja[0], subraya)
-    despertador(c, (1660, 230), 860 + hv, 64, 3 + minutos // 60, minutos % 60)
-    brillo_ambar(c, BAT_G, 0.8 * respira * (1 - perdida), 420)
-    bateria(c, BAT_G, 520, 880 + hv, 1.0, perdida=perdida)
+    despertador(c, (1660, 230), 860 + hv, 64, hora0 + minutos // 60, minutos % 60)
+    brillo_ambar(c, BAT_G, 0.8 * respira * (1 - perdida) * (0.4 + 0.6 * nivel), 420)
+    bateria(c, BAT_G, 520, 880 + hv, nivel, perdida=perdida)
+    if marca is not None:
+        m = 520 * 0.07
+        mx = BAT_G[0] - 260 + m + (520 - 2 * m) * marca
+        ft.trazo(c, [(mx, BAT_G[1] - 150), (mx, BAT_G[1] - 120)], 885 + hv, ancho=6, color=HUESO_T)
+        ft.trazo(c, [(mx, BAT_G[1] + 120), (mx, BAT_G[1] + 150)], 886 + hv, ancho=6, color=HUESO_T)
+    if sano > 0:
+        q = (BAT_G[0] + 400, BAT_G[1] + 10)
+        linea_mano(c, [(q[0] - 40, q[1]), (q[0] - 8, q[1] + 36), (q[0] + 50, q[1] - 50)], 887 + hv, ancho=14,
+                   color=HUESO_T, alfa=sano)
     ondas_calor(c, BAT_G[0] - 200, BAT_G[0] + 200, BAT_G[1] - 170, 180, td, 900 + hv, calor, n=4, ancho=7)
     termometro(c, (1660, 560), 920 + hv, termo[1], termo[0])
 
@@ -792,7 +803,149 @@ def escena3(c, t, td, hv):
     er.contador(c, "6:30 AM", td, er_t0, color=HUESO_T)
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3}
+# ------------------------------------------------------------ escena 4 · Samsung y Pixel
+FUNDA = _hex("#7E8F86")
+
+
+def icono_mant(c, p, s):
+    """Mantenimiento: un círculo con una línea de pulso."""
+    forma(c, ft.elipse(p[0], p[1], 28, 28, n=16), s, _hex("#BFD3C6"), ancho=2.4)
+    linea_mano(c, [(p[0] - 20, p[1]), (p[0] - 8, p[1]), (p[0] - 2, p[1] - 14), (p[0] + 6, p[1] + 12),
+                   (p[0] + 12, p[1]), (p[0] + 20, p[1])], s + 1, ancho=4, color=TINTA)
+
+
+def tres_puntos(c, p, s):
+    for dx in (-16, 0, 16):
+        c.arc(p[0] + dx, p[1], 6, 0, 2 * math.pi)
+        c.set_source_rgb(*TINTA)
+        c.fill()
+
+
+def pantalla_android(etapa, marcada, hv, on):
+    """0 Ajustes · 1 Mantenimiento y batería · 2 Batería · 3 Más ajustes · 4 Proteger la batería."""
+    iconos = [lambda cc, q, ss: engrane(cc, q, ss), icono_mant,
+              lambda cc, q, ss: icono_bat_tinta(cc, q, ss), tres_puntos]
+
+    def fn(c, caja):
+        x, y, w, h = caja
+        c.set_source_rgb(*_hex("#EEF0EC"))
+        c.rectangle(*caja)
+        c.fill()
+        if etapa < 4:
+            fila(c, caja, 0, 1600 + etapa * 7 + hv, None, largo=140)
+            fila(c, caja, 1, 1610 + etapa * 7 + hv, iconos[etapa], marcada, 170)
+            fila(c, caja, 2, 1620 + etapa * 7 + hv, None, largo=120)
+        else:
+            icono_bat_tinta(c, (x + w / 2, y + 80), 1640 + hv, 1.3)
+            fila(c, caja, 1, 1650 + hv, None, largo=120, extra=lambda cc, q, ss: interruptor(cc, q, ss, on, 0.9))
+            for i in range(3):
+                garabato_n(c, x + 50, y + 360 + i * 40, 300 if i < 2 else 180, 1660 + i + hv, ancho=3)
+    return fn
+
+
+def celular_android(c, centro, s, contenido, funda=FUNDA, w=520, h=900):
+    x, y = centro[0] - w / 2 - 22, centro[1] - h / 2 - 22
+    forma(c, rect_pts(x, y, w + 44, h + 44), s + 50, funda, ancho=3)
+    er.celular_cerca(c, centro, s, contenido, w, h)
+
+
+def noche_10(c, hv):
+    cuarto(c, hv)
+    c.set_source_rgba(*_hex("#141A2B"), 0.5)
+    c.paint()
+
+
+def pixel_chico(c, p, s, on, k):
+    """Otro teléfono (Pixel), más pequeño, con su interruptor."""
+    if k <= 0:
+        return
+    c.save()
+    c.push_group()
+    forma(c, rect_pts(p[0] - 150, p[1] - 260, 300, 520), s, _hex("#D9D3C4"), ancho=3)
+    forma(c, rect_pts(p[0] - 130, p[1] - 230, 260, 460), s + 1, _hex("#EEF0EC"), ancho=2)
+    forma(c, rect_pts(p[0] - 110, p[1] - 270, 220, 26), s + 2, _hex("#2A2F40"), ancho=2)    # barra de cámara
+    icono_bat_tinta(c, (p[0], p[1] - 150), s + 3, 1.1)
+    forma(c, rect_pts(p[0] - 115, p[1] - 70, 230, 100), s + 4, _hex("#FBF6E6"), ancho=2)
+    garabato_n(c, p[0] - 100, p[1] - 20, 90, s + 5)
+    interruptor(c, (p[0] + 55, p[1] - 20), s + 6, on, 0.8)
+    for i in range(2):
+        garabato_n(c, p[0] - 100, p[1] + 90 + i * 40, 200 - i * 60, s + 7 + i, ancho=3)
+    c.pop_group_to_source()
+    c.paint_with_alpha(k)
+    c.restore()
+
+
+def escena4(c, t, td, hv):
+    """En muchos Samsung, el ajuste que cuida la batería viene apagado de fábrica… Actívalo hoy."""
+    f = [a for a, _, _ in frases_de(4)]
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.2)
+    cortes = [x - 0.2 for x in f]
+    # f: 0 viene apagado · 1 Proteger la batería · 2 tope 85 · 3 Samsung explica · 4 ruta · 5 Pixel · 6 actívalo hoy
+    centro = (1290, 600)
+    fy = 600 - 450 + 40 + 150 + 140 + 56          # fila del medio en la pantalla
+    tog = (1418, fy)                               # interruptor
+
+    if td < cortes[2]:
+        noche_10(c, hv)
+        toque = f[1] + 0.9
+        on = tramo(td, toque, toque + 2 / DPS)
+        enc = tramo(td, 0.0, 2 / DPS)
+        celular_android(c, centro, 1700 + hv, pantalla_android(4, False, hv, on))
+        if enc < 1:                                # cuadro 0: la pantalla se enciende
+            c.set_source_rgba(0.07, 0.08, 0.12, 1 - enc)
+            c.rectangle(centro[0] - 238, centro[1] - 410, 476, 820)
+            c.fill()
+        if td < cortes[1]:
+            late = 0.5 + 0.5 * math.sin(2 * math.pi * td / 0.9)
+            forma(c, ft.elipse(*tog, 84, 50, n=24), 1720 + hv, None, ancho=4 + 2 * late)
+            escribir(c, "VIENE APAGADO.", 580, 520, 100, td, f[0] + 2.6, dur=0.6, hervor=hv, color=HUESO_T)
+        else:
+            dedo = suave(tramo(td, toque - 0.35, toque)) * (1 - tramo(td, toque + 0.2, toque + 0.5))
+            er.dedo_toca(c, tog, 1730 + hv, dedo)
+            escribir(c, "PROTEGER LA", 680, 480, 100, td, f[1] + 0.1, dur=0.4, hervor=hv, color=HUESO_T)
+            escribir(c, "BATERÍA.", 680, 610, 100, td, f[1] + 0.4, dur=0.4, hervor=hv, color=HUESO_T)
+    elif td < cortes[4]:
+        # tope de carga en 85 % toda la noche; y no le acorta la vida
+        nivel = lerp(0.4, 0.85, suave(tramo(td, cortes[2] + 0.2, f[2] + 2.2)))
+        minutos = 60 * 8 * suave(tramo(td, f[2] + 1.5, cortes[4]))
+        hoja, sub, sano = None, 0.0, 0.0
+        if td >= cortes[3]:
+            hoja = (2, tramo(td, cortes[3], cortes[3] + 0.4))
+            sub = tramo(td, f[3] + 2.6, f[3] + 3.4)
+            sano = tramo(td, f[3] + 4.0, f[3] + 4.3)
+        plano_bateria(c, td, hv, respira, hoja, sub, 0.0, minutos % 720, 0.0, (0.0, 0.0), nivel=nivel, marca=0.85,
+                      hora0=10, sano=sano)
+        if td < cortes[3]:
+            texto(c, "85 %", BAT_G[0], BAT_G[1] + 270, 118, None, hv, color=AMBAR)
+    elif td < cortes[5]:
+        # la ruta: Ajustes, Mantenimiento y batería, Batería, Más ajustes de batería
+        noche_10(c, hv)
+        toques = [f[4] + 0.1, f[4] + 1.5, f[4] + 3.0, f[4] + 4.4]
+        etapa = sum(1 for t0 in toques if td >= t0 + 0.25)
+        marcada = any(t0 - 0.05 <= td < t0 + 0.25 for t0 in toques)
+        celular_android(c, centro, 1700 + hv, pantalla_android(etapa, marcada, hv, 1.0))
+        dedo = 0.0
+        for t0 in toques:
+            dedo = max(dedo, suave(tramo(td, t0 - 0.3, t0)) * (1 - tramo(td, t0 + 0.15, t0 + 0.4)))
+        er.dedo_toca(c, (1250, fy), 1730 + hv, dedo)
+    elif td < cortes[6]:
+        # en un Pixel se llama Optimización de carga
+        noche_10(c, hv)
+        c.set_source_rgba(*_hex("#141A2B"), 0.35)
+        c.paint()
+        toque = f[5] + 1.4
+        pixel_chico(c, (1300, 560), 1760 + hv, tramo(td, toque, toque + 2 / DPS), tramo(td, cortes[5], cortes[5] + 0.3))
+        dedo = suave(tramo(td, toque - 0.35, toque)) * (1 - tramo(td, toque + 0.2, toque + 0.5))
+        er.dedo_toca(c, (1355, 540), 1780 + hv, dedo)
+        escribir(c, "OPTIMIZACIÓN", 620, 480, 100, td, f[5] + 0.6, dur=0.5, hervor=hv, color=HUESO_T)
+        escribir(c, "DE CARGA.", 620, 610, 100, td, f[5] + 1.0, dur=0.4, hervor=hv, color=HUESO_T)
+    else:
+        # actívalo hoy: a dormir, y el celular se queda en 85 %
+        plano_cuarto(c, t, td, hv, 1.0, luz=0.6, respira=respira, nivel=0.85, hora=(10, 0))
+    er.contador(c, "10:00 PM", td, 0.3 if td < cortes[1] else 0.0, color=HUESO_T)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4}
 
 
 # ------------------------------------------------------------ render
