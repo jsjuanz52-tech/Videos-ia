@@ -334,7 +334,7 @@ def plano_cuarto(c, t, td, hv, vuelta, ojo_abre=None, luz=0.0, encendido=1.0, re
         celular_mesa(c, 500 + hv, encendido, 1.0, respira)
 
 
-def primer_plano(c, td, hv, respira, zoom, minutos=0.0, temblor=0.0, interruptor=0.0, nivel=1.0, pct="100 %",
+def primer_plano(c, td, hv, respira, zoom, minutos=0.0, temblor=0.0, inter=0.0, nivel=1.0, pct="100 %", on=0.0,
                  encendido=1.0, aviso=0.0):
     """El celular de cerca en la mesa de noche: batería llena y 100 % en ámbar."""
     cx, cy = 980, 520
@@ -388,11 +388,9 @@ def primer_plano(c, td, hv, respira, zoom, minutos=0.0, temblor=0.0, interruptor
                 bx = cx - 8 + lado * (150 + i * 22)
                 linea_mano(c, [(bx, cy - 75 + i * 10), (bx + lado * 6, cy - 40), (bx, cy - 5 - i * 10)],
                            640 + hv + i + lado + d % 3, ancho=4, color=HUESO_T, alfa=0.8 * temblor)
-    if interruptor > 0:
-        late = 1 + 0.06 * math.sin(2 * math.pi * td / 0.9)
-        ix, iy, iw, ih = cx, cy + 250, 130 * late, 64 * late
-        forma(c, ft.elipse(ix, iy, iw / 2, ih / 2, n=28), 650 + hv, e1.GRIS, ancho=3)
-        forma(c, ft.elipse(ix - iw / 2 + ih / 2, iy, ih / 2 - 6, ih / 2 - 6, n=20), 651 + hv, HUESO_T, ancho=3)
+    if inter > 0:
+        late = 1 + 0.06 * math.sin(2 * math.pi * td / 0.9) * (1 - on)
+        interruptor(c, (cx, cy + 250), 650 + hv, on, 1.08 * late)
     c.restore()
     px, py = z((cx, cy + 150))
     if pct:
@@ -547,7 +545,7 @@ def escena2(c, t, td, hv):
     else:
         # primer plano: un interruptor apagado que espera
         k = tramo(td, cortes[7], cortes[7] + 2.0)
-        primer_plano(c, td, hv, respira, 1 + 0.03 * k, interruptor=1.0)
+        primer_plano(c, td, hv, respira, 1 + 0.03 * k, inter=1.0)
     er.contador(c, "3:00 AM", td, 0.0, color=HUESO_T)
 
 
@@ -945,7 +943,33 @@ def escena4(c, t, td, hv):
     er.contador(c, "10:00 PM", td, 0.3 if td < cortes[1] else 0.0, color=HUESO_T)
 
 
-ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4}
+# ------------------------------------------------------------ escena 5 · cierre
+def escena5(c, t, td, hv):
+    """Cárgalo de noche, tranquilo. Que no se caliente, y activa ese ajuste una vez. Mándaselo…"""
+    f = [a for a, _, _ in frases_de(5)]
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.2)
+    cortes = [x - 0.2 for x in f]
+    negro = frases_de(5)[-1][1] + 0.2
+
+    if td < negro:
+        if cortes[1] <= td < cortes[2]:
+            primer_plano(c, td, hv, respira, 1 + 0.03 * tramo(td, cortes[1], cortes[2]), nivel=0.85, pct="85 %",
+                         inter=1.0, on=1.0)
+        else:
+            plano_cuarto(c, t, td, hv, 1.0, luz=0.6, respira=respira, nivel=0.85)
+        er.contador(c, "3:00 AM", td, 0.0, color=HUESO_T)
+        return
+    # negro: la batería sola, llenándose despacio, y el título
+    c.set_source_rgb(0.04, 0.04, 0.05)
+    c.paint()
+    k = tramo(td, negro, negro + 3.0)
+    centro = (960, 430)
+    brillo_ambar(c, centro, respira * (0.5 + 0.5 * k), 380)
+    bateria(c, centro, 440, 2000 + hv, lerp(0.35, 1.0, suave(k)), rayo=True)
+    escribir(c, "TODA LA NOCHE.", 960, 800, 180, td, negro + 0.4, dur=0.8, hervor=hv, color=HUESO_T)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3, 4: escena4, 5: escena5}
 
 
 # ------------------------------------------------------------ render
