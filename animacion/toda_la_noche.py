@@ -35,6 +35,8 @@ FPS, DPS = az.FPS, az.DPS
 AMBAR = _hex("#FFB13B")
 TINTA, HUESO_T = az.TINTA, er.HUESO_T
 NEGRO = _hex("#0B0B0B")
+CALOR = _hex("#D9B8A0")       # ondas de calor: beige apagado, no compite con el ámbar
+TERMO = _hex("#A4472F")
 dibujo, frases_de, escenas_tiempos = az.dibujo, az.frases_de, az.escenas_tiempos
 escribir, texto = az.escribir, az.texto
 forma = ft.forma
@@ -95,9 +97,6 @@ def fondo_cuarto(c, s):
     forma(c, rect_pts(1300, 650, 320, 24), s + 41, COLC["madera2"])
     forma(c, rect_pts(1345, 700, 230, 70), s + 42, COLC["madera2"], ancho=2.4)
     forma(c, ft.elipse(1460, 735, 10, 10, n=12), s + 43, _hex("#C9B79C"), ancho=2)
-    # cable: del celular baja por detrás de la mesa hasta la toma
-    linea_mano(c, [(CEL[0] + 8, CEL[1] + CEL_H / 2 + 4), (CEL[0] + 40, 652), (1622, 655), (1650, 700),
-                   (1700, 790)], s + 50, ancho=6, color=COLC["cable"])
 
 
 def cuarto(c, hv):
@@ -125,8 +124,9 @@ def brillo_ambar(c, centro, k, radio=150):
     c.restore()
 
 
-def bateria(c, centro, w, s, nivel=1.0, alfa=1.0, rayo=True):
-    """Ícono de batería horizontal: carcasa hueso, relleno ámbar (el acento), rayo en tinta."""
+def bateria(c, centro, w, s, nivel=1.0, alfa=1.0, rayo=True, perdida=0.0):
+    """Ícono de batería horizontal: carcasa hueso, relleno ámbar (el acento), rayo en tinta.
+    `perdida`: parte de la capacidad que ya no sirve (franja gris rayada en la punta)."""
     h = w * 0.5
     x, y = centro[0] - w / 2, centro[1] - h / 2
     c.save()
@@ -135,8 +135,22 @@ def bateria(c, centro, w, s, nivel=1.0, alfa=1.0, rayo=True):
     forma(c, rect_pts(x, y, w, h), s, _hex("#2A2F40"), ancho=lw)
     forma(c, rect_pts(x + w, y + h * 0.3, w * 0.08, h * 0.4), s + 1, HUESO_T, ancho=lw * 0.7)
     m = w * 0.07
+    util = (w - 2 * m) * (1 - perdida)
     if nivel > 0:
-        forma(c, rect_pts(x + m, y + m, (w - 2 * m) * nivel, h - 2 * m), s + 2, AMBAR, linea=False)
+        forma(c, rect_pts(x + m, y + m, util * nivel, h - 2 * m), s + 2, AMBAR, linea=False)
+    if perdida > 0:
+        gx = x + m + util
+        forma(c, rect_pts(gx, y + m, (w - 2 * m) - util, h - 2 * m), s + 5, e1.GRIS, linea=False)
+        c.save()
+        c.rectangle(gx, y + m, (w - 2 * m) - util, h - 2 * m)
+        c.clip()
+        paso = max(8, w * 0.06)
+        i = 0
+        while i * paso < (w - 2 * m) - util + h:
+            ft.trazo(c, [(gx + i * paso, y + m), (gx + i * paso - h, y + h - m)], s + 6 + i,
+                     ancho=max(2, w * 0.012), color=_hex("#5E5A55"))
+            i += 1
+        c.restore()
     ft.trazo(c, rect_pts(x, y, w, h) + [(x, y)], s + 3, ancho=lw, color=HUESO_T)
     if rayo:
         cx, cy, k = centro[0], centro[1], h * 0.36
@@ -266,16 +280,60 @@ def lineas_vuelta(c, td, t0, s):
 
 
 # ------------------------------------------------------------ escena 1 · gancho
-def plano_cuarto(c, t, td, hv, vuelta, ojo_abre=None, luz=0.0, encendido=1.0, respira=1.0):
+ALMOHADA_CEL = (1046, 626)     # el celular asomando por la izquierda de la almohada
+
+
+def cable_mesa(c, s):
+    linea_mano(c, [(CEL[0] + 8, CEL[1] + CEL_H / 2 + 4), (CEL[0] + 40, 652), (1622, 655), (1650, 700),
+                   (1700, 790)], s, ancho=6, color=COLC["cable"])
+
+
+def cable_almohada(c, s):
+    p = ALMOHADA_CEL
+    linea_mano(c, [(p[0] - 20, p[1] + 8), (p[0] - 50, p[1] + 60), (p[0] - 30, 770), (p[0] - 10, 860),
+                   (p[0] + 80, 900), (1500, 905), (1680, 890), (1712, 830)], s, ancho=6, color=COLC["cable"])
+
+
+def celular_almohada(c, s, respira=1.0):
+    """Solo asoma una esquina del celular, tapado por la almohada: el brillo sale apagado."""
+    p = ALMOHADA_CEL
+    brillo_ambar(c, p, 0.45 * respira, 120)
+    forma(c, rect_pts(p[0] - 34, p[1] - 10, 60, 24, ang=-0.12, cx=p[0], cy=p[1]), s, ft.C["negro"], ancho=2.4)
+    forma(c, ft.elipse(CABEZA[0] - 40, 622, 70, 30, n=20), s + 1, COLC["almohada"], ancho=2.4)
+
+
+def ondas_calor(c, x0, x1, y_base, alto, td, s, k=1.0, n=3, ancho=5):
+    """Ondas de calor que suben (color calor apagado, nunca ámbar)."""
+    if k <= 0:
+        return
+    fase = dibujo(td) * 0.9
+    for i in range(n):
+        x = lerp(x0, x1, (i + 0.5) / n)
+        pts = []
+        for j in range(12):
+            yy = y_base - j / 11 * alto
+            pts.append((x + 10 * math.sin(j * 0.9 + fase + i * 2.1) * (ancho / 5), yy))
+        linea_mano(c, pts, s + i + dibujo(td) % 3, ancho=ancho, color=CALOR, alfa=0.85 * k)
+
+
+def plano_cuarto(c, t, td, hv, vuelta, ojo_abre=None, luz=0.0, encendido=1.0, respira=1.0, donde="mesa"):
     cuarto(c, hv)
+    if donde == "mesa":
+        cable_mesa(c, 50 + hv)
+    else:
+        cable_almohada(c, 50 + hv)
     cobija(c, 300 + hv, suave(vuelta))
     despertador(c, RELOJ, 400 + hv, 34, 3, 0)
-    oscuridad(c, [(CEL, 520, 0.55 + 0.45 * encendido), ((420, 330), 330, 0.5)], oscuro=0.74)
-    acostado(c, 300 + hv, vuelta, ojo_abre, td, luz)   # la cabeza encima: el hueso se lee en la noche
-    celular_mesa(c, 500 + hv, encendido, 1.0, respira)
+    foco = CEL if donde == "mesa" else ALMOHADA_CEL
+    oscuridad(c, [(foco, 520, 0.55 + 0.45 * encendido), ((420, 330), 330, 0.5)], oscuro=0.74)
+    if donde != "mesa":
+        celular_almohada(c, 500 + hv, respira)            # debajo de la almohada, detrás de la cabeza
+    acostado(c, 300 + hv, vuelta, ojo_abre, td, luz if donde == "mesa" else 0.3 * luz)
+    if donde == "mesa":
+        celular_mesa(c, 500 + hv, encendido, 1.0, respira)
 
 
-def primer_plano(c, td, hv, respira, zoom):
+def primer_plano(c, td, hv, respira, zoom, minutos=0.0, temblor=0.0, interruptor=0.0):
     """El celular de cerca en la mesa de noche: batería llena y 100 % en ámbar."""
     cx, cy = 980, 520
 
@@ -293,7 +351,7 @@ def primer_plano(c, td, hv, respira, zoom):
     linea_mano(c, [(cx, 870), (cx + 30, 905), (cx + 260, 912), (cx + 520, 900), (W + 40, 905)], 603 + hv,
                ancho=14, color=COLC["cable"])
     forma(c, [(cx - 90, 862), (cx + 90, 862), (cx + 60, 800), (cx - 60, 800)], 604 + hv, _hex("#5E5A55"))
-    despertador(c, (600, 712), 610 + hv, 120, 3, 0)
+    despertador(c, (600, 712), 610 + hv, 120, 3 + minutos // 60, minutos % 60)
     w, h = 380, 680
     x, y = cx - w / 2, cy - h / 2 + 10
     forma(c, rect_pts(x, y, w, h), 620 + hv, ft.C["negro"], ancho=4)
@@ -306,7 +364,20 @@ def primer_plano(c, td, hv, respira, zoom):
     c.translate(cx, cy)
     c.scale(zoom, zoom)
     c.translate(-cx, -cy)
-    bateria(c, (cx - 8, cy - 40), 230, 630 + hv, 1.0)
+    d = dibujo(td)
+    jx, jy = temblor * 4 * math.sin(d * 2.7), temblor * 3 * math.cos(d * 3.1)
+    bateria(c, (cx - 8 + jx, cy - 40 + jy), 230 * (1 + 0.04 * temblor), 630 + hv, 1.0)
+    if temblor > 0:
+        for lado in (-1, 1):
+            for i in range(2):
+                bx = cx - 8 + lado * (150 + i * 22)
+                linea_mano(c, [(bx, cy - 75 + i * 10), (bx + lado * 6, cy - 40), (bx, cy - 5 - i * 10)],
+                           640 + hv + i + lado + d % 3, ancho=4, color=HUESO_T, alfa=0.8 * temblor)
+    if interruptor > 0:
+        late = 1 + 0.06 * math.sin(2 * math.pi * td / 0.9)
+        ix, iy, iw, ih = cx, cy + 250, 130 * late, 64 * late
+        forma(c, ft.elipse(ix, iy, iw / 2, ih / 2, n=28), 650 + hv, e1.GRIS, ancho=3)
+        forma(c, ft.elipse(ix - iw / 2 + ih / 2, iy, ih / 2 - 6, ih / 2 - 6, n=20), 651 + hv, HUESO_T, ancho=3)
     c.restore()
     px, py = z((cx, cy + 150))
     texto(c, "100 %", px, py, int(118 * zoom), None, hv, color=AMBAR)
@@ -336,7 +407,125 @@ def escena1(c, t, td, hv):
         escribir(c, "¿LO ESTÁ DAÑANDO?", 1180, 300, 104, td, f[2] + 0.1, dur=0.6, hervor=hv, color=HUESO_T)
 
 
-ESCENAS = {1: escena1}
+# ------------------------------------------------------------ escena 2 · lo que gasta de verdad
+def hoja_ayuda(c, p, s, k, variante, subraya):
+    """Página de ayuda dibujada (sin marcas): cabecera, un «?» y renglones; uno se subraya."""
+    if k <= 0:
+        return
+    w, h = 440, 540
+    x, y = p[0] - w / 2, p[1] - h / 2 + 40 * (1 - suave(k))
+    c.save()
+    c.push_group()
+    forma(c, rect_pts(x, y, w, h), s, _hex("#F3EEE2"))
+    forma(c, rect_pts(x, y, w, 70), s + 1, _hex("#8FA9C8") if variante == 0 else _hex("#B9AE97"))
+    for i in range(3):
+        forma(c, ft.elipse(x + 30 + i * 26, y + 35, 8, 8, n=10), s + 2 + i, _hex("#F3EEE2"), ancho=2)
+    forma(c, ft.elipse(x + 70, y + 140, 40, 40, n=20), s + 6, _hex("#E4DED0"), ancho=3)
+    texto(c, "?", x + 70, y + 162, 64, None, s % 3, color=TINTA)
+    linea_mano(c, [(x + 130, y + 130), (x + 380, y + 130)], s + 7, ancho=7, color=TINTA)
+    linea_mano(c, [(x + 130, y + 162), (x + 300, y + 162)], s + 8, ancho=5, color=TINTA, alfa=0.6)
+    for i in range(6):
+        largo = 360 if i % 3 != 2 else 230
+        az_y = y + 240 + i * 46
+        garabato_t(c, x + 40, az_y, largo, s + 10 + i)
+    if subraya > 0:
+        ry = y + 240 + 2 * 46 + 18
+        linea_mano(c, [(x + 36, ry), (x + 36 + 370 * suave(subraya), ry + 3)], s + 30, ancho=9, color=TINTA)
+    c.pop_group_to_source()
+    c.paint_with_alpha(min(1.0, k * 1.5))
+    c.restore()
+
+
+def garabato_t(c, x, y, largo, s):
+    pts = [(x + i * 12, y + 4 * math.sin(i * 1.7 + s)) for i in range(max(2, int(largo / 12)))]
+    linea_mano(c, pts, s, ancho=4, color=TINTA, alfa=0.75)
+
+
+def termometro(c, p, s, nivel, k=1.0):
+    if k <= 0:
+        return
+    x, y0, y1 = p[0], p[1] - 210, p[1] + 150
+    c.save()
+    c.push_group()
+    forma(c, rect_pts(x - 24, y0, 48, y1 - y0), s, _hex("#F3EEE2"), ancho=3)
+    forma(c, ft.elipse(x, y1 + 30, 46, 46, n=22), s + 1, TERMO, ancho=3)
+    alto = (y1 - y0 - 20) * nivel
+    forma(c, rect_pts(x - 11, y1 - alto, 22, alto + 20), s + 2, TERMO, linea=False)
+    for i in range(6):
+        yy = y0 + 30 + i * 52
+        ft.trazo(c, [(x + 24, yy), (x + 44, yy)], s + 3 + i, ancho=3, color=HUESO_T)
+    c.pop_group_to_source()
+    c.paint_with_alpha(k)
+    c.restore()
+
+
+BAT_G = (1180, 560)
+
+
+def plano_bateria(c, td, hv, respira, hoja, subraya, perdida, minutos, calor, termo):
+    """Diagrama: hoja de ayuda a la izquierda, batería grande a la derecha que pierde capacidad."""
+    forma(c, rect_pts(-10, -10, W + 20, H + 20), 800 + hv, COLC["pared"], linea=False)
+    oscuridad(c, [(BAT_G, 900, 1.0), ((420, 520), 500, 0.6)], oscuro=0.62)
+    if hoja is not None:
+        hoja_ayuda(c, (420, 560), 820 + hv + 40 * hoja[0], hoja[1], hoja[0], subraya)
+    despertador(c, (1660, 230), 860 + hv, 64, 3 + minutos // 60, minutos % 60)
+    brillo_ambar(c, BAT_G, 0.8 * respira * (1 - perdida), 420)
+    bateria(c, BAT_G, 520, 880 + hv, 1.0, perdida=perdida)
+    ondas_calor(c, BAT_G[0] - 200, BAT_G[0] + 200, BAT_G[1] - 170, 180, td, 900 + hv, calor, n=4, ancho=7)
+    termometro(c, (1660, 560), 920 + hv, termo[1], termo[0])
+
+
+def escena2(c, t, td, hv):
+    """Cargarlo de noche no es el problema… Solo tienes que activarlo."""
+    f = [a for a, _, _ in frases_de(2)]
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.2)
+    cortes = [x - 0.2 for x in f]
+    # f: 0 no es el problema · 1 llena muchas horas · 2 Google · 3 calor · 4 Apple · 5 almohada
+    #    6 buena noticia · 7 activarlo
+
+    if td < cortes[1]:
+        # dormido, tranquilo: cargar de noche no es el problema
+        plano_cuarto(c, t, td, hv, 1.0, luz=0.6, respira=respira)
+    elif td < cortes[2]:
+        # la batería llena tiembla «apretada» mientras pasan las horas
+        k = tramo(td, cortes[1], cortes[2])
+        primer_plano(c, td, hv, respira, 1 + 0.03 * k, minutos=200 * suave(k),
+                     temblor=tramo(td, cortes[1] + 0.4, cortes[1] + 1.2))
+        escribir(c, "LLENA MUCHAS HORAS.", 1000, 150, 100, td, f[1] + 0.3, dur=0.6, hervor=hv, color=HUESO_T)
+    elif td < cortes[5]:
+        # Google, el calor y Apple: la batería va perdiendo capacidad
+        hoja, subraya = None, 0.0
+        if td < cortes[3]:
+            hoja = (0, tramo(td, cortes[2], cortes[2] + 0.4))
+            subraya = tramo(td, f[2] + 4.0, f[2] + 4.8)
+        elif td >= cortes[4]:
+            hoja = (1, tramo(td, cortes[4], cortes[4] + 0.4))
+            subraya = tramo(td, f[4] + 2.2, f[4] + 3.0)
+        perdida = (0.12 * suave(tramo(td, f[2] + 3.8, cortes[3]))
+                   + 0.10 * suave(tramo(td, f[3] + 0.3, cortes[4]))
+                   + 0.10 * suave(tramo(td, f[4] + 2.0, cortes[5] - 0.3)))
+        minutos = 720 * 20 * suave(tramo(td, f[2] + 3.8, cortes[5]))       # pasan días
+        calor = tramo(td, f[3], f[3] + 0.4)
+        termo = (0.0, 0.0)
+        if td >= cortes[4]:
+            termo = (tramo(td, cortes[4], cortes[4] + 0.3), 0.35 + 0.55 * suave(tramo(td, f[4] + 0.6, f[4] + 2.0)))
+        plano_bateria(c, td, hv, respira, hoja, subraya, perdida, minutos % 720, calor, termo)
+    elif td < cortes[6]:
+        # debajo de la almohada: se calienta
+        plano_cuarto(c, t, td, hv, 1.0, luz=0.6, respira=respira, donde="almohada")
+        ondas_calor(c, 960, 1060, 600, 130, td, 950 + hv, tramo(td, cortes[5], cortes[5] + 0.3), n=3)
+        escribir(c, "NI CON CALOR.", 1060, 300, 110, td, f[5] + 0.2, dur=0.5, hervor=hv, color=HUESO_T)
+    elif td < cortes[7]:
+        # vuelve a la mesa de noche: el celular ya sabe cuidarse
+        plano_cuarto(c, t, td, hv, 1.0, luz=0.6, respira=respira)
+    else:
+        # primer plano: un interruptor apagado que espera
+        k = tramo(td, cortes[7], cortes[7] + 2.0)
+        primer_plano(c, td, hv, respira, 1 + 0.03 * k, interruptor=1.0)
+    er.contador(c, "3:00 AM", td, 0.0, color=HUESO_T)
+
+
+ESCENAS = {1: escena1, 2: escena2}
 
 
 # ------------------------------------------------------------ render
