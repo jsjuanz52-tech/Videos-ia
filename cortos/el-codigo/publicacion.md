@@ -190,3 +190,41 @@ Comentario fijado:
 ```
 ¿Ya tienes activada la verificación en dos pasos en tu WhatsApp? Sí o no.
 ```
+
+### Short 4 · me robaron el WhatsApp (31,8 s) · `el-codigo_short4_final.mp4`
+
+Lo armó `short_codigo.py 4` con el mito 3 completo. Abre con el aviso vibrando: «tu número ya está en otro teléfono».
+
+Subir: sábado 19 de diciembre, 12:00 a. m. (la racha se cortó el 17 y el 18).
+
+Título (para el campo Título):
+```
+Me robaron el WhatsApp: así lo recuperas
+```
+
+Descripción:
+```
+Abres WhatsApp y te dice que tu número ya está en otro teléfono. No está todo perdido: tu cuenta solo puede estar registrada con tu número en un teléfono a la vez.
+Qué hacer: vuelve a iniciar sesión con tu número y el código que te llega, y el otro teléfono queda afuera. Después revisa Dispositivos vinculados, cierra los que no reconozcas y avísales a tus contactos que no eras tú.
+
+Si te pide una clave de verificación en dos pasos que tú no pusiste, esta es la ayuda de WhatsApp: https://faq.whatsapp.com/1131652977717250/?locale=es_ES
+
+Los 4 mitos del robo de WhatsApp, en el video completo del canal.
+
+Zarp Tecno: la tecnología de todos los días, explicada sin humo.
+Música: sakuracloud, miffy cafe.
+
+#shorts #whatsapp #seguridad
+```
+
+Etiquetas (para el campo Etiquetas):
+```
+me robaron el whatsapp, como recuperar mi whatsapp, recuperar cuenta de whatsapp, mi numero esta en otro telefono, whatsapp robado que hacer, dispositivos vinculados whatsapp, zarp tecno
+```
+
+Idioma del video: Español (Latinoamérica).
+
+Comentario fijado:
+```
+¿Te ha pasado, a ti o a alguien de tu familia, que le roben el WhatsApp? Sí o no.
+```
