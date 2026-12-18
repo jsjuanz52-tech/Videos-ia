@@ -333,7 +333,8 @@ def plano_cuarto(c, t, td, hv, vuelta, ojo_abre=None, luz=0.0, encendido=1.0, re
         celular_mesa(c, 500 + hv, encendido, 1.0, respira)
 
 
-def primer_plano(c, td, hv, respira, zoom, minutos=0.0, temblor=0.0, interruptor=0.0):
+def primer_plano(c, td, hv, respira, zoom, minutos=0.0, temblor=0.0, interruptor=0.0, nivel=1.0, pct="100 %",
+                 encendido=1.0, aviso=0.0):
     """El celular de cerca en la mesa de noche: batería llena y 100 % en ámbar."""
     cx, cy = 980, 520
 
@@ -359,14 +360,27 @@ def primer_plano(c, td, hv, respira, zoom, minutos=0.0, temblor=0.0, interruptor
     c.restore()
     oscuridad(c, [(z((cx, cy)), 700, 1.0), (z((600, 712)), 300, 0.4)], oscuro=0.6)
     centro = z((cx, cy - 40))
-    brillo_ambar(c, centro, 0.9 * respira, 330 * zoom)
+    if encendido <= 0:
+        return
+    brillo_ambar(c, centro, 0.9 * respira * encendido, 330 * zoom)
     c.save()
     c.translate(cx, cy)
     c.scale(zoom, zoom)
     c.translate(-cx, -cy)
     d = dibujo(td)
     jx, jy = temblor * 4 * math.sin(d * 2.7), temblor * 3 * math.cos(d * 3.1)
-    bateria(c, (cx - 8 + jx, cy - 40 + jy), 230 * (1 + 0.04 * temblor), 630 + hv, 1.0)
+    bateria(c, (cx - 8 + jx, cy - 40 + jy), 230 * (1 + 0.04 * temblor), 630 + hv, nivel, alfa=encendido)
+    if aviso > 0:
+        ay = cy - 290 + 50 * (1 - suave(aviso))
+        c.save()
+        c.push_group()
+        forma(c, rect_pts(cx - 160, ay - 46, 320, 92), 660 + hv, _hex("#3A4258"), ancho=2.4)
+        despertador(c, (cx - 110, ay), 661 + hv, 26, 6, 30)
+        linea_mano(c, [(cx - 60, ay - 12), (cx + 120, ay - 12)], 670 + hv, ancho=6, color=HUESO_T)
+        linea_mano(c, [(cx - 60, ay + 16), (cx + 60, ay + 16)], 671 + hv, ancho=5, color=HUESO_T, alfa=0.6)
+        c.pop_group_to_source()
+        c.paint_with_alpha(min(1.0, aviso * 2))
+        c.restore()
     if temblor > 0:
         for lado in (-1, 1):
             for i in range(2):
@@ -380,7 +394,8 @@ def primer_plano(c, td, hv, respira, zoom, minutos=0.0, temblor=0.0, interruptor
         forma(c, ft.elipse(ix - iw / 2 + ih / 2, iy, ih / 2 - 6, ih / 2 - 6, n=20), 651 + hv, HUESO_T, ancho=3)
     c.restore()
     px, py = z((cx, cy + 150))
-    texto(c, "100 %", px, py, int(118 * zoom), None, hv, color=AMBAR)
+    if pct:
+        texto(c, pct, px, py, int(118 * zoom), None, hv, color=AMBAR)
 
 
 def escena1(c, t, td, hv):
@@ -525,7 +540,259 @@ def escena2(c, t, td, hv):
     er.contador(c, "3:00 AM", td, 0.0, color=HUESO_T)
 
 
-ESCENAS = {1: escena1, 2: escena2}
+# ------------------------------------------------------------ escena 3 · iPhone
+VERDE = _hex("#7FA77A")      # interruptor encendido (no es el acento)
+
+
+def interruptor(c, p, s, on, esc=1.0):
+    w, h = 120 * esc, 62 * esc
+    forma(c, ft.elipse(p[0], p[1], w / 2, h / 2, n=28), s, tuple(lerp(a, b, on) for a, b in zip(e1.GRIS, VERDE)), ancho=3)
+    kx = lerp(p[0] - w / 2 + h / 2, p[0] + w / 2 - h / 2, suave(on))
+    forma(c, ft.elipse(kx, p[1], h / 2 - 6, h / 2 - 6, n=20), s + 1, HUESO_T, ancho=3)
+
+
+def engrane(c, p, s, r=30):
+    pts = []
+    for i in range(32):
+        a = i / 32 * 2 * math.pi
+        rr = r if (i // 2) % 2 == 0 else r * 0.75
+        pts.append((p[0] + rr * math.cos(a), p[1] + rr * math.sin(a)))
+    forma(c, pts, s, _hex("#B9BEC2"), ancho=2.4)
+    forma(c, ft.elipse(p[0], p[1], r * 0.32, r * 0.32, n=12), s + 1, _hex("#F3EEE2"), ancho=2)
+
+
+def icono_bat_tinta(c, p, s, esc=1.0):
+    """Batería de menú, solo contorno en tinta (el acento queda para la carga de verdad)."""
+    w, h = 56 * esc, 28 * esc
+    ft.trazo(c, rect_pts(p[0] - w / 2, p[1] - h / 2, w, h) + [(p[0] - w / 2, p[1] - h / 2)], s, ancho=4, color=TINTA)
+    ft.trazo(c, [(p[0] + w / 2 + 5, p[1] - 6), (p[0] + w / 2 + 5, p[1] + 6)], s + 1, ancho=5, color=TINTA)
+
+
+def corazon(c, p, s, r=22):
+    pts = []
+    for i in range(30):
+        a = i / 30 * 2 * math.pi
+        x = 16 * math.sin(a) ** 3
+        y = -(13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a))
+        pts.append((p[0] + x * r / 17, p[1] + y * r / 17))
+    forma(c, pts, s, _hex("#D98C8C"), ancho=2.4)
+
+
+def garabato_n(c, x, y, largo, s, ancho=4):
+    pts = [(x + i * 12, y + 5 * math.sin(i * 1.9 + s)) for i in range(max(2, int(largo / 12)))]
+    linea_mano(c, pts, s, ancho=ancho, color=TINTA, temblor=1.0)
+
+
+def fila(c, caja, i, s, icono, marcada=False, largo=170, extra=None):
+    x, y, w, h = caja
+    fy = y + 150 + i * 140
+    forma(c, rect_pts(x + 24, fy, w - 48, 112), s, _hex("#E4DED0") if marcada else _hex("#FBF6E6"), ancho=2.2)
+    q = (x + 84, fy + 56)
+    if icono:
+        icono(c, q, s + 1)
+    else:
+        forma(c, ft.elipse(q[0], q[1], 24, 24, n=14), s + 1, _hex("#C9CED2"), ancho=2)
+    garabato_n(c, x + 140, fy + 56, largo, s + 2)
+    if extra:
+        extra(c, (x + w - 110, fy + 56), s + 3)
+    return (x + w / 2, fy + 56)
+
+
+def pantalla_ajustes(etapa, marcada, hv, on=1.0, salud=False):
+    """etapa 0 Ajustes · 1 Batería · 2 Carga (interruptor)."""
+    def fn(c, caja):
+        x, y, w, h = caja
+        c.set_source_rgb(*_hex("#F3EEE2"))
+        c.rectangle(*caja)
+        c.fill()
+        if etapa == 0:
+            fila(c, caja, 0, 1100 + hv, None, largo=150)
+            fila(c, caja, 1, 1110 + hv, lambda cc, q, ss: engrane(cc, q, ss), marcada)
+            fila(c, caja, 2, 1120 + hv, None, largo=130)
+        elif etapa == 1:
+            icono_bat_tinta(c, (x + w / 2, y + 80), 1130 + hv, 1.3)
+            fila(c, caja, 1, 1140 + hv, lambda cc, q, ss: icono_bat_tinta(cc, q, ss), marcada and not salud, 150)
+            fila(c, caja, 2, 1150 + hv, lambda cc, q, ss: corazon(cc, q, ss), marcada and salud, 190)
+        else:
+            icono_bat_tinta(c, (x + w / 2, y + 80), 1160 + hv, 1.3)
+            fila(c, caja, 1, 1170 + hv, None, largo=120,
+                 extra=lambda cc, q, ss: interruptor(cc, q, ss, on, 0.9))
+            for i in range(3):
+                garabato_n(c, x + 50, y + 360 + i * 40, 300 if i < 2 else 180, 1180 + i + hv, ancho=3)
+    return fn
+
+
+def cielo_amanece(k):
+    """Por la ventana entra el día: menos noche."""
+    return 0.62 - 0.4 * k
+
+
+def plano_noche_carga(c, td, hv, respira, nivel, minutos, timbre, amanece):
+    forma(c, rect_pts(-10, -10, W + 20, H + 20), 960 + hv, COLC["pared"], linea=False)
+    oscuridad(c, [((820, 600), 800, 1.0)], oscuro=cielo_amanece(amanece))
+    brillo_ambar(c, (820, 600), 0.8 * respira * (0.4 + 0.6 * nivel), 420)
+    bateria(c, (820, 600), 560, 970 + hv, nivel)
+    # marca del 80 %
+    m = 560 * 0.07
+    mx = 820 - 280 + m + (560 - 2 * m) * 0.8
+    ft.trazo(c, [(mx, 600 - 160), (mx, 600 - 130)], 980 + hv, ancho=6, color=HUESO_T)
+    ft.trazo(c, [(mx, 600 + 130), (mx, 600 + 160)], 981 + hv, ancho=6, color=HUESO_T)
+    r = 150
+    p = (1560, 600)
+    if timbre > 0:
+        d = dibujo(td)
+        p = (p[0] + 6 * math.sin(d * 2.5), p[1])
+        for lado in (-1, 1):
+            for i in range(3):
+                a = math.radians(-60 + i * 22) if lado > 0 else math.radians(-120 - i * 22)
+                linea_mano(c, [(p[0] + (r + 30) * math.cos(a), p[1] + (r + 30) * math.sin(a)),
+                               (p[0] + (r + 70) * math.cos(a), p[1] + (r + 70) * math.sin(a))],
+                           990 + i + lado + d % 3, ancho=6, color=HUESO_T)
+    despertador(c, p, 1000 + hv, r, 3 + minutos // 60, minutos % 60)
+
+
+def barra_noche(c, y, s, lleno_desde, k, on):
+    x0, x1 = 460, 1520
+    forma(c, rect_pts(x0, y - 40, x1 - x0, 80), s, _hex("#3A4258"), ancho=3)
+    a = lerp(x0, x1, lleno_desde)
+    b = lerp(x0, x1, max(lleno_desde, k))
+    if b > a:
+        g = lerp(x0, x1, lleno_desde * 0.4)
+        forma(c, rect_pts(x0 + 6, y - 32, a - x0, 64), s + 1, _hex("#6B7690"), linea=False)
+        forma(c, rect_pts(a, y - 32, b - a, 64), s + 2, AMBAR, linea=False)
+    elif k > 0:
+        forma(c, rect_pts(x0 + 6, y - 32, lerp(x0, x1, k) - x0, 64), s + 1, _hex("#6B7690"), linea=False)
+    ft.trazo(c, rect_pts(x0, y - 40, x1 - x0, 80) + [(x0, y - 40)], s + 3, ancho=3, color=HUESO_T)
+    interruptor(c, (330, y), s + 4, on, 1.0)
+
+
+def luna_sol(c, s):
+    forma(c, ft.elipse(460, 300, 40, 40, n=20), s, COLC["luna"], ancho=2.4)
+    forma(c, ft.elipse(478, 290, 34, 34, n=18), s + 1, _hex("#3C4A6E"), linea=False)
+    forma(c, ft.elipse(1520, 300, 38, 38, n=20), s + 2, _hex("#F4E3B5"), ancho=2.4)
+    for i in range(8):
+        a = i / 8 * 2 * math.pi
+        ft.trazo(c, [(1520 + 52 * math.cos(a), 300 + 52 * math.sin(a)), (1520 + 70 * math.cos(a), 300 + 70 * math.sin(a))],
+                 s + 3 + i, ancho=4, color=_hex("#F4E3B5"))
+
+
+def calendario(c, s, n_marcas, hv):
+    x0, y0, cw, ch = 300, 380, 150, 150
+    for i in range(14):
+        cx, cy = x0 + (i % 7) * (cw + 14), y0 + (i // 7) * (ch + 14)
+        forma(c, rect_pts(cx, cy, cw, ch), s + i, _hex("#F3EEE2"), ancho=2.4)
+        if i < n_marcas:
+            linea_mano(c, [(cx + 40, cy + 80), (cx + 66, cy + 108), (cx + 112, cy + 44)], s + 30 + i + hv, ancho=10,
+                       color=TINTA)
+    forma(c, rect_pts(x0, y0 - 70, 7 * (cw + 14) - 14, 56), s + 50, _hex("#B9AE97"))
+
+
+def manana(c, hv):
+    cuarto(c, hv)
+    vx, vy, vw, vh = 150, 160, 380, 330                      # por la ventana ya es de día
+    forma(c, rect_pts(vx + 3, vy + 3, vw - 6, vh - 6), 1290 + hv, _hex("#BFD6E8"), linea=False)
+    forma(c, ft.elipse(vx + 90, vy + 250, 60, 24, n=18), 1291 + hv, _hex("#F3EEE2"), ancho=2)
+    ft.trazo(c, [(vx + vw / 2, vy), (vx + vw / 2, vy + vh)], 1292 + hv, ancho=6, color=COLC["madera"])
+    ft.trazo(c, [(vx, vy + vh / 2), (vx + vw, vy + vh / 2)], 1293 + hv, ancho=6, color=COLC["madera"])
+    e1_osc = 0.35
+    c.set_source_rgba(0.16, 0.13, 0.10, e1_osc)
+    c.paint()
+
+
+def escena3(c, t, td, hv):
+    """Tu iPhone ya sabe a qué hora te despiertas… Necesita unas dos semanas para aprender tu rutina."""
+    f = [a for a, _, _ in frases_de(3)]
+    respira = 1 + 0.1 * math.sin(2 * math.pi * t / 2.2)
+    cortes = [x - 0.2 for x in f]
+    # f: 0 ya sabe · 1 se detiene en 80 · 2 menos horas lleno · 3 viene activada · 4 Ajustes, Batería, Carga
+    #    5 modelos anteriores · 6 dos semanas
+    t_80 = f[1] + 1.4                      # llega al 80 %
+    t_sigue = f[1] + 4.0                   # retoma
+    t_alarma = f[1] + 5.6                  # 100 % y suena
+
+    if td < cortes[1]:
+        # cuadro 0: la pantalla se despierta al 80 % y baja un aviso con un despertador
+        primer_plano(c, td, hv, respira, 1 + 0.03 * tramo(td, 0, cortes[1]), nivel=0.8, pct="80 %",
+                     encendido=tramo(td, 0.0, 2 / DPS), aviso=tramo(td, 0.3, 0.7))
+        er.contador(c, "3:00 AM", td, 0.3, color=HUESO_T)
+        return
+    if td < cortes[2]:
+        # se detiene en 80 % mientras pasa la noche; llega a 100 % justo cuando suena la alarma
+        nivel = (lerp(0.45, 0.8, suave(tramo(td, cortes[1], t_80)))
+                 + 0.2 * suave(tramo(td, t_sigue, t_alarma)))
+        minutos = 150 * suave(tramo(td, t_80, t_sigue)) + 60 * suave(tramo(td, t_sigue, t_alarma))
+        plano_noche_carga(c, td, hv, respira, nivel, minutos, 1.0 if td >= t_alarma else 0.0,
+                          tramo(td, t_sigue, t_alarma + 0.5))
+        escribir(c, "SE DETIENE EN 80 %.", 820, 230, 100, td, t_80 + 0.1, dur=0.6, hervor=hv, color=HUESO_T)
+        if td < t_alarma:
+            er.contador(c, "3:00 AM", td, 0.0, color=HUESO_T)
+        else:
+            er.contador(c, "6:30 AM", td, t_alarma, color=HUESO_T)
+        return
+    er_t0 = 0.0
+    if td < cortes[3]:
+        # menos horas lleno: dos barras de la noche, sin y con el ajuste
+        forma(c, rect_pts(-10, -10, W + 20, H + 20), 1200 + hv, COLC["pared"], linea=False)
+        oscuridad(c, [((990, 560), 900, 1.0)], oscuro=0.55)
+        luna_sol(c, 1210 + hv)
+        k = suave(tramo(td, cortes[2] + 0.1, cortes[2] + 1.3))
+        barra_noche(c, 480, 1220 + hv, 0.25, k, 0.0)
+        barra_noche(c, 700, 1240 + hv, 0.9, k, 1.0)
+        brillo_ambar(c, (lerp(460, 1520, 0.95), 700), 0.6 * respira * k, 160)
+    elif td < cortes[6]:
+        # de mañana, el celular en la mano: viene activada; la ruta; modelos anteriores
+        manana(c, hv)
+        centro = (1290, 600)
+        dedo = 0.0
+        punta = (1430, 548)
+        if td < cortes[4]:
+            pant = pantalla_ajustes(2, False, hv, 1.0)
+            dedo = 0.75 * suave(tramo(td, f[3] + 1.2, f[3] + 1.8))
+            punta = (1330 + 520 / 2 - 22 - 110 - 30, 600 - 450 + 40 + 150 + 140 + 56)
+        elif td < cortes[5]:
+            toques = [f[4] + 0.1, f[4] + 0.8, f[4] + 1.5]
+            etapa = min(2, sum(1 for t0 in toques[:2] if td >= t0 + 0.25))
+            marcada = any(t0 - 0.05 <= td < t0 + 0.25 for t0 in toques[:2])
+            pant = pantalla_ajustes(etapa, marcada, hv, 1.0)
+            for t0 in toques[:2]:
+                dedo = max(dedo, suave(tramo(td, t0 - 0.3, t0)) * (1 - tramo(td, t0 + 0.15, t0 + 0.4)))
+            fy = 600 - 450 + 40 + 150 + 140 + 56
+            punta = (1290 - 40, fy)
+            if td >= toques[2] - 0.3:                          # el último solo señala: ya está encendido
+                dedo = 0.8 * suave(tramo(td, toques[2] - 0.3, toques[2]))
+                punta = (1418, fy + 40)
+            for i, (pal, t0) in enumerate((("AJUSTES,", toques[0]), ("BATERÍA,", toques[1]), ("CARGA.", toques[2]))):
+                escribir(c, pal, 770, 420 + i * 130, 100, td, t0, dur=0.4, hervor=hv, color=HUESO_T)
+        else:
+            t1, t2 = f[5] + 1.6, f[5] + 2.6
+            if td < t2 + 0.25:
+                pant = pantalla_ajustes(1, t1 - 0.05 <= td < t2 + 0.25, hv, 1.0, salud=True)
+            else:
+                pant = pantalla_ajustes(2, False, hv, 1.0)
+            for t0 in (t1,):
+                dedo = suave(tramo(td, t0 - 0.3, t0)) * (1 - tramo(td, t0 + 0.2, t0 + 0.5))
+            punta = (1290 - 40, 600 - 450 + 40 + 150 + 2 * 140 + 56)
+            escribir(c, "SALUD Y", 770, 480, 100, td, f[5] + 1.2, dur=0.4, hervor=hv, color=HUESO_T)
+            escribir(c, "CARGA.", 770, 610, 100, td, f[5] + 1.5, dur=0.4, hervor=hv, color=HUESO_T)
+        er.celular_cerca(c, centro, 1300 + hv, pant)
+        er.dedo_toca(c, punta, 1400 + hv, dedo)
+    else:
+        # dos semanas para aprender tu rutina
+        manana(c, hv)
+        c.set_source_rgba(0.16, 0.13, 0.10, 0.3)
+        c.paint()
+        n = int(14 * tramo(td, f[6] + 0.3, f[6] + 2.4))
+        calendario(c, 1500 + hv, n, hv % 3)
+        q = (1640, 540)
+        forma(c, rect_pts(q[0] - 90, q[1] - 160, 180, 320), 1560 + hv, ft.C["negro"], ancho=3)
+        forma(c, rect_pts(q[0] - 74, q[1] - 140, 148, 280), 1561 + hv, COLC["pantalla"], linea=False)
+        brillo_ambar(c, q, 0.8 * respira * (0.4 + 0.6 * (n / 14)), 200)
+        bateria(c, q, 110, 1562 + hv, 0.8)
+        escribir(c, "DOS SEMANAS.", 960, 230, 110, td, f[6] + 0.3, dur=0.6, hervor=hv, color=HUESO_T)
+    er.contador(c, "6:30 AM", td, er_t0, color=HUESO_T)
+
+
+ESCENAS = {1: escena1, 2: escena2, 3: escena3}
 
 
 # ------------------------------------------------------------ render
