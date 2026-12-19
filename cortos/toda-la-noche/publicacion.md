@@ -76,7 +76,6 @@ Uno por día, a las 12:00 a. m. de Colombia, salvo el video largo.
 
 | Qué | Archivo | Cuándo (hora de Colombia) |
 |---|---|---|
-| Short 4 de EL CÓDIGO. · me robaron el WhatsApp | `../el-codigo/render/el-codigo_short4_final.mp4` | sábado 19 de diciembre, 12:00 a. m. |
 | Video largo TODA LA NOCHE. | `render/toda-la-noche_final.mp4` + `miniatura.png` | domingo 20 de diciembre, 6:00 p. m. (antes de los Shorts, para ponerlo como video relacionado) |
 | Short 1 · 3 de la mañana | `render/toda-la-noche_short1_final.mp4` | lunes 21 de diciembre, 12:00 a. m. |
 | Short 3 · Samsung | `render/toda-la-noche_short3_final.mp4` | martes 22 de diciembre, 12:00 a. m. |

@@ -195,7 +195,7 @@ Comentario fijado:
 
 Lo armó `short_codigo.py 4` con el mito 3 completo. Abre con el aviso vibrando: «tu número ya está en otro teléfono».
 
-Subir: sábado 19 de diciembre, 12:00 a. m. (la racha se cortó el 17 y el 18).
+No se sube: descartado por el usuario el 19 de diciembre. EL CÓDIGO. queda cerrado (no proponer más arreglos de sus videos).
 
 Título (para el campo Título):
 ```
