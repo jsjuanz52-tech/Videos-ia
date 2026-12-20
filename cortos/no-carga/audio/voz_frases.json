@@ -1,0 +1,128 @@
+[
+  {
+    "inicio": 0.5,
+    "fin": 1.686,
+    "texto": "¿Tu celular no carga?",
+    "parte": 0
+  },
+  {
+    "inicio": 2.136,
+    "fin": 6.497,
+    "texto": "Antes de pagar un arreglo, o de botar el cable, mira dentro de este huequito.",
+    "parte": 0
+  },
+  {
+    "inicio": 7.397,
+    "fin": 13.078,
+    "texto": "Ahí se mete la pelusa del bolsillo, y se va apretando al fondo, donde no la ves.",
+    "parte": 1
+  },
+  {
+    "inicio": 13.528,
+    "fin": 20.698,
+    "texto": "Samsung lo dice en su ayuda: si hay polvo o suciedad en el puerto, la carga se puede bloquear por seguridad.",
+    "parte": 1
+  },
+  {
+    "inicio": 21.148,
+    "fin": 22.373,
+    "texto": "¿Qué hacer?",
+    "parte": 1
+  },
+  {
+    "inicio": 22.823,
+    "fin": 25.114,
+    "texto": "Saca la suciedad con un cepillo suave.",
+    "parte": 1
+  },
+  {
+    "inicio": 25.564,
+    "fin": 31.028,
+    "texto": "Apple dice lo mismo: limpia el puerto y conecta el cable con firmeza.",
+    "parte": 1
+  },
+  {
+    "inicio": 31.478,
+    "fin": 34.309,
+    "texto": "Revisa el huequito antes de comprar otro cable.",
+    "parte": 1
+  },
+  {
+    "inicio": 35.209,
+    "fin": 37.66,
+    "texto": "¿Y si en la pantalla aparece una gota de agua?",
+    "parte": 2
+  },
+  {
+    "inicio": 38.11,
+    "fin": 41.124,
+    "texto": "Samsung explica que puede ser humedad en el puerto.",
+    "parte": 2
+  },
+  {
+    "inicio": 41.574,
+    "fin": 42.972,
+    "texto": "Desconecta el cargador.",
+    "parte": 2
+  },
+  {
+    "inicio": 43.422,
+    "fin": 50.248,
+    "texto": "Sacude el celular suavemente, con el puerto hacia abajo, y déjalo secar en un lugar ventilado.",
+    "parte": 2
+  },
+  {
+    "inicio": 50.698,
+    "fin": 55.662,
+    "texto": "Nada de aire caliente, no le metas nada al puerto, y tampoco lo pongas en arroz.",
+    "parte": 2
+  },
+  {
+    "inicio": 56.562,
+    "fin": 59.109,
+    "texto": "Si sigue sin cargar, prueba en este orden.",
+    "parte": 3
+  },
+  {
+    "inicio": 59.559,
+    "fin": 64.653,
+    "texto": "Mira el cable y el cargador: si tienen roturas o puntas dobladas, no los uses.",
+    "parte": 3
+  },
+  {
+    "inicio": 65.103,
+    "fin": 66.675,
+    "texto": "Prueba otro tomacorriente.",
+    "parte": 3
+  },
+  {
+    "inicio": 67.125,
+    "fin": 70.068,
+    "texto": "Quítale la funda, para que no estorbe en el conector.",
+    "parte": 3
+  },
+  {
+    "inicio": 70.518,
+    "fin": 72.141,
+    "texto": "Y déjalo cargando media hora.",
+    "parte": 3
+  },
+  {
+    "inicio": 72.591,
+    "fin": 75.787,
+    "texto": "Si nada funciona, ahí sí, al servicio técnico.",
+    "parte": 3
+  },
+  {
+    "inicio": 76.687,
+    "fin": 79.551,
+    "texto": "Primero el huequito, después el cable.",
+    "parte": 4
+  },
+  {
+    "inicio": 80.001,
+    "fin": 82.606,
+    "texto": "Mándaselo a quien ya iba a comprar otro cargador.",
+    "parte": 4
+  }
+]
