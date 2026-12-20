@@ -76,16 +76,18 @@ Uno por día, a las 12:00 a. m. de Colombia, salvo el video largo.
 
 | Qué | Archivo | Cuándo (hora de Colombia) |
 |---|---|---|
-| Video largo TODA LA NOCHE. | `render/toda-la-noche_final.mp4` + `miniatura.png` | domingo 20 de diciembre, 6:00 p. m. (antes de los Shorts, para ponerlo como video relacionado) |
-| Short 1 · 3 de la mañana | `render/toda-la-noche_short1_final.mp4` | lunes 21 de diciembre, 12:00 a. m. |
-| Short 3 · Samsung | `render/toda-la-noche_short3_final.mp4` | martes 22 de diciembre, 12:00 a. m. |
-| Short 2 · iPhone | `render/toda-la-noche_short2_final.mp4` | miércoles 23 de diciembre, 12:00 a. m. |
+| Video largo TODA LA NOCHE. | `render/toda-la-noche_final.mp4` + `miniatura.png` | **ya publicado** el viernes 18 de diciembre, 4:44 p. m. (j83XRPvBr38) |
+| Short 1 · 3 de la mañana | `render/toda-la-noche_short1_final.mp4` | **ya publicado** el sábado 19 de diciembre, 12:00 a. m. (WT9G5EA1F20) |
+| Short 3 · Samsung | `render/toda-la-noche_short3_final.mp4` | domingo 20 de diciembre, lo antes posible (las 12:00 a. m. ya pasaron) |
+| Short 2 · iPhone | `render/toda-la-noche_short2_final.mp4` | lunes 21 de diciembre, 12:00 a. m. |
+
+Calendario corregido el 20 de diciembre con lo que de verdad salió (informe del 19-dic): el largo y el Short 1 se subieron dos días antes de lo planeado. Después de estos dos sigue NO CARGA. (ver `cortos/no-carga/publicacion.md`).
 
 Por qué este orden:
 - Primero el gancho de las 3 AM, que sirve para cualquier celular.
 - Después Samsung, porque en Colombia la mayoría usa Android. Además es el único ajuste que viene apagado, así que es el que más cambia algo.
 - Al final el iPhone.
-- El 24 y el 25 quedan libres: Navidad.
+- Los Shorts de NO CARGA. siguen sin hueco desde el martes 22.
 
 El informe del 18-dic muestra que los videos largos casi no reciben vistas (EL CÓDIGO. lleva 0 después de 5 días) y que los Shorts traen el canal. El largo se sube igual, porque cada Short lo enlaza como video relacionado. Lo que hay que mirar son los Shorts.
 
