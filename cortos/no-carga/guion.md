@@ -42,7 +42,7 @@ Contador arriba a la izquierda: **el paso**: `PASO 1` (el puerto), `PASO 2` (la 
 
 - **Se ve:** primer plano del celular en la mesa: en la pantalla, un ícono de gota (gris azulado, no turquesa) y la batería vacía. La mano desenchufa el cable. El personaje sacude el celular con el puerto hacia abajo (líneas de velocidad); caen dos gotas. El celular queda parado junto a la ventana abierta, con líneas de aire que pasan. Tres objetos aparecen y se tachan uno por uno: el secador, un alfiler, la bolsa de arroz.
 - **Texto a mano:** `PASO 2` · `¿UNA GOTA?` → `DÉJALO SECAR.` → `NI CALOR, NI ARROZ.`
-- **Acento:** ninguno mientras está húmedo. Al final, ya seco, la batería vuelve a llenarse en turquesa.
+- **Acento:** ninguno: mientras está húmedo, nada carga ni brilla.
 
 ## 3. El orden de pruebas (1:02–1:30) · SHORT 3
 

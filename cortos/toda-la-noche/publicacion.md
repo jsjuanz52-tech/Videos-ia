@@ -105,7 +105,7 @@ Reglas para los tres:
 
 ### Short 1 · 3 de la mañana (38,2 s) · `toda-la-noche_short1_final.mp4`
 
-Subir: lunes 21 de diciembre, 12:00 a. m.
+Ya publicado el sábado 19 de diciembre, 12:00 a. m.
 
 Título (para el campo Título):
 ```
@@ -139,7 +139,7 @@ Comentario fijado:
 
 ### Short 2 · iPhone (25,8 s) · `toda-la-noche_short2_final.mp4`
 
-Subir: miércoles 23 de diciembre, 12:00 a. m.
+Subir: lunes 21 de diciembre, 12:00 a. m.
 
 Título (para el campo Título):
 ```
@@ -171,7 +171,7 @@ Comentario fijado:
 
 ### Short 3 · Samsung (29,6 s) · `toda-la-noche_short3_final.mp4`
 
-Subir: martes 22 de diciembre, 12:00 a. m.
+Subir: domingo 20 de diciembre, lo antes posible (las 12:00 a. m. ya pasaron).
 
 Título (para el campo Título):
 ```
