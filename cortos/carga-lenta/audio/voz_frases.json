@@ -1,0 +1,122 @@
+[
+  {
+    "inicio": 0.5,
+    "fin": 3.923,
+    "texto": "Una hora cargando, y tu celular va en el treinta por ciento.",
+    "parte": 0
+  },
+  {
+    "inicio": 4.373,
+    "fin": 7.69,
+    "texto": "Antes de comprar otro cable, revisa estas tres cosas.",
+    "parte": 0
+  },
+  {
+    "inicio": 8.59,
+    "fin": 12.64,
+    "texto": "Si tienes iPhone, quizá ya te salió este aviso: cargador lento.",
+    "parte": 1
+  },
+  {
+    "inicio": 13.09,
+    "fin": 16.089,
+    "texto": "Apple explica que no significa que algo esté dañado.",
+    "parte": 1
+  },
+  {
+    "inicio": 16.539,
+    "fin": 20.24,
+    "texto": "Significa que un cargador de más potencia lo cargaría más rápido.",
+    "parte": 1
+  },
+  {
+    "inicio": 20.69,
+    "fin": 24.196,
+    "texto": "Un cargador de siete vatios y medio o menos tarda más.",
+    "parte": 1
+  },
+  {
+    "inicio": 24.646,
+    "fin": 30.807,
+    "texto": "Y si el cargador tiene dos puertos y cargas dos cosas a la vez, la potencia se puede repartir.",
+    "parte": 1
+  },
+  {
+    "inicio": 31.257,
+    "fin": 34.789,
+    "texto": "Lo mismo con el puerto del carro o de un hub USB.",
+    "parte": 1
+  },
+  {
+    "inicio": 35.239,
+    "fin": 38.898,
+    "texto": "Prueba con un cargador de más potencia, solo para tu celular.",
+    "parte": 1
+  },
+  {
+    "inicio": 39.798,
+    "fin": 42.431,
+    "texto": "En Samsung, la carga rápida se puede apagar.",
+    "parte": 2
+  },
+  {
+    "inicio": 42.881,
+    "fin": 49.967,
+    "texto": "Si carga lento, revisa: Ajustes, Batería, Ajustes de carga, y activa Carga rápida.",
+    "parte": 2
+  },
+  {
+    "inicio": 50.417,
+    "fin": 54.996,
+    "texto": "Samsung dice que es para cargadores de carga rápida de quince vatios o más.",
+    "parte": 2
+  },
+  {
+    "inicio": 55.446,
+    "fin": 58.554,
+    "texto": "Y ojo: no se puede cambiar mientras está cargando.",
+    "parte": 2
+  },
+  {
+    "inicio": 59.004,
+    "fin": 60.347,
+    "texto": "Desconéctalo primero.",
+    "parte": 2
+  },
+  {
+    "inicio": 61.247,
+    "fin": 64.261,
+    "texto": "Y si lo usas mientras carga, también va más lento.",
+    "parte": 3
+  },
+  {
+    "inicio": 64.711,
+    "fin": 70.883,
+    "texto": "Apple lo dice: juegos, cámara o videos con la pantalla a todo brillo frenan la carga.",
+    "parte": 3
+  },
+  {
+    "inicio": 71.333,
+    "fin": 76.173,
+    "texto": "Y si se calienta mucho, el iPhone puede pausar la carga hasta que se enfríe.",
+    "parte": 3
+  },
+  {
+    "inicio": 76.623,
+    "fin": 79.409,
+    "texto": "Déjalo quieto, en un lugar fresco.",
+    "parte": 3
+  },
+  {
+    "inicio": 80.309,
+    "fin": 84.814,
+    "texto": "Más potencia, carga rápida activada, y el celular quieto.",
+    "parte": 4
+  },
+  {
+    "inicio": 85.264,
+    "fin": 88.58,
+    "texto": "Mándaselo a quien lleva una hora esperando el treinta por ciento.",
+    "parte": 4
+  }
+]
