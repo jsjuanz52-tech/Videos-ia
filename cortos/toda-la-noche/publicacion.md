@@ -78,8 +78,8 @@ Uno por día, a las 12:00 a. m. de Colombia, salvo el video largo.
 |---|---|---|
 | Video largo TODA LA NOCHE. | `render/toda-la-noche_final.mp4` + `miniatura.png` | **ya publicado** el viernes 18 de diciembre, 4:44 p. m. (j83XRPvBr38) |
 | Short 1 · 3 de la mañana | `render/toda-la-noche_short1_final.mp4` | **ya publicado** el sábado 19 de diciembre, 12:00 a. m. (WT9G5EA1F20) |
-| Short 3 · Samsung | `render/toda-la-noche_short3_final.mp4` | domingo 20 de diciembre, lo antes posible (las 12:00 a. m. ya pasaron) |
-| Short 2 · iPhone | `render/toda-la-noche_short2_final.mp4` | lunes 21 de diciembre, 12:00 a. m. |
+| Short 2 · iPhone | `render/toda-la-noche_short2_final.mp4` | **ya publicado** el domingo 20 de diciembre, 12:00 a. m. (hTW67-Rig4A) |
+| Short 3 · Samsung | `render/toda-la-noche_short3_final.mp4` | lunes 21 de diciembre, 12:00 a. m. |
 
 Calendario corregido el 20 de diciembre con lo que de verdad salió (informe del 19-dic): el largo y el Short 1 se subieron dos días antes de lo planeado. Después de estos dos sigue NO CARGA. (ver `cortos/no-carga/publicacion.md`).
 
@@ -139,7 +139,7 @@ Comentario fijado:
 
 ### Short 2 · iPhone (25,8 s) · `toda-la-noche_short2_final.mp4`
 
-Subir: lunes 21 de diciembre, 12:00 a. m.
+Ya publicado el domingo 20 de diciembre, 12:00 a. m. (hTW67-Rig4A).
 
 Título (para el campo Título):
 ```
@@ -171,7 +171,7 @@ Comentario fijado:
 
 ### Short 3 · Samsung (29,6 s) · `toda-la-noche_short3_final.mp4`
 
-Subir: domingo 20 de diciembre, lo antes posible (las 12:00 a. m. ya pasaron).
+Subir: lunes 21 de diciembre, 12:00 a. m.
 
 Título (para el campo Título):
 ```
