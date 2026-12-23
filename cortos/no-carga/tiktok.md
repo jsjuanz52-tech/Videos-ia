@@ -24,7 +24,7 @@ Un video por día a las 7:00 p. m., la franja de la noche en que más se usa Tik
 
 Descripción:
 ```
-¿Tu celular no carga? Antes de comprar otro cable, mira este huequito. La pelusa del bolsillo se aprieta al fondo del puerto y bloquea la carga. Sácala con un cepillo suave, nunca con un alfiler. Fuente: páginas de ayuda de Samsung y Apple.
+¿Tu celular no carga? Antes de comprar otro cable, mira este huequito. La pelusa del bolsillo se aprieta al fondo del puerto y puede bloquear la carga. Sácala con un cepillo suave, nunca con un alfiler. Fuente: páginas de ayuda de Samsung y Apple.
 #celular #trucosdecelular #tecnologia #celularnocarga
 ```
 
