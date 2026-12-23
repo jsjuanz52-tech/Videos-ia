@@ -66,16 +66,16 @@ celular carga lento, mi celular carga lento, por que mi celular carga lento, cel
 
 ## Calendario de subida
 
-Uno por día, sin huecos, a las 12:00 a. m. de Colombia, salvo el video largo. Sigue la cola de NO CARGA. (su Short 3 sale el jueves 24 a las 12:00 a. m.).
+Uno por día, sin huecos, a las 12:00 a. m. de Colombia, salvo el video largo. Sigue la cola de NO CARGA. (su Short 3 sale el sábado 26 a las 12:00 a. m.).
 
 | Qué | Archivo | Cuándo (hora de Colombia) |
 |---|---|---|
-| Video largo CARGA LENTA. | `render/carga-lenta_final.mp4` + `miniatura.png` | jueves 24 de diciembre, 6:00 p. m. (antes de los Shorts, para ponerlo como video relacionado) |
-| Short 1 · ¿es el cable? | `render/carga-lenta_short1_final.mp4` + `miniatura_short1.png` | viernes 25 de diciembre, 12:00 a. m. |
-| Short 2 · la carga rápida de Samsung | `render/carga-lenta_short2_final.mp4` + `miniatura_short2.png` | sábado 26 de diciembre, 12:00 a. m. |
-| Short 3 · déjalo quieto | `render/carga-lenta_short3_final.mp4` + `miniatura_short3.png` | domingo 27 de diciembre, 12:00 a. m. |
+| Video largo CARGA LENTA. | `render/carga-lenta_final.mp4` + `miniatura.png` | domingo 27 de diciembre, 6:00 p. m. (antes de los Shorts, para ponerlo como video relacionado) |
+| Short 1 · ¿es el cable? | `render/carga-lenta_short1_final.mp4` + `miniatura_short1.png` | lunes 28 de diciembre, 12:00 a. m. |
+| Short 2 · la carga rápida de Samsung | `render/carga-lenta_short2_final.mp4` + `miniatura_short2.png` | martes 29 de diciembre, 12:00 a. m. |
+| Short 3 · déjalo quieto | `render/carga-lenta_short3_final.mp4` + `miniatura_short3.png` | miércoles 30 de diciembre, 12:00 a. m. |
 
-Otra opción, la del plan semanal: dejar libre la Navidad y subir el video largo el domingo 27 a las 6:00 p. m. y los Shorts el 28, 29 y 30 a las 12:00 a. m. Así queda un hueco del 25 al 27.
+Reprogramado el 23 de diciembre: NO CARGA. se corrió dos días (ahora termina el sábado 26), así que CARGA LENTA. sigue justo después, sin huecos.
 
 Por qué este orden:
 - Primero el gancho de la hora y el cargador: es lo que más gente vive y abre con el reloj girando en el cuadro 0.
@@ -96,7 +96,7 @@ Reglas para los tres:
 
 ### Short 1 · ¿es el cable? (39,5 s) · `carga-lenta_short1_final.mp4`
 
-Subir: viernes 25 de diciembre, 12:00 a. m.
+Subir: lunes 28 de diciembre, 12:00 a. m.
 
 Título (para el campo Título):
 ```
@@ -128,7 +128,7 @@ Comentario fijado:
 
 ### Short 2 · la carga rápida de Samsung (21,4 s) · `carga-lenta_short2_final.mp4`
 
-Subir: sábado 26 de diciembre, 12:00 a. m.
+Subir: martes 29 de diciembre, 12:00 a. m.
 
 Título (para el campo Título):
 ```
@@ -160,7 +160,7 @@ Comentario fijado:
 
 ### Short 3 · déjalo quieto (18,9 s) · `carga-lenta_short3_final.mp4`
 
-Subir: domingo 27 de diciembre, 12:00 a. m.
+Subir: miércoles 30 de diciembre, 12:00 a. m.
 
 Título (para el campo Título):
 ```

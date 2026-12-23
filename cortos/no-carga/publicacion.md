@@ -69,14 +69,16 @@ celular no carga, mi celular no carga, por que mi celular no carga, celular no c
 
 ## Calendario de subida
 
+Reprogramado el 23 de diciembre: el largo y el Short 1 no salieron en las fechas del 21 y el 22, así que todo se corrió.
+
 Uno por día, sin huecos, a las 12:00 a. m. de Colombia, salvo el video largo. Sigue la cola de TODA LA NOCHE. (su Short 3 sale el domingo 20 y su Short 2 el lunes 21 a las 12:00 a. m.).
 
 | Qué | Archivo | Cuándo (hora de Colombia) |
 |---|---|---|
-| Video largo NO CARGA. | `render/no-carga_final.mp4` + `miniatura.png` | lunes 21 de diciembre, 6:00 p. m. (antes de los Shorts, para ponerlo como video relacionado) |
-| Short 1 · el huequito | `render/no-carga_short1_final.mp4` + `miniatura_short1.png` | martes 22 de diciembre, 12:00 a. m. |
-| Short 2 · la gota de agua | `render/no-carga_short2_final.mp4` + `miniatura_short2.png` | miércoles 23 de diciembre, 12:00 a. m. |
-| Short 3 · en este orden | `render/no-carga_short3_final.mp4` + `miniatura_short3.png` | jueves 24 de diciembre, 12:00 a. m. |
+| Video largo NO CARGA. | `render/no-carga_final.mp4` + `miniatura.png` | miércoles 23 de diciembre, 6:00 p. m. (antes de los Shorts, para ponerlo como video relacionado) |
+| Short 1 · el huequito | `render/no-carga_short1_final.mp4` + `miniatura_short1.png` | jueves 24 de diciembre, 12:00 a. m. |
+| Short 2 · la gota de agua | `render/no-carga_short2_final.mp4` + `miniatura_short2.png` | viernes 25 de diciembre, 12:00 a. m. |
+| Short 3 · en este orden | `render/no-carga_short3_final.mp4` + `miniatura_short3.png` | sábado 26 de diciembre, 12:00 a. m. |
 
 Por qué este orden:
 - Primero el huequito: es el gancho más fuerte (55 en hookscore) y abre con algo que pasa en el cuadro 0.
@@ -97,7 +99,7 @@ Reglas para los tres:
 
 ### Short 1 · el huequito (34,9 s) · `no-carga_short1_final.mp4`
 
-Subir: martes 22 de diciembre, 12:00 a. m.
+Subir: jueves 24 de diciembre, 12:00 a. m.
 
 Título (para el campo Título):
 ```
@@ -131,7 +133,7 @@ Comentario fijado:
 
 ### Short 2 · la gota de agua (21,4 s) · `no-carga_short2_final.mp4`
 
-Subir: miércoles 23 de diciembre, 12:00 a. m.
+Subir: viernes 25 de diciembre, 12:00 a. m.
 
 Título (para el campo Título):
 ```
@@ -163,7 +165,7 @@ Comentario fijado:
 
 ### Short 3 · en este orden (23,6 s) · `no-carga_short3_final.mp4`
 
-Subir: jueves 24 de diciembre, 12:00 a. m.
+Subir: sábado 26 de diciembre, 12:00 a. m.
 
 Título (para el campo Título):
 ```
