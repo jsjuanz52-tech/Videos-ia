@@ -200,3 +200,10 @@ Comentario fijado:
 ```
 ¿Te ha pasado que el celular no carga y no sabías por qué? Sí o no.
 ```
+
+## Estado en YouTube (24 de diciembre)
+
+- Largo: subido por el usuario (LA7kST12hGQ). Short 1: subido por el usuario (fVm72rany9o).
+- Short 2: subido con Composio como privado programado, viernes 25, 12:00 a. m. (-7oS4u_L_98).
+- Short 3: subido con Composio como privado programado, sábado 26, 12:00 a. m. (i-Iz-4HKuPc).
+- Falta a mano en Studio: comentario fijado (cuando salga cada uno) y el video relacionado de cada Short (LA7kST12hGQ).

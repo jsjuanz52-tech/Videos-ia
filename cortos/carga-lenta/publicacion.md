@@ -189,3 +189,12 @@ Comentario fijado:
 ```
 ¿Usas el celular mientras carga? Sí o no.
 ```
+
+## Estado en YouTube (24 de diciembre)
+
+Todos subidos con Composio como privados programados, con miniatura, idioma Español (Latinoamérica) y no hecho para niños:
+- Largo: domingo 27, 6:00 p. m. (uoPoolMYmdA).
+- Short 1: lunes 28, 12:00 a. m. (dw7oJLM3Fyk).
+- Short 2: martes 29, 12:00 a. m. (xnArRxoCn8I).
+- Short 3: miércoles 30, 12:00 a. m. (_fTTBa0TNeU).
+- Falta a mano en Studio: comentario fijado (cuando salga cada uno) y el video relacionado de cada Short (uoPoolMYmdA).
