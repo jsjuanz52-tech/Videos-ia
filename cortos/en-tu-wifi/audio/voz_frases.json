@@ -1,0 +1,98 @@
+[
+  {
+    "inicio": 0.5,
+    "fin": 3.637,
+    "texto": "Tu wifi va lento por las noches, y no sabes por qué.",
+    "parte": 0
+  },
+  {
+    "inicio": 4.087,
+    "fin": 6.901,
+    "texto": "Puede que alguien más lo esté usando.",
+    "parte": 0
+  },
+  {
+    "inicio": 7.351,
+    "fin": 10.487,
+    "texto": "Antes de pagar un plan más rápido, revisa esto.",
+    "parte": 0
+  },
+  {
+    "inicio": 11.387,
+    "fin": 15.771,
+    "texto": "INCIBE, el instituto de ciberseguridad de España, lo explica.",
+    "parte": 1
+  },
+  {
+    "inicio": 16.221,
+    "fin": 20.795,
+    "texto": "Una app que escanea tu red te muestra todos los aparatos conectados a tu wifi.",
+    "parte": 1
+  },
+  {
+    "inicio": 21.245,
+    "fin": 26.26,
+    "texto": "Ponle nombre a cada uno de los tuyos: el televisor, tu celular, el de tu mamá.",
+    "parte": 1
+  },
+  {
+    "inicio": 26.71,
+    "fin": 29.19,
+    "texto": "Si queda uno que no reconoces, apúntalo.",
+    "parte": 1
+  },
+  {
+    "inicio": 30.09,
+    "fin": 32.867,
+    "texto": "¿Encontraste un aparato que no es tuyo en tu wifi?",
+    "parte": 2
+  },
+  {
+    "inicio": 33.317,
+    "fin": 41.792,
+    "texto": "Casi todos los routers tienen una lista negra: entras al router desde el navegador y bloqueas ese aparato, aunque tenga la contraseña.",
+    "parte": 2
+  },
+  {
+    "inicio": 42.242,
+    "fin": 50.146,
+    "texto": "Pero INCIBE advierte: si alguien entró, lo más probable es que ya sepa tu contraseña, y puede volver con otro aparato.",
+    "parte": 2
+  },
+  {
+    "inicio": 50.596,
+    "fin": 52.026,
+    "texto": "Cámbiala cuanto antes.",
+    "parte": 2
+  },
+  {
+    "inicio": 52.926,
+    "fin": 57.524,
+    "texto": "Tu router tiene una función que deja entrar aparatos con un código de ocho números.",
+    "parte": 3
+  },
+  {
+    "inicio": 57.974,
+    "fin": 64.873,
+    "texto": "Se llama WPS, e INCIBE recomienda desactivarla, porque un atacante la podría usar para entrar.",
+    "parte": 3
+  },
+  {
+    "inicio": 65.323,
+    "fin": 67.623,
+    "texto": "Y si te vas de la casa, apaga el wifi.",
+    "parte": 3
+  },
+  {
+    "inicio": 68.523,
+    "fin": 72.424,
+    "texto": "Mira la lista, bloquea lo que sobra y cambia la contraseña.",
+    "parte": 4
+  },
+  {
+    "inicio": 72.874,
+    "fin": 76.14,
+    "texto": "Mándaselo a quien dice que su wifi va lento de noche.",
+    "parte": 4
+  }
+]
