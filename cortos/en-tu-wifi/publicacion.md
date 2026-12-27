@@ -183,3 +183,16 @@ Comentario fijado:
 ```
 ¿Tenías el WPS activado? Sí o no.
 ```
+
+## Estado en YouTube (27 de diciembre)
+
+Subidos con Composio como privados programados, con miniatura, idioma es-419 y no hecho para niños.
+
+| Qué | ID | Sale (hora de Colombia) |
+|---|---|---|
+| Video largo | Am8Fu17wrK8 | miércoles 30 de diciembre, 6:00 p. m. |
+| Short 1 · ¿quién más? | QY6bt0zVvEU | jueves 31 de diciembre, 12:00 a. m. |
+| Short 2 · bloquearlo no basta | _MG9kkZiD28 | viernes 1 de enero, 12:00 a. m. |
+| Short 3 · apaga el WPS | yE7Lx3uMAoI | sábado 2 de enero, 12:00 a. m. |
+
+Falta a mano en Studio: poner el video largo como video relacionado de los 3 Shorts y fijar los comentarios cuando salgan.
