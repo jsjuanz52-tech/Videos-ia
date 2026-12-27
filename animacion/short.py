@@ -24,6 +24,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SW, SH = 1080, 1920
 VID_Y, VID_H = 555, 810                 # franja del video
 RECORTE = (1440, 240)                   # ancho y x del recorte sobre 1920×1080
+SUBRAYADO = bn.AMBAR                    # color del subrayado del título: el acento de cada video
 
 
 def bandas(ruta, titulo, sub):
@@ -37,7 +38,7 @@ def bandas(ruta, titulo, sub):
     c.fill()
     tam = min(170, 900 / bn.ancho_texto(titulo, 1))
     av = bn.letras(c, titulo, SW / 2, 360, tam, lg.TINTA, -0.03)
-    bn.subrayado(c, SW / 2 - av / 2 + 10, SW / 2 + av / 2 - 10, 395, 7, ancho=16)
+    bn.subrayado(c, SW / 2 - av / 2 + 10, SW / 2 + av / 2 - 10, 395, 7, color=SUBRAYADO, ancho=16)
     ts = min(52, 960 / bn.ancho_texto(sub, 1))
     bn.letras(c, sub, SW / 2, 480, ts, lg.TINTA)
     sup.write_to_png(ruta)

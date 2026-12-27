@@ -15,6 +15,9 @@ import os
 import sys
 
 import short_router as sr
+from escena1 import _hex
+
+sr.sh.SUBRAYADO = _hex("#FF4F3F")      # el subrayado del título en rojo coral, el acento de este video
 
 BASE = os.path.join(sr.AQUI, "..", "cortos", "en-tu-wifi")
 
