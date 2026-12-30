@@ -1,0 +1,122 @@
+[
+ {
+  "inicio": 0.5,
+  "fin": 3.661,
+  "texto": "Compraste una memoria de ciento veintiocho gigas.",
+  "parte": 0
+ },
+ {
+  "inicio": 4.111,
+  "fin": 7.466,
+  "texto": "La conectas, y el computador dice ciento diecinueve.",
+  "parte": 0
+ },
+ {
+  "inicio": 7.916,
+  "fin": 10.561,
+  "texto": "Antes de devolverla por falsa, mira esto.",
+  "parte": 0
+ },
+ {
+  "inicio": 11.461,
+  "fin": 12.429,
+  "texto": "No está dañada.",
+  "parte": 1
+ },
+ {
+  "inicio": 12.879,
+  "fin": 14.944,
+  "texto": "Es que hay dos formas de contar.",
+  "parte": 1
+ },
+ {
+  "inicio": 15.394,
+  "fin": 20.297,
+  "texto": "SanDisk lo explica: el fabricante cuenta un giga como mil millones de bytes.",
+  "parte": 1
+ },
+ {
+  "inicio": 20.747,
+  "fin": 26.102,
+  "texto": "El sistema operativo lo cuenta en binario: un giga son mil setenta y tres millones.",
+  "parte": 1
+ },
+ {
+  "inicio": 26.552,
+  "fin": 31.584,
+  "texto": "Divide ciento veintiocho mil millones entre esa cifra, y da ciento diecinueve.",
+  "parte": 1
+ },
+ {
+  "inicio": 32.034,
+  "fin": 34.873,
+  "texto": "Es el mismo espacio, contado con otra regla.",
+  "parte": 1
+ },
+ {
+  "inicio": 35.773,
+  "fin": 40.869,
+  "texto": "Compraste un disco de un terabyte, y Windows muestra novecientos treinta y uno.",
+  "parte": 2
+ },
+ {
+  "inicio": 41.319,
+  "fin": 44.61,
+  "texto": "Antes de reclamar en la tienda, es la misma cuenta.",
+  "parte": 2
+ },
+ {
+  "inicio": 45.06,
+  "fin": 47.963,
+  "texto": "El terabyte de la caja es un billón de bytes.",
+  "parte": 2
+ },
+ {
+  "inicio": 48.413,
+  "fin": 51.574,
+  "texto": "El de Windows es más grande, así que caben menos.",
+  "parte": 2
+ },
+ {
+  "inicio": 52.024,
+  "fin": 52.927,
+  "texto": "No falta nada.",
+  "parte": 2
+ },
+ {
+  "inicio": 53.827,
+  "fin": 58.021,
+  "texto": "Y tu memoria pierde un poco de espacio antes de que guardes nada.",
+  "parte": 3
+ },
+ {
+  "inicio": 58.471,
+  "fin": 62.923,
+  "texto": "Apple lo dice en sus cajas: la capacidad real, con formato, es menor.",
+  "parte": 3
+ },
+ {
+  "inicio": 63.373,
+  "fin": 71.502,
+  "texto": "El formato y las funciones internas usan una parte: SanDisk dice que algunas memorias tienen hasta un cuatro por ciento menos.",
+  "parte": 3
+ },
+ {
+  "inicio": 71.952,
+  "fin": 77.177,
+  "texto": "Si te falta mucho más, vacía la papelera: lo que borraste sigue ocupando espacio.",
+  "parte": 3
+ },
+ {
+  "inicio": 78.077,
+  "fin": 82.4,
+  "texto": "Dice ciento veintiocho, muestra ciento diecinueve, y está completa.",
+  "parte": 4
+ },
+ {
+  "inicio": 82.85,
+  "fin": 86.592,
+  "texto": "Mándaselo a quien cree que le vendieron una memoria falsa.",
+  "parte": 4
+ }
+]
