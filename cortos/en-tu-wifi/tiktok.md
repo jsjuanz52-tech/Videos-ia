@@ -37,7 +37,7 @@ Comentario fijado:
 
 Descripción:
 ```
-¿Bloqueaste un aparato raro de tu wifi? No basta: si entró, seguro sabe tu contraseña y vuelve con otro. Bloquéalo en la lista negra del router y cambia la contraseña. Fuente: INCIBE.
+¿Bloqueaste un aparato raro de tu wifi? No basta: si entró, lo más probable es que ya sepa tu contraseña y vuelve con otro. Bloquéalo en la lista negra del router y cambia la contraseña. Fuente: INCIBE.
 #wifi #router #seguridad #tecnologia
 ```
 
